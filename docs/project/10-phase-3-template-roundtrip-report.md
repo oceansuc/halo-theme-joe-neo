@@ -83,6 +83,34 @@
 - 修正脚本后运行 #2，实际扫描 60 个 HTML 文件，报告 7 个变化，workflow 以 exit code 1 失败；这次才是有效结果。
 - 本次仅验证 parser/compiler round-trip，不代表完整 Vite production build，也不代表 Halo 2.28.1 安装或页面运行测试。
 
-## 7. 当前阶段结论
+## 7. 最小 parser 修复原型复测
 
-**模板无损门禁未通过。** 阶段 3 暂停在模板处理方案选择点。下一项工作是复核 7 个 diff，并制作 parser 最小修复原型；只有重新验证 57 个主题模板全部无非预期内容丢失，才可批准采用修复后的官方插件方案。
+在隔离 workflow 中对官方插件 v1.0.3 的 parser 做了最小原型修补，没有修改上游仓库，也没有改动 Joe6 原始模板：
+
+1. 当栈顶元素为 `script` 或 `style` 时，将内容视为 raw text，直到对应结束标签。
+2. 将 Thymeleaf 注释 `<#-- ... -->` 作为不透明注释节点保留。
+3. 将 SVG 内嵌 XML processing instruction `<?xml ... ?>` 作为不透明文本保留。
+
+复测记录：[Template round-trip with parser prototype](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53004043064)
+
+| 项目 | 原版 parser | 最小修复原型 |
+|---|---:|---:|
+| HTML 文件扫描 | 60 | 60 |
+| 字节完全一致 | 53 | 60 |
+| 发生变化/截断 | 7 | 0 |
+| workflow | failure（检测到差异） | success |
+
+修复原型使全部 60 个 HTML（57 个 Joe6 主题模板 + 3 个第三方 HTML）实现字节级完全一致。说明本次发现的 7 个失败点可由上述三项边界处理修复。
+
+## 8. 当前阶段结论与下一步
+
+**结论更新：官方插件 v1.0.3 原样使用不通过；带最小 parser 兼容补丁的原型已通过当前 60 个 HTML 文件的字节级 round-trip。**
+
+这仍然不是完整 Vite 构建验收。下一步需在独立试验分支完成：
+- 将补丁整理成可审查、可维护的插件适配层或受控 fork，不直接修改 node_modules 中的临时文件作为最终方案。
+- 构建最小 Vite fixture，验证官方插件 transformIndexHtml、MPA 入口、public/assets 复制、资源 URL 和 templates 输出。
+- 核对所有 Halo Thymeleaf fragment 仍独立输出，且没有被 include/slot 转换。
+- 对生成目录做完整文件清单和 SHA-256 比较。
+- 最后再在 Halo 2.28.1 实例中安装并实际渲染关键页面。
+
+在上述验证完成前，不宣称 Vite production build 或 Halo 2.28.1 兼容性通过，也不移除旧构建链。
