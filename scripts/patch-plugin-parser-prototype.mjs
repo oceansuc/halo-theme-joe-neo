@@ -1,0 +1,12 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+const pluginRoot = process.argv[2];
+if (!pluginRoot) throw new Error("Usage: patch-plugin-parser-prototype.mjs <plugin-root>");
+const parserPath = path.join(pluginRoot, "src/template-compiler/parser.ts");
+let source = await readFile(parserPath, "utf8");
+const needle = "  while (cursor < input.length) {\n";
+if (!source.includes(needle)) throw new Error("Could not locate parser loop; refusing to patch an unknown source version.");
+const patch = "  while (cursor < input.length) {\n    // PROTOTYPE ONLY: preserve raw-text contents of script/style elements.\n    const activeElement = stack[stack.length - 1];\n    if (activeElement && (activeElement.tagName === \"script\" || activeElement.tagName === \"style\")) {\n      const closePattern = new RegExp(\"</\" + activeElement.tagName + \"\\\\s*>\", \"i\");\n      const closeMatch = closePattern.exec(input.slice(cursor));\n      if (!closeMatch) {\n        pushNode({ type: \"text\", value: input.slice(cursor), loc: createRange(input, cursor, input.length) });\n        cursor = input.length;\n        break;\n      }\n      if (closeMatch.index > 0) {\n        const textEnd = cursor + closeMatch.index;\n        pushNode({ type: \"text\", value: input.slice(cursor, textEnd), loc: createRange(input, cursor, textEnd) });\n        cursor = textEnd;\n        continue;\n      }\n    }\n\n    // PROTOTYPE ONLY: preserve Thymeleaf comments as opaque comment nodes.\n    if (input.startsWith(\"<#--\", cursor)) {\n      const endIndex = input.indexOf(\"-->\", cursor + 4);\n      const end = endIndex === -1 ? input.length : endIndex + 3;\n      pushNode({ type: \"comment\", value: input.slice(cursor, end), loc: createRange(input, cursor, end) });\n      cursor = end;\n      continue;\n    }\n\n    // PROTOTYPE ONLY: preserve XML processing instructions embedded in SVG.\n    if (input.startsWith(\"<?\", cursor)) {\n      const endIndex = input.indexOf(\"?>\", cursor + 2);\n      const end = endIndex === -1 ? input.length : endIndex + 2;\n      pushNode({ type: \"text\", value: input.slice(cursor, end), loc: createRange(input, cursor, end) });\n      cursor = end;\n      continue;\n    }";
+source = source.replace(needle, patch + "\n");
+await writeFile(parserPath, source);
+console.log("Applied isolated parser prototype: script/style raw-text, Thymeleaf comments, XML processing instructions.");
