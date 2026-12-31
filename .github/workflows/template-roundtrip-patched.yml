@@ -1,0 +1,44 @@
+name: Template round-trip with parser prototype
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - phase-3/template-roundtrip
+    paths:
+      - "scripts/patch-plugin-parser-prototype.mjs"
+      - ".github/workflows/template-roundtrip-patched.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  roundtrip-patched:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Joe Neo validation harness
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install TypeScript runner
+        run: npm install --global tsx@4.20.6
+      - name: Checkout pinned Joe6 source baseline
+        run: |
+          git clone --no-checkout https://github.com/oceansuc/oceansuc-halo-theme-joe6.git /tmp/joe6-source
+          git -C /tmp/joe6-source checkout --detach b4ea360f8ef5cfb6ff9bf70679d330dd198d6d61
+      - name: Checkout official Halo Vite plugin v1.0.3
+        run: git clone --depth 1 --branch v1.0.3 https://github.com/halo-sigs/vite-plugin-halo-theme.git /tmp/halo-vite-plugin
+      - name: Apply isolated parser prototype
+        run: node scripts/patch-plugin-parser-prototype.mjs /tmp/halo-vite-plugin
+      - name: Run round-trip using patched parser prototype
+        run: tsx scripts/template-roundtrip.mts /tmp/joe6-source /tmp/halo-vite-plugin artifacts/template-roundtrip-patched
+      - name: Upload patched report and diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joe-neo-template-roundtrip-patched
+          path: artifacts/template-roundtrip-patched/
+          if-no-files-found: error
+          retention-days: 30
