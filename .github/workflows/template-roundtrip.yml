@@ -37,8 +37,15 @@ jobs:
           git clone --depth 1 --branch v1.0.3 https://github.com/halo-sigs/vite-plugin-halo-theme.git /tmp/halo-vite-plugin
 
       - name: Run parser/compiler round-trip without include transforms
+        continue-on-error: true
         run: |
           tsx scripts/template-roundtrip.mts /tmp/joe6-source /tmp/halo-vite-plugin artifacts/template-roundtrip
+
+      - name: Apply isolated parser compatibility prototype
+        run: node scripts/patch-plugin-parser-prototype.mjs /tmp/halo-vite-plugin
+
+      - name: Run round-trip using patched parser prototype
+        run: tsx scripts/template-roundtrip.mts /tmp/joe6-source /tmp/halo-vite-plugin artifacts/template-roundtrip-patched
 
       - name: Upload complete report and diffs
         if: always()
