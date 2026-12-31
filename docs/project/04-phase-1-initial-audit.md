@@ -212,3 +212,79 @@
 - 形成完整功能矩阵、依赖图、问题清单和回归测试基线。
 
 **当前结论：** 阶段 1 已完成基线确认和关键工程文件的初步检查，但尚未达到完整审计验收条件。当前不修改源码、不迁移代码、不接入 Vite。
+
+
+## 11. 前端脚本和样式加载关系（补充）
+
+进一步读取了 `templates/modules/layout.html`、`templates/modules/link.html` 和 `templates/modules/macro/tail.html`。
+
+### 脚本组织
+
+当前根目录 11 个 JS 源文件没有使用 ES Module 的 `import/export`：
+
+- `utils.js` 暴露 `window.Utils`。
+- `common.js` 暴露 `window.commonContext`。
+- `beauty.js` 暴露 `window.EvanBigBanner`。
+- `custom.js` 定义多种自定义文章组件，并包含全局 fetch 包装逻辑。
+
+公共脚本大致按以下顺序加载：
+
+1. `utils.min.js`
+2. `custom.min.js`
+3. `common.min.js`
+4. 根据页面类型加载 `index.min.js`、`archives.min.js`、`post.min.js`、`journals.min.js`、`friends.min.js`、`photos.min.js`、`leaving.min.js` 或 `beauty.min.js`
+
+脚本加载集中在 `templates/modules/macro/tail.html`。因此 Vite 渐进迁移的主要风险之一是当前依赖全局变量和脚本先后顺序的隐式契约。不能简单把所有文件改成 ES Module 后就认为功能等价。
+
+### 样式加载
+
+`templates/modules/link.html` 负责样式引用，加载公共样式以及按页面类型加载的 CSS，例如 global、index、post、journals、friends、archives、photos、responsive 和 beauty。
+
+这意味着现有页面已经有一定程度的按页面拆分策略。Vite 迁移必须先保留并验证这种加载边界，不能把所有样式合并成一个全站大包。
+
+### 动态资源和第三方依赖
+
+- `templates/modules/layout.html` 在 head 中加载 jQuery 3.5.1。
+- `tail.html` 公共加载 lazysizes、qmsg、clipboard、utils、custom、common 等资源。
+- Swiper、Tocbot、Vue 2、Fancybox、APlayer/Meting、Prism 等资源按功能或页面条件加载。
+- `link.html` 包含多个 Alibaba Iconfont 外链，以及可配置的自定义 iconfont URL。
+
+需要进一步审计第三方依赖的实际引用、加载条件、许可证、版本维护情况和失败兜底。
+
+## 12. 第三方库与大资源体积初步盘点
+
+递归 Tree 中 `templates/assets/lib/` 有 1,834 个文件，声明大小合计约 17,190,048 bytes（约 16.4 MiB）。
+
+主要子目录体积：
+
+| 子目录 | 声明大小 |
+|---|---:|
+| pdfjs | 约 6.47 MB |
+| halo-comment | 约 5.48 MB |
+| katex@0.13.18 | 约 2.28 MB |
+| font-awesome | 约 1.03 MB |
+| prism | 约 0.52 MB |
+
+较大的单文件包括 PDF.js worker、头像/动画资源、Joe 字体、Halo 评论脚本、KaTeX、Prism 和 HLS 等。
+
+这些数字是 Git Tree 文件大小总和，不代表首屏传输量。后续必须结合模板引用和浏览器 Network 实测，判断哪些资源实际下载、是否按需加载、是否有未使用资源。
+
+特别注意：`templates/assets/lib/halo-comment/` 资源目录体积较大。虽然模板公共评论片段使用 Halo 的 `<halo:comment>`，但尚未完成该目录所有资源的引用追踪；在确认它是否由 Halo 插件外部加载、是否仍被主题引用以及许可证前，不得直接删除。
+
+## 13. 构建和 CI 的待验证点（补充）
+
+最近 5 次分支 Workflow 运行中，3 次失败的失败步骤均为 “Commit rebuilt minified JavaScript”，而依赖安装和 “Build and package” 步骤均显示成功。最新一次运行成功。
+
+目前没有取得完整失败日志，无法确认根因。需要后续检查是否存在并发 Workflow 对同一分支推送、自动提交竞态或其他 Git 写入冲突。
+
+另一个确定的设计问题是：Rolldown 配置会同时输出 min JS 和 min CSS，而 Workflow 的自动提交步骤仅检测和提交 min JS 目录。需要设计统一构建产物策略，避免源文件与生成文件出现不同步状态。
+
+## 14. 当前审计判断
+
+1. Joe6 已有一定程度的页面级 CSS/JS 加载划分，不应在迁移时丢失。
+2. 当前 JS 模块仍依赖全局对象和加载顺序；Vite 接入应采用渐进适配，而非全量一次性模块化。
+3. 当前工程已经使用 pnpm、Rolldown 和 Halo Theme Package CLI；Vite 迁移应以替换构建体系的收益和风险为依据，不是从零建立前端工具链。
+4. 第三方库和静态资源占比高，需要先按引用和实际网络请求建立清单，再决定压缩、替换、延迟加载或移除。
+5. 评论系统已使用 Halo 原生组件的模板入口，但评论解锁、评论跳转、评论资源和旧兼容代码仍需分别测试。
+
+以上仍属于阶段 1 的初步结论，不构成最终架构决策。
