@@ -41,7 +41,21 @@
 
 以上文件源 SHA-256 和输出 SHA-256、逐文件源/输出快照及 unified diff 已由 workflow artifact 保存。第三方 DPlayer HTML 属于静态库资源，若迁移至 `public/assets/` 原样复制，可不经过模板 parser；但 5 个 Halo 主题模板属于必须保留的运行时模板，不能简单排除。
 
-## 3. 重要实现观察
+## 3. Diff 复核与已确认触发点
+
+复核 workflow artifact 中的实际 round-trip 输出后，已确认 5 个主题模板的直接触发点：
+
+| 文件 | 观察到的触发点 | 输出表现 |
+|---|---|---|
+| `templates/links.html` | inline JavaScript 中出现小于号表达式，parser 将 script 文本中的 `<` 当作标签起点 | 只剩 doctype 和 script 开标签 |
+| `templates/page_links.html` | inline JavaScript 中出现小于号表达式 | 只剩 doctype 和 script 开标签 |
+| `templates/modules/config.html` | inline JavaScript 中出现小于号表达式 | 只保留到 script 开始前的 HTML |
+| `templates/modules/macro/speaker.html` | SVG 内嵌 XML processing instruction：`<?xml ...?>` | 输出在 XML 声明处停止 |
+| `templates/modules/widgets/social.html` | 文件开头使用 Thymeleaf 注释：`<#-- ... -->` | 只保留该注释 |
+
+两个 DPlayer 第三方 HTML 的问题同样来自 inline JavaScript 中的 `<` 表达式。实际 diff 表明，这不是空白格式变化，而是 parser 对非普通 HTML 内容的边界识别不足，最终导致大量后续内容丢失。
+
+## 4. 重要实现观察
 
 对插件 v1.0.3 的 parser 源码检查发现：
 
@@ -52,7 +66,7 @@
 
 这些是源码层面的风险观察。要将具体每个文件的触发原因归因到某一条 parser 分支，仍需结合 artifact 中的 diff 做逐文件复核；本报告不把推测写成已证实的单一根因。
 
-## 4. 对架构方案的影响
+## 5. 对架构方案的影响
 
 - **结论：官方插件 v1.0.3 原样处理全部 Joe6 Halo 模板的方案不通过。**
 - 不得直接把全部现有模板迁入插件默认扫描路径并启用构建。
@@ -63,12 +77,12 @@
   2. 若修复成本或兼容风险不可接受，保留 Vite，采用不对 Halo 运行时模板执行 parser/generator 重序列化的自定义集成方式。
 - 在修复/替代方案通过完整模板验证前，不进入正式模板迁移，不移除原构建链。
 
-## 5. 执行记录与测试质量说明
+## 6. 执行记录与测试质量说明
 
 - Workflow run #1 曾报告 success，但脚本扩展名正则转义错误，扫描结果为 0 个文件；该次结果无效，不作为验收证据。
 - 修正脚本后运行 #2，实际扫描 60 个 HTML 文件，报告 7 个变化，workflow 以 exit code 1 失败；这次才是有效结果。
 - 本次仅验证 parser/compiler round-trip，不代表完整 Vite production build，也不代表 Halo 2.28.1 安装或页面运行测试。
 
-## 6. 当前阶段结论
+## 7. 当前阶段结论
 
 **模板无损门禁未通过。** 阶段 3 暂停在模板处理方案选择点。下一项工作是复核 7 个 diff，并制作 parser 最小修复原型；只有重新验证 57 个主题模板全部无非预期内容丢失，才可批准采用修复后的官方插件方案。
