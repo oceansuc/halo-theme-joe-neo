@@ -481,6 +481,34 @@ if (enableInteractionFixtures) {
   interactionReport = { search: { opened: true, fixtureResultFound: true, title: searchTitle } };
   console.log("Search Widget opened and returned the published fixture post");
 
+  // Bookmark: verify the theme button toggles the current-site local storage record in both directions.
+  const bookmarkButton = page.locator("[data-joe-bookmark]:visible").first();
+  await bookmarkButton.waitFor({ state: "visible", timeout: 15_000 });
+  await bookmarkButton.click();
+  assert.equal(await bookmarkButton.getAttribute("aria-pressed"), "true", "Bookmark button did not enter the saved state");
+  const savedBookmark = await page.evaluate(() => JSON.parse(localStorage.getItem("joe-next:bookmarks") || "[]"));
+  assert.ok(savedBookmark.some((item) => item.id === "joe-neo-smoke-post"), "Bookmark was not persisted to the theme's bookmark store");
+  await bookmarkButton.click();
+  assert.equal(await bookmarkButton.getAttribute("aria-pressed"), "false", "Bookmark button did not clear the saved state");
+  const clearedBookmarks = await page.evaluate(() => JSON.parse(localStorage.getItem("joe-next:bookmarks") || "[]"));
+  assert.ok(!clearedBookmarks.some((item) => item.id === "joe-neo-smoke-post"), "Bookmark removal did not clear the theme's bookmark store");
+
+  // Upvote: exercise the theme button and Halo's public tracker endpoint.
+  const likeButton = page.locator("[data-joe-like]:visible").first();
+  await likeButton.waitFor({ state: "visible", timeout: 15_000 });
+  const upvoteResponsePromise = page.waitForResponse((response) =>
+    response.url().includes("/apis/api.halo.run/v1alpha1/trackers/upvote")
+    && response.request().method() === "POST",
+    { timeout: 30_000 },
+  );
+  await likeButton.click();
+  const upvoteResponse = await upvoteResponsePromise;
+  assert.ok([200, 201, 204].includes(upvoteResponse.status()), "Halo upvote tracker failed with HTTP " + upvoteResponse.status());
+  await page.waitForFunction(() => [...document.querySelectorAll("[data-joe-like]")].some((button) => button.getAttribute("aria-pressed") === "true"), null, { timeout: 10_000 });
+  interactionReport.bookmark = { savedAndRemoved: true, storageKey: "joe-next:bookmarks" };
+  interactionReport.upvote = { requestAccepted: true, status: upvoteResponse.status(), target: "posts/joe-neo-smoke-post" };
+  console.log("Bookmark toggle and Halo upvote interaction passed");
+
   // Comment Widget: complete the anonymous form in its nested Shadow DOM and wait for the real API write.
   const commentWidget = page.locator("comment-widget");
   await commentWidget.waitFor({ state: "attached", timeout: 30_000 });
