@@ -231,3 +231,15 @@ node --experimental-strip-types --test tests/upstream-joe-next/*.test.ts
 
 **结论：** 本轮完成了页面入口清单、四个自定义页面映射和关键 Halo 特殊结构的源码级核对。没有发现需要立即修改的 fragment/slot 结构替换问题；构建产物无损性仍未证明，Phase C 不得标记为最终通过。
 
+### 9.5 主题资源路径与静态文件边界补充
+
+进一步交叉检查了 `theme.yaml`、`astro.config.mjs`、`settings.yaml`、`src/config/setting-defaults.ts` 及主要 Head/动态样式/图标组件：
+
+- Astro `base` 与 Halo 主题资源目录均为 `/themes/theme-joe-neo`。
+- `theme.yaml` 的主题 Logo 路径 `/themes/theme-joe-neo/assets/logo/logo.png` 对应 `public/assets/logo/logo.png`。
+- 设置默认值中的头像、缩略图、友链 Logo 三条硬编码路径均使用 Joe Neo 主题前缀，且对应 `public/assets/images/` 文件存在。
+- 本轮复核的 Head、动态样式、图标、云组件、轮播组件和版权组件没有发现额外硬编码的旧主题资源 URL。
+- 此前对 `settings.yaml` 的 57 个唯一资源引用所做的文件存在性检查仍作为基线；本轮未改变这些资源引用，也未移动 `public/assets/` 文件。
+
+上述仅是源码路径与 Git tree 文件存在性的静态核对。Astro 是否按预期将 `public/assets/` 原样复制到最终主题包，以及 Halo 运行时 URL 是否返回成功，仍需构建和运行验证。
+
