@@ -255,3 +255,9 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - 文章操作栏的复制链接按钮实际写入当前文章 URL；Shiki 代码块复制按钮实际写入完整代码文本。文章分享列表的模板字段与 `initShare()` 的模板解析另由静态测试覆盖。
 - 打赏键盘展开/关闭与双二维码渲染通过；手机端弹层 334px 宽，位于 390px 视口内。
 - Batch 4 当前已验证复制版权、复制链接、代码复制、打赏、阅读进度、目录、长标题、表格、媒体、明暗代码主题、上一篇/下一篇、相关文章和 Halo 评论。
+#### Joe6 经典文章头部默认值对齐（2027-01-01）
+
+- 对照 Joe6 `templates/post.html`，文章标题与作者/日期信息应位于正文卡片内。Joe Neo 原默认 `post.header_style=immersive` 与该基线不同；现将 `settings.yaml`、`setting-defaults.ts`、`PostHero.astro`、`ArticleBody.astro` 和 `src/pages/post.astro` 的未配置 fallback 统一改为 `classic`。
+- 沉浸头图仍保留为设置页可选项；仅改变新安装/未配置站点的默认值，已有站点显式保存的 `post.header_style=immersive` 不会被迁移覆盖。
+- Halo Runtime fixture 显式使用 classic 并验证 `.joe_detail__title` 可见、沉浸头图不渲染；标题、作者、日期、版权复制、分享模板、打赏、代码复制等文章交互仍通过。
+- Validation `#53164354943` success；Halo Runtime `#53164354970` success；artifact `18412330498`。同时复验首页图片失败回退、六档轮播断点、文章阅读进度、表格/媒体溢出等已有场景。
