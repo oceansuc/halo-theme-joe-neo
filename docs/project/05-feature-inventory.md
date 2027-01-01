@@ -1,6 +1,6 @@
 # Joe Neo v1.0.0 功能资产清单（阶段 1 审计）
 
-> 来源：Joe6 `feature/remove-waline` 分支，Commit `b4ea360f8ef5cfb6ff9bf70679d330dd198d6d61`。本清单是静态源码盘点，不代表每项功能已在 Halo 2.28.1 实际运行验证。
+> 来源：Joe6 `feature/remove-waline` 分支，Commit `b4ea360f8ef5cfb6ff9bf70679d330dd198d6d61`。本清单是 Joe6 产品功能与视觉设计参考目录，不代表 Joe Neo 当前已实现或每项功能已在 Halo 2.28.1 验证。Joe Neo 以 Joe Next 工程源码为基础逐项实现；不整体搬运 Joe6 源码，不恢复旧 Joe3/Joe6 自定义组件兼容层。
 
 ## 1. 页面类型
 
@@ -77,8 +77,8 @@
 ### 兼容性重要发现
 
 - `joe-pdf` 在 `custom.js` 的注册代码被注释，但 `docs/docs/theme-style/custom-labels.md` 仍展示该标签用法，PDF.js 资源也仍存在。
-- 因此不能宣称当前 `joe-pdf` 已正常工作。Joe Neo 必须在后续功能决策中明确恢复、替代或标注不支持；不能静默删除既有文章内容语义。
-- 其余 25 个当前注册名称和 Joe3 文章中的既有标签/CSS 需要保持兼容。
+- 因此不能宣称当前 `joe-pdf` 已正常工作。Joe Neo 不恢复旧组件兼容层；如需 PDF 能力，应作为独立的新功能评估，不沿用旧标签兼容承诺。
+- 该清单中的自定义标签仅作为历史内容形态参考，不构成 Joe Neo 旧组件兼容要求；新功能须按 Joe Neo 架构独立设计和实现。
 - `joe-dplayer` 组件内部仍以 `/themes/theme-Joe6` 作为资源路径分支判断条件，品牌资源路径调整时必须同步设计。
 
 ## 5. 主要第三方库
