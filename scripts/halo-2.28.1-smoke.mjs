@@ -7,6 +7,7 @@ const baseUrl = (process.env.HALO_URL ?? "http://127.0.0.1:8090").replace(/\/$/,
 const admin = process.env.HALO_ADMIN_USER ?? "joe-neo-ci";
 const password = process.env.HALO_ADMIN_PASSWORD ?? "JoeNeoCI123!";
 const zipPath = process.env.THEME_ZIP;
+const pluginDir = process.env.PLUGIN_DIR ?? "artifacts/halo-2.28.1/plugins";
 const reportPath = process.env.HALO_REPORT ?? "artifacts/halo-2.28.1/report.json";
 const screenshotDir = process.env.HALO_SCREENSHOTS ?? "artifacts/halo-2.28.1/screenshots";
 
@@ -47,6 +48,48 @@ const createExtension = (collection, resource) =>
     },
     body: JSON.stringify(resource),
   });
+const createResource = (group, version, collection, resource) =>
+  request(baseUrl + "/apis/" + group + "/" + version + "/" + collection, {
+    method: "POST",
+    headers: {
+      Authorization: auth,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(resource),
+  });
+const installPlugin = async (name, filename) => {
+  const jar = await readFile(path.join(pluginDir, filename));
+  const form = new FormData();
+  form.append("file", new Blob([jar], { type: "application/java-archive" }), filename);
+  const installedPlugin = await adminRequest("/plugins/install", { method: "POST", body: form });
+  assert.equal(installedPlugin.data?.metadata?.name, name, "Halo installed an unexpected plugin");
+  const enabledPlugin = await adminRequest("/plugins/" + encodeURIComponent(name) + "/plugin-state", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ enable: true, async: false }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  assert.equal(enabledPlugin.data?.metadata?.name, name, "Halo did not enable " + name);
+  console.log("Installed and enabled plugin:", name);
+};
+const waitForApi = async (urlPath) => {
+  const deadline = Date.now() + 60_000;
+  let lastStatus = 0;
+  while (Date.now() < deadline) {
+    const response = await fetch(baseUrl + urlPath, {
+      headers: { Authorization: auth, Accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    lastStatus = response.status;
+    if (response.ok) return;
+    if (![404, 503].includes(response.status)) {
+      throw new Error("Plugin API " + urlPath + " returned unexpected HTTP " + response.status + ": " + (await response.text()).slice(0, 1200));
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  throw new Error("Plugin API did not become ready: " + urlPath + " (last HTTP " + lastStatus + ")");
+};
 
 const waitForHalo = async () => {
   const deadline = Date.now() + 180_000;
@@ -102,6 +145,25 @@ console.log("Theme activated:", active.data.metadata.name);
 
 const setting = await adminRequest("/themes/theme-joe-next/setting");
 assert.ok(setting.data, "Halo did not return the installed theme setting definition");
+const themeJsonConfig = await adminRequest("/themes/theme-joe-next/json-config");
+assert.ok(themeJsonConfig.data && typeof themeJsonConfig.data === "object", "Halo did not return the theme JSON config");
+const configBeforeSave = structuredClone(themeJsonConfig.data);
+await adminRequest("/themes/theme-joe-next/json-config", {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(configBeforeSave),
+});
+const configAfterSave = await adminRequest("/themes/theme-joe-next/json-config");
+assert.deepEqual(configAfterSave.data, configBeforeSave, "Theme JSON config did not round-trip through Halo save API");
+console.log("Theme setting definition and JSON config save round-trip passed");
+
+// Plugin versions are pinned and their JAR checksums are verified by the workflow.
+await installPlugin("PluginLinks", "plugin-links-2.6.0.jar");
+await installPlugin("PluginMoments", "plugin-moments-1.20.1.jar");
+await installPlugin("PluginPhotos", "plugin-photos-2.2.1.jar");
+await waitForApi("/apis/core.halo.run/v1alpha1/linkgroups?page=0&size=1");
+await waitForApi("/apis/moment.halo.run/v1alpha1/moments?page=0&size=1");
+await waitForApi("/apis/core.halo.run/v1alpha1/photogroups?page=0&size=1");
 
 // Halo console list endpoints wrap resources in post/page fields.
 const createContent = async ({ kind, name, title, slug, text, template, categories, tags }) => {
