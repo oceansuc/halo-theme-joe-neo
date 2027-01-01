@@ -25,7 +25,7 @@ export function runCleanups(): void {
     try {
       fn();
     } catch (error) {
-      console.error("[joe-next] 清理失败", error);
+      console.error("[joe-neo] 清理失败", error);
     }
   }
 }
