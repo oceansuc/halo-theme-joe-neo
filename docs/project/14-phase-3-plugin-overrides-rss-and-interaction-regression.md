@@ -5,8 +5,9 @@
 - Joe Next 源码基线：`acanyo/theme-joe-next@5bf5f47084e261b5de438d124fb7f7a82641dddd`
 - Halo：`halohub/halo:2.28.1`
 - 测试方式：GitHub Actions 中两个独立、临时 Halo 实例；临时 H2 数据库；不连接生产博客数据库。
-- 成功基线运行：[GitHub Actions #53086053424](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424)
-- 证据包：[halo-2.28.1-runtime-and-plugin-fragment](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424/artifacts/18380381071)
+- 业务验收成功基线：[GitHub Actions #53086053424](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424)
+- 点赞网络诊断及完整复跑成功：[GitHub Actions #53087621978](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53087621978)
+- 最新证据包：[halo-2.28.1-runtime-and-plugin-fragment](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53087621978/artifacts/18381105874)
 
 ## 1. 验证边界
 
@@ -91,9 +92,8 @@ Fallback 实例中，五个插件路由均实际使用 JAR 内置模板并成功
 - 两种模式 `themeAssetFailures`、`sameOriginHttpFailures`、`pageErrors` 均为空。
 - 404 负向测试会产生两条预期的 console 404 记录，它们只对应人为请求的不存在 URL。
 - fallback 模式 `failedRequests` 为空。
-- 标准模式曾记录一条 upvote endpoint 的 `net::ERR_ABORTED` 请求诊断；同一交互的成功响应和按钮状态断言均通过。该请求可能是测试页面关闭前的重复/取消请求，但尚不将其定性为纯噪声。
-
-后续诊断提交增加了严格网络计数：一次点赞必须只有一个 POST、一个响应且无失败请求；并为 Halo 主题激活读回增加有限轮询。该诊断复跑需以对应 CI 结果为准，不覆盖成功基线运行的结论，也不能在诊断通过前宣称网络层完全无异常。
+- 标准包 `failedRequests` 保留一条 upvote endpoint 的 `net::ERR_ABORTED` 事件。诊断复跑 #53087621978 进一步记录：一次点赞只观察到 **1 条 POST**，其 URL 和 JSON 请求体均与测试目标一致；该请求同时收到 **HTTP 200** 响应，页面按钮已更新为已点赞。Playwright 随后也为同一 URL、相同请求体记录了一条 `requestfailed` 事件，没有第二条独立 POST。该现象目前不能定性为重复绑定，也不能完全忽略；可能与响应流未被主题脚本消费及测试页面后续导航时的取消有关，但根因尚未证实。
+- 最新诊断代码对一次点赞的请求数量和响应数量作了严格断言（均为 1），并将失败事件完整保留到 JSON 报告。该 CI 运行整体成功，说明功能回归通过；网络生命周期事件仍作为一个已定位但未定因的低级别诊断项留档。
 
 ## 7. 当前结论
 
