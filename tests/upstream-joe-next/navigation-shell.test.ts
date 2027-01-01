@@ -30,8 +30,8 @@ describe("global navigation shell", () => {
     const drawer = read("src/components/navbar/MobileDrawer.astro");
     const navigation = read("src/scripts/features/navigation.ts");
     assert.match(drawer, /role="button" tabindex="0" aria-expanded="false"/);
-    assert.match(navigation, /panel\\.dispatchEvent\\(new MouseEvent\\("click"/);
-    assert.match(navigation, /panel\\.setAttribute\\("aria-expanded", String\\(open\\)\\)/);
+    assert.match(navigation, /panel\.dispatchEvent\(new MouseEvent\("click"/);
+    assert.match(navigation, /panel\.setAttribute\("aria-expanded", String\(open\)\)/);
   });
 
   it("supports Escape to close the mobile drawer", () => {
