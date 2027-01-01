@@ -9,7 +9,7 @@ const props = defineProps<{ context: FormKitFrameworkContext }>();
 const busy = ref(false);
 const error = ref("");
 const disabled = computed(() => Boolean(props.context.disabled));
-const LAST_CITY = "joe-next:author-city";
+const LAST_CITY = "joe-neo:author-city";
 const PENDING = "joe-weather-pending";
 let locationNode: FormKitNode | undefined;
 let receipt: string | undefined;
