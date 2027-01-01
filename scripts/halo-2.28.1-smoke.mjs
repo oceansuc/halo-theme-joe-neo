@@ -182,7 +182,9 @@ const consoleErrors = [];
 const themeAssetFailures = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("console", (message) => {
-  if (message.type() === "error") consoleErrors.push(message.text());
+  if (message.type() === "error") {
+    consoleErrors.push({ text: message.text(), location: message.location() });
+  }
 });
 page.on("response", (response) => {
   const url = new URL(response.url());
