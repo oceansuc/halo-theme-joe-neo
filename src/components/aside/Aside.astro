@@ -12,6 +12,7 @@ import SimpleWidget from "./SimpleWidget.astro";
 
 <aside
   class="joe_aside"
+  aria-label="侧栏内容"
   th:classappend="${theme.config.aside.position == 'left' ? 'pos_left' : ''}"
 >
   <slot name="top" />
