@@ -68,7 +68,8 @@ function initAnniversary(): void {
 }
 
 export function initFooter(): void {
-  initFixedFooter();
+  // 先完成同步内容填充，再测量固定页脚高度，避免纪念进度展开后覆盖页面底部内容。
   initRuntime();
   initAnniversary();
+  initFixedFooter();
 }
