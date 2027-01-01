@@ -214,6 +214,10 @@ changedThemeConfig.share ??= {};
 changedThemeConfig.share.donate = true;
 changedThemeConfig.share.donate_alipay = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
 changedThemeConfig.share.donate_wechat = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+changedThemeConfig.share.enabled = true;
+changedThemeConfig.share.link = true;
+changedThemeConfig.share.poster = false;
+changedThemeConfig.share.link_template = "文章：{postTitle}\n作者：{postAuthor}\n地址：{postUrl}";
 // Enable representative footer content in the isolated Halo fixture so screenshots
 // cover the expanded information layer, not only the copyright bar.
 changedThemeConfig.footer ??= {};
@@ -604,6 +608,28 @@ assert.equal(copyrightCopy.prevented, true, "Article copy should append the conf
 assert.ok(copyrightCopy.text.includes("Joe Neo Halo 2.28.1 Smoke Post"), "Copyright template should resolve the immersive article title");
 assert.ok(copyrightCopy.text.includes("Administrator"), "Copyright template should resolve the immersive article author");
 assert.ok(copyrightCopy.text.includes(postPath), "Copyright template should resolve the current article URL");
+await page.evaluate(() => {
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: async (value) => { window.__joeClipboardText = value; } },
+  });
+});
+const shareLink = page.locator("[data-joe-share-link]");
+await shareLink.waitFor({ state: "visible", timeout: 10_000 });
+await shareLink.click();
+await page.waitForFunction(() => typeof window.__joeClipboardText === "string" && window.__joeClipboardText.length > 0);
+const shareCopy = await page.evaluate(() => window.__joeClipboardText);
+assert.ok(shareCopy.includes("Joe Neo Halo 2.28.1 Smoke Post"), "Share copy should resolve the article title");
+assert.ok(shareCopy.includes("Administrator"), "Share copy should resolve the article author");
+assert.ok(shareCopy.includes(postPath), "Share copy should resolve the article URL");
+const shikiBlock = page.locator(".joe_detail__article shiki-code-simple-variant").first();
+await shikiBlock.hover();
+const codeCopyButton = page.locator('shiki-code-simple-variant button[aria-label="Copy code"]').first();
+await codeCopyButton.waitFor({ state: "visible", timeout: 10_000 });
+await codeCopyButton.click();
+await page.waitForFunction(() => typeof window.__joeClipboardText === "string" && window.__joeClipboardText.includes("A very long code line"));
+const codeCopy = await page.evaluate(() => window.__joeClipboardText);
+assert.ok(codeCopy.includes("A very long code line"), "Shiki copy button should copy the code block contents");
 const desktopDonate = page.locator(".joe_detail__operate .joe_donate .joe-font");
 await desktopDonate.waitFor({ state: "visible", timeout: 10_000 });
 assert.equal(await desktopDonate.getAttribute("aria-expanded"), "false", "Donation popover should start collapsed");
@@ -726,7 +752,7 @@ assert.ok(mobileDonateLayout.left >= 0 && mobileDonateLayout.right <= mobileDona
 await page.keyboard.press("Escape");
 await page.waitForFunction(() => document.querySelector(".joe_detail__operate .joe_donate")?.classList.contains("is-open") !== true);
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { copyrightCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
