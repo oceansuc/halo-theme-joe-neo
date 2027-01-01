@@ -311,9 +311,22 @@ if (enableRssFixture) {
   const refreshed = await adminRequest("/links/joe-neo-ci-link/rss/refresh", { method: "POST" });
   rssRefreshReport = refreshed.data;
   assert.ok(Number(refreshed.data?.fetchedItemCount ?? 0) >= 1, "PluginLinks did not fetch an RSS item");
-  const publicItems = await request(baseUrl + "/apis/api.link.halo.run/v1alpha1/linkfeeds?linkName=joe-neo-ci-link&limit=10");
-  const items = publicItems.data?.items ?? [];
-  assert.ok(items.some((item) => item.title === "Joe Neo RSS Fixture Article"), "Public PluginLinks feed API did not return the fixture article");
+  const publicFeedUrl = baseUrl + "/apis/api.link.halo.run/v1alpha1/linkfeeds?linkName=joe-neo-ci-link&limit=10";
+  let publicItems = null;
+  let publicFeedItems = [];
+  let publicFeedError = null;
+  const publicFeedDeadline = Date.now() + 30_000;
+  while (Date.now() < publicFeedDeadline) {
+    try {
+      publicItems = await request(publicFeedUrl);
+      publicFeedItems = publicItems.data?.items ?? [];
+      if (publicFeedItems.some((item) => item.title === "Joe Neo RSS Fixture Article")) break;
+    } catch (error) {
+      publicFeedError = String(error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  assert.ok(publicFeedItems.some((item) => item.title === "Joe Neo RSS Fixture Article"), "Public PluginLinks feed API did not return the fixture article: " + (publicFeedError ?? JSON.stringify(publicItems?.data)));
   console.log("PluginLinks fetched and exposed RSS fixture article");
 }
 
