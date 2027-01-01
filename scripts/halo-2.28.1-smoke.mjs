@@ -647,15 +647,6 @@ if (enableInteractionFixtures) {
   console.log("Comment Widget submitted anonymous fixture comment");
 }
 
-// Restore the exact original theme configuration after the live front-end assertion.
-await adminRequest(themeBase + "/json-config", {
-  method: "PUT",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(configBeforeSave),
-});
-const restoredThemeConfig = await adminRequest(themeBase + "/json-config");
-assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Original theme config was not restored after setting regression");
-
 // Capture the complete desktop footer independently so its information density and wrapping
 // can be reviewed without scaling the full-page home screenshot.
 await page.setViewportSize({ width: 1440, height: 1000 });
@@ -695,6 +686,15 @@ const mobileFooterLayout = await mobileFooter.evaluate((element) => ({
 assert.ok(mobileFooterLayout.width <= 391, "Mobile footer exceeds the viewport width: " + JSON.stringify(mobileFooterLayout));
 assert.ok(mobileFooterLayout.scrollWidth <= mobileFooterLayout.clientWidth + 1, "Mobile footer has horizontal overflow: " + JSON.stringify(mobileFooterLayout));
 await mobileFooter.screenshot({ path: path.join(screenshotDir, "footer-mobile.png") });
+
+// Restore the exact original theme configuration after the live front-end assertion.
+await adminRequest(themeBase + "/json-config", {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(configBeforeSave),
+});
+const restoredThemeConfig = await adminRequest(themeBase + "/json-config");
+assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Original theme config was not restored after setting regression");
 
 // Re-open the page before the drawer test to keep its initial state deterministic.
 await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
