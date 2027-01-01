@@ -1,5 +1,5 @@
 /** 收藏数据：只存当前站点的文章，所有写入都明确返回结果。 */
-export const BOOKMARKS_KEY = "joe-next:bookmarks";
+export const BOOKMARKS_KEY = "joe-neo:bookmarks";
 export const BOOKMARKS_MAX = 200;
 
 export interface SavedPost {
