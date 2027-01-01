@@ -62,7 +62,7 @@ describe("settings.yaml", () => {
         if (!keys.has(`${m[1]}.${m[2]}`)) missing.add(`${file}: ${m[1]}.${m[2]}`);
       }
     }
-    for (const expr of Object.values(SERVER_CONFIG_FIELDS)) {
+    for (const expr of Object.values(SERVER_CONFIG_FIELDS).filter((value): value is string => typeof value === "string")) {
       const m = /^theme\.config\.([a-z_]+)\.([a-z_]+)$/.exec(expr);
       if (m && !keys.has(`${m[1]}.${m[2]}`)) missing.add(`theme-config.ts: ${expr}`);
     }
