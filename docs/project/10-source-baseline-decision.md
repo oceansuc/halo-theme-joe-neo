@@ -114,22 +114,25 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 | 4 | 验证 Thymeleaf fragment 独立输出 | 已完成 | layout.html fragment 保留；最小 fixture fragment 独立输出 |
 | 5 | 验证 public/assets、资源路径和产物完整性 | 已完成 | public 118/118 byte-identical；资源路径零缺失；包结构通过 |
 | 6 | 完整生产构建和可重复构建检查 | 已完成 | 两次 clean Astro build；模板与包解压内容 SHA-256 清单一致；Joe Next 模板 parser round-trip 20/20 |
-| 7 | Halo 2.28.1 实际安装、启用、核心路由和插件 JAR fallback fragment | 已完成 | 临时 H2 实例；三个官方插件均 STARTED；五个 JAR 自带模板 fragment 页面真实渲染 |
-| 8 | Joe Next 自身插件覆盖模板、公开 RSS 朋友圈、设置修改效果及用户交互回归 | 待完成 | 不同于 JAR fallback fragment，尚未运行验收 |
-| 9 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | 仍需完成剩余插件覆盖分支、交互/缓存回归及正式源码/许可证审计 |
+| 7 | Halo 2.28.1 实际安装、启用、核心路由和插件 JAR fallback fragment | 已完成 | 临时 H2 实例；PluginLinks/Moments/Photos 固定版本启用；五个 JAR 自带模板 fragment 页面真实渲染 |
+| 8 | Joe Next 自身插件覆盖模板、公开 RSS 朋友圈、设置修改效果及用户交互回归 | 已完成（有诊断项） | 标准未裁剪主题包四个真实覆盖模板、RSS、设置前台效果、搜索、收藏、点赞、匿名评论和 Thymeleaf 缓存均有成功基线；点赞请求另有一条取消请求正在核查 |
+| 9 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | Joe Next/ Joe3 根 LICENSE 为 CC BY-NC-SA 4.0；第三方资源许可和预期发布用途尚未闭环 |
 
-### 下一项执行要求：补齐 Halo 插件覆盖分支与关键交互回归
+### 阶段 3 运行时回归结果
 
-Halo 2.28.1 基础运行和第三方 JAR fallback fragment 已通过。下一项仍在隔离环境执行：
+标准包使用未裁剪的 Joe Next 1.0.5 ZIP，Halo Thymeleaf 缓存开启。四个真实主题覆盖模板分别为 `links.html`、`moments.html`、`moment.html` 和 `photos.html`；Joe Next 没有 `photo.html`，照片详情按预期使用 PluginPhotos JAR 模板。四个覆盖模板和插件详情页均以真实测试数据通过 HTTP 200、内容及模板标记断言。Fallback 测试另行移除四个覆盖模板，验证 JAR 自带模板调用 `layout.html` fragment。
 
-1. 使用未删除五个主题覆盖模板的标准 Joe Next ZIP，再跑 PluginLinks、PluginMoments、PluginPhotos 的真实数据路由，分别验证主题自己的 links/moments/moment/photos/photo 模板覆盖分支。
-2. 为 PluginLinks 配置公开 RSS 订阅并创建/抓取测试 feed，验证 page_friends.html 的真实 RSS 条目展示；若外部 feed 请求无法稳定控制，使用可复现本地测试源或明确记录阻塞。
-3. 修改主题一个明确设置字段，调用 Halo 保存 API，重读确认新值，并用前台 DOM/样式断言验证效果，测试后恢复原值。
-4. 补充 Halo 原生评论提交、搜索等关键交互；点赞/收藏仅在主题和 Halo 插件实际提供该能力时纳入。
-5. 开启 Thymeleaf 模板缓存后再次执行核心与插件路由 smoke test。
-6. 对所有测试保留固定插件版本、JAR 哈希、真实数据输入、路由、HTTP 状态、浏览器错误、截图和容器日志。
+PluginLinks RSS 测试通过 fixture feed 验证启用配置、抓取、公开查询和朋友圈页面真实输出。主题 `appearance.content_width` 从原值改为 1427，保存回读成功，文章 CSS 实际生效，随后精确恢复原 JSON。真实浏览器测试通过搜索结果检索、收藏添加/移除、Halo 点赞及匿名评论提交。
 
-只有剩余运行时回归和正式源码/许可证审计完成后，才制定 Joe Next 正式源码接入计划。在此之前不修改 main、不导入正式源码、不移除旧构建链。
+成功基线 CI：[Halo 2.28.1 两模式回归 #53086053424](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424)，证据包见 [运行产物](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424/artifacts/18380381071)。完整条件、路由及诊断范围记录于 [插件覆盖、RSS 与交互回归报告](./14-phase-3-plugin-overrides-rss-and-interaction-regression.md)。
+
+成功基线的标准包诊断仍记录一条 upvote endpoint `net::ERR_ABORTED`；虽然成功响应、按钮状态及交互断言均通过，仍在当前诊断复跑中检查是否存在重复请求，不能将网络请求诊断描述为完全无异常。
+
+### 正式源码接入门禁
+
+运行时技术回归已有成功基线；正式源码导入仍不执行。固定 Joe Next commit 的根 LICENSE 标识 CC BY-NC-SA 4.0，且资产/字体/图标/第三方资源来源尚未逐项清查。只有确认用途符合非商业限制、署名和 ShareAlike 要求，或取得覆盖预期用途的额外书面许可，并完成资产审计后，才制定受控源码接入计划。
+
+在此之前不修改 main、不导入正式源码、不移除旧构建链。
 
 
 ## 8. 许可证与来源审查
