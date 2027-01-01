@@ -18,7 +18,7 @@ describe("article reading layout", () => {
   });
   it("uses immersive hero metadata in article copy templates", () => {
     const article = readFileSync("src/scripts/content/article.ts", "utf8");
-    assert.match(article, /\.joe_detail\")\?\.dataset\.title\?\.trim\(\)/);
+    assert.ok(article.includes('$(".joe_detail")?.dataset.title?.trim()'));
     assert.match(article, /\.joe_detail__title, \.joe_post_hero__title/);
     assert.match(article, /\.joe_detail__count \.author \.link, \.joe_post_hero__author a/);
   });
