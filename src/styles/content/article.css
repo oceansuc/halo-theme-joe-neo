@@ -1183,12 +1183,12 @@ html[data-mode="dark"] {
 
 
 /* 暗色模式：Halo 代码块插件的浅色底色需要在文章阅读区内覆盖。 */
-html[data-mode="dark"] .joe_detail__article pre[class*="language-"] {
+html[data-mode="dark"] .joe_detail__article pre {
   background: var(--fill-base) !important;
   color: var(--text-regular) !important;
 }
 
-html[data-mode="dark"] .joe_detail__article pre[class*="language-"] > code {
+html[data-mode="dark"] .joe_detail__article pre > code {
   background: transparent !important;
   color: inherit !important;
 }
