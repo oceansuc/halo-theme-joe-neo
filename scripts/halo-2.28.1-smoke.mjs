@@ -208,6 +208,8 @@ changedThemeConfig.post.toc_mobile = true;
 changedThemeConfig.post.related_cards = true;
 changedThemeConfig.post.progress = true;
 changedThemeConfig.post.copyable = true;
+changedThemeConfig.post.header_style = "classic";
+changedThemeConfig.post.meta = true;
 changedThemeConfig.post.copy_notice = true;
 changedThemeConfig.post.copy_notice_text = "\n\n本文标题：{postTitle}\n作者：{postAuthor}\n链接：{postUrl}";
 changedThemeConfig.share ??= {};
@@ -578,6 +580,8 @@ for (const route of routes) {
 // Exercise article embeds inside Halo's actual #post-inner content wrapper.
 await page.setViewportSize({ width: 1440, height: 1000 });
 await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
+await page.locator(".joe_detail__title").waitFor({ state: "visible", timeout: 10_000 });
+assert.equal(await page.locator(".joe_post_hero").count(), 0, "Joe6 classic article header should be the runtime default");
 await page.locator(".joe_detail__article #post-inner").evaluate((root) => {
   const iframe = document.createElement("iframe");
   iframe.title = "Responsive article embed fixture";
@@ -614,9 +618,8 @@ await page.evaluate(() => {
     value: { writeText: async (value) => { window.__joeClipboardText = value; } },
   });
 });
-const shareLink = page.locator('button[data-joe-share-link]').first();
-await shareLink.waitFor({ state: "visible", timeout: 10_000 });
-await shareLink.click();
+const shareLink = page.locator('.joe_detail__operate-share a.share-action[data-joe-share-link]').first();
+await shareLink.evaluate((element) => element.click());
 await page.waitForFunction(() => typeof window.__joeClipboardText === "string" && window.__joeClipboardText.length > 0);
 const shareCopy = await page.evaluate(() => window.__joeClipboardText);
 assert.ok(shareCopy.includes(postPath), "Share copy should resolve the current article URL");
@@ -663,7 +666,7 @@ await page.evaluate(() => {
   document.dispatchEvent(new Event("scroll"));
 });
 await page.waitForFunction(() => Number.parseFloat(document.querySelector(".joe_progress_bar")?.style.width ?? "0") < 2, null, { timeout: 5_000 });
-const heroTitle = page.locator(".joe_post_hero__title");
+const heroTitle = page.locator(".joe_detail__title");
 const originalHeroTitle = await heroTitle.innerText();
 await heroTitle.evaluate((element) => { element.textContent = "Joe Neo 文章页超长标题响应式测试 ".repeat(8); });
 const longTitleLayout = await heroTitle.evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth, height: element.getBoundingClientRect().height }));
