@@ -24,7 +24,7 @@ window.__JOE_CONFIG__ = {
       var current = now.getHours() * 60 + now.getMinutes();
       mode = current >= toMinutes(scope[0]) && current <= toMinutes(scope[1]) ? "light" : "dark";
     } else if (mode === "user" || !mode) {
-      mode = localStorage.getItem("data-mode") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      mode = localStorage.getItem("joe-neo:color-mode") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     }
   } catch (e) {
     mode = "light";
