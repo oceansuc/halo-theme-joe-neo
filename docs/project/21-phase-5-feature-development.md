@@ -224,3 +224,9 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - 最新 Validation `#53159894186` success；Halo Runtime `#53159880935` success；artifact `18410190772`。
 - 实测浅色代码背景 `rgb(255, 255, 255)`，暗色代码背景 `rgb(36, 41, 46)`；Shiki variant 的 color-scheme 为 dark。Mermaid 暗色背景为 `rgb(48, 48, 48)`。
 - 文章媒体、目录、移动端溢出和暗色代码块均通过；Runtime 全流程的 Halo 安装、页面路由、搜索、书签、点赞、评论回归也通过。已检查桌面、移动端和暗色文章截图，代码块暗色样式现已正常。
+#### 长标题、宽表格和 Shiki 实际渲染结果
+
+- Runtime `#53160259179` 的首页文章 fixture 扩展为 6 列宽表格，并注入超长文章标题。长标题在 820px 标题容器内 scrollWidth/clientWidth 均为 820px，无水平溢出；手机端表格 scrollWidth 612px、clientWidth 358px，overflow-x 为 auto，整页 scrollWidth 382px，没有被表格撑宽。
+- Shiki 代码块最终确认由插件自动切换：浅色背景 `rgb(255, 255, 255)`，暗色背景 `rgb(36, 41, 46)`；variant 的 color-scheme 与 theme variables 均更新为 dark。无需直接操作 Shadow DOM，`data-mode` 到 `data-color-scheme` 的同步桥接生效。
+- Runtime 日志还确认桌面 iframe/video 760px、手机端 358px；Mermaid 浅色/暗色背景分别为 `rgb(242, 246, 252)` / `rgb(48, 48, 48)`；移动端目录 2 个链接、键盘关闭通过。
+- 新增的文章阅读进度条滚动到达/返回顶部断言正在由最新 Halo Runtime `#53160312344` 验证。
