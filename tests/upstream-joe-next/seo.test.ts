@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { SEO_PAGES } from "../src/config/seo.ts";
+import { SEO_PAGES } from "../../src/config/seo.ts";
 
 /** 每个页面模板在 BaseLayout 上声明的 seo 类型 */
 function declaredSeo(): Map<string, string | null> {
