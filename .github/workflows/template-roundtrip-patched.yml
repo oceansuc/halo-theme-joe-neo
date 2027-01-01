@@ -30,9 +30,13 @@ jobs:
           git -C /tmp/joe6-source checkout --detach b4ea360f8ef5cfb6ff9bf70679d330dd198d6d61
       - name: Checkout official Halo Vite plugin v1.0.3
         run: git clone --depth 1 --branch v1.0.3 https://github.com/halo-sigs/vite-plugin-halo-theme.git /tmp/halo-vite-plugin
-      - name: Apply isolated parser prototype
+      - name: Apply isolated parser compatibility patch
         run: node scripts/patch-plugin-parser-prototype.mjs /tmp/halo-vite-plugin
-      - name: Run round-trip using patched parser prototype
+      - name: Verify patch is idempotent
+        run: node scripts/patch-plugin-parser-prototype.mjs /tmp/halo-vite-plugin
+      - name: Run independent parser compatibility tests
+        run: tsx scripts/parser-compat.test.mts /tmp/halo-vite-plugin
+      - name: Run round-trip using patched parser
         run: tsx scripts/template-roundtrip.mts /tmp/joe6-source /tmp/halo-vite-plugin artifacts/template-roundtrip-patched
       - name: Upload patched report and diffs
         if: always()
