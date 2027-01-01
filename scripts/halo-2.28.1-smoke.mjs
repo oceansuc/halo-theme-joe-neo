@@ -416,6 +416,8 @@ const consoleErrors = [];
 const themeAssetFailures = [];
 const sameOriginHttpFailures = [];
 const failedRequests = [];
+const upvoteNetwork = { requests: [], responses: [], failures: [] };
+const upvotePath = "/apis/api.halo.run/v1alpha1/trackers/upvote";
 const expectedNotFoundPath = "/__joe_neo_halo_2_28_1_missing_route__";
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("console", (message) => {
@@ -433,8 +435,21 @@ page.on("response", (response) => {
     themeAssetFailures.push({ status: response.status(), url: response.url() });
   }
 });
+page.on("request", (request) => {
+  if (new URL(request.url()).pathname === upvotePath) {
+    upvoteNetwork.requests.push({ method: request.method(), postData: request.postData() });
+  }
+});
+page.on("response", (response) => {
+  if (new URL(response.url()).pathname === upvotePath) {
+    upvoteNetwork.responses.push({ status: response.status(), method: response.request().method() });
+  }
+});
 page.on("requestfailed", (request) => {
   const url = new URL(request.url());
+  if (url.pathname === upvotePath) {
+    upvoteNetwork.failures.push({ method: request.method(), errorText: request.failure()?.errorText ?? null });
+  }
   if (url.origin === new URL(baseUrl).origin) {
     failedRequests.push({ url: request.url(), method: request.method(), resourceType: request.resourceType(), errorText: request.failure()?.errorText ?? null });
   }
@@ -538,6 +553,11 @@ if (enableInteractionFixtures) {
   const upvoteResponse = await upvoteResponsePromise;
   assert.ok([200, 201, 204].includes(upvoteResponse.status()), "Halo upvote tracker failed with HTTP " + upvoteResponse.status());
   await page.waitForFunction(() => [...document.querySelectorAll("[data-joe-like]")].some((button) => button.getAttribute("aria-pressed") === "true"), null, { timeout: 10_000 });
+  await page.waitForTimeout(750);
+  assert.equal(upvoteNetwork.requests.length, 1, "One click should send exactly one Halo upvote request: " + JSON.stringify(upvoteNetwork));
+  assert.equal(upvoteNetwork.responses.length, 1, "One click should receive exactly one Halo upvote response: " + JSON.stringify(upvoteNetwork));
+  assert.deepEqual(upvoteNetwork.failures, [], "Halo upvote generated an aborted/failed duplicate request");
+  interactionReport.upvoteNetwork = upvoteNetwork;
   interactionReport.bookmark = { savedAndRemoved: true, storageKey: "joe-next:bookmarks" };
   interactionReport.upvote = { requestAccepted: true, status: upvoteResponse.status(), target: "posts/joe-neo-smoke-post" };
   console.log("Bookmark toggle and Halo upvote interaction passed");
