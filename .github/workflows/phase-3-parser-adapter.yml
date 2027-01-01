@@ -125,3 +125,5 @@ jobs:
             artifacts/adapter-evidence/
           if-no-files-found: warn
           retention-days: 30
+
+# V2 includes HTML void-element and RCDATA preservation in the pinned parser adapter.
