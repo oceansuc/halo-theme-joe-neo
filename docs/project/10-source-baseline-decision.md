@@ -78,20 +78,49 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 
 ## 7. 当前阶段与执行顺序
 
-当前处于 **最小构建环境与插件适配验证阶段**。已完成模板 parser 无损验证；完整 Vite 构建和 Halo 2.28.1 实际运行尚未通过验收。
+当前处于**阶段 3 工程基础设施与构建兼容性验证**。2027-01-01 已完成官方 Halo Vite 插件 parser 适配器固化和最小 Vite fixture 验证；这不代表 Joe Next 完整主题生产构建或 Halo 2.28.1 运行时验收完成。
 
-后续按以下顺序推进：
+### 已完成的隔离验证
 
-1. 将 parser 修复整理为正式、可维护的插件适配方案。
-2. 建立隔离的最小 Vite + Halo 插件构建环境。
-3. 验证 MPA 页面入口和 templates 输出。
-4. 验证所有 Thymeleaf fragment 均独立输出且内容未被破坏。
-5. 验证 public/assets 复制、资源路径和构建产物完整性。
-6. 在隔离环境中完成完整生产构建及可重复构建检查。
-7. 再进行 Halo 2.28.1 实际安装、启用和页面渲染测试。
-8. 上述门禁通过后，才确定 Joe Next 正式源码接入和后续迁移步骤。
+固定官方插件：`@halo-dev/vite-plugin-halo-theme@1.0.3`，commit `9afd98119c2058a3e27b9162093b34cb5e9d24b7`。
 
-在完整构建和 Halo 实际运行验收通过前，不导入正式主题源码、不移除现有旧构建链、不开始功能重写，也不把 parser 验证描述为完整构建验收。
+- parser/generator 适配器已有独立 lock 文件，固定包版本、commit 和源文件指纹。
+- 适配器具备源文件校验、重复执行保护、`--check` 只读检查、部分补丁拒绝和错误版本拒绝。
+- parser 边界测试 12/12 通过。
+- Joe6 辅助语料 60 个 HTML 文件 round-trip 60/60 字节级一致。
+- 官方插件依照 lockfile 安装依赖并通过自身构建。
+- 最小 Vite fixture 验证 MPA 两个页面入口、一个 Thymeleaf fragment 独立输出、Thymeleaf 调用关系、public/assets 复制、CSS/JS bundle 和 Halo 资源路径，5/5 通过。
+- 证据报告：[阶段 3 Parser 适配器固化与最小 Vite fixture 验证](./11-phase-3-parser-adapter-hardening.md)。
+
+### 阶段 3 任务状态
+
+| 顺序 | 任务 | 当前状态 | 证据边界 |
+|---|---|---|---|
+| 1 | 将 parser 修复整理为正式、可维护的插件适配方案 | 已完成 | 固定版本、指纹、幂等和负向测试通过 |
+| 2 | 建立隔离的最小 Vite + Halo 插件环境 | 已完成 | 仅是最小 fixture，不是完整主题 |
+| 3 | 验证 MPA 页面入口和 templates 输出 | 最小 fixture 通过 | 尚未证明 Joe Next 全部页面模板输出 |
+| 4 | 验证 Thymeleaf fragment 独立输出 | 最小 fixture 通过 | 尚未逐一验证 Joe Next 主源码的全部 fragment |
+| 5 | 验证 public/assets、资源路径和产物完整性 | 最小 fixture 通过 | 尚未对 Joe Next 完整资源树执行门禁 |
+| 6 | 完整生产构建和可重复构建检查 | 待完成 | 必须以 Joe Next 固定源码 commit 为主基线 |
+| 7 | Halo 2.28.1 实际安装、启用和页面渲染 | 待完成 | 不得以静态或最小 fixture 代替 |
+| 8 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | 必须等完整构建与 Halo 运行验收通过 |
+
+### 下一项执行要求
+
+下一项进入**Joe Next 主源码的完整生产构建与可重复构建验证**。Joe Next 当前使用 Astro 和 Astro integrations，不能将 Astro 工程简单等同于纯 Vite MPA，也不能未经验证把官方 Halo Vite 插件的 config hook 直接叠加到 Astro 配置。
+
+后续构建验证必须：
+
+1. 固定 Joe Next 的仓库 commit、Node.js、pnpm、Astro 和 lockfile。
+2. 在干净环境运行其检查、测试、完整生产构建和主题打包。
+3. 对全部 Astro 页面入口、生成的 Halo templates、Thymeleaf 运行时 fragment 和 public 资源建立完整清单。
+4. 对构建输出执行资源引用、路径、缺失文件、fragment 独立输出和 SHA-256 检查。
+5. 执行至少两次干净构建，并比较模板、资源清单和哈希，确认构建可重复。
+6. 对生成的 Halo 模板额外运行本文件定义的独立 parser round-trip 检查；这只用于模板保真验证，不等于将官方插件直接接入 Astro。
+7. 若需要复用官方插件 parser，只复用经过固定版本和指纹校验的 parser 适配层，不加载或叠加会接管 Astro root/entries/outDir 的插件配置钩子。
+8. 完整构建门禁通过后，再进行 Halo 2.28.1 安装、启用、主题设置和真实页面渲染验收。
+
+在完整生产构建和 Halo 实际运行验收通过前，不导入 Joe Next 正式主题源码、不修改 main、不移除旧构建链、不开始功能重写，也不将最小 fixture 结果描述为完整构建通过。
 
 ## 8. 许可证与来源审查
 
