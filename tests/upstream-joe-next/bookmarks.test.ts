@@ -7,7 +7,7 @@ import {
   readBookmarks,
   removeBookmark,
   toggleBookmark,
-} from "../src/scripts/features/bookmarks-store.ts";
+} from "../../src/scripts/features/bookmarks-store.ts";
 
 const ORIGIN = "https://blog.example";
 const post = {
