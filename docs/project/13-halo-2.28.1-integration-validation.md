@@ -77,7 +77,7 @@ Halo 返回的实际永久链接：
 
 本轮真实 Halo 渲染覆盖首页、归档、分类列表、标签列表、文章、默认独立页面、4 个自定义页面模板和 404。以下尚未通过真实页面调用验收：
 - `author.html`、`category.html`、`tag.html` 的真实数据路由。
-- 自定义页面模板已逐个调用并返回 HTTP 200；其中友链/朋友圈是在未安装 PluginLinks 的情况下验证了模板降级分支，插件数据展示仍未测试。
+- `page_links.html`、`page_friends.html` 已验证未安装 PluginLinks 时的降级分支；安装 PluginLinks 后的实际数据展示仍未测试。
 - 插件专用页面 `moment`、`moments`、`photos`、`links`、`equipments`。
 - `layout.html` 作为第三方插件页面 fragment 被实际调用的场景。
 - 主题设置保存/修改后的页面行为。
