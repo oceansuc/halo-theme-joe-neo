@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanExcerpt } from "../src/scripts/content/excerpt.ts";
+import { cleanExcerpt } from "../../src/scripts/content/excerpt.ts";
 
 describe("cleanExcerpt", () => {
   it("drops a code block and everything after it", () => {
