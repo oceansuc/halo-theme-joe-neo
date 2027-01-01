@@ -15,6 +15,10 @@
 - 最新运行 Artifact：[#18388685815](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53106420095/artifacts/18388685815)
 - 双次 clean-build 验证 Actions：[#53106402786](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53106402786)
 - 双次构建证据 Artifact：[#18387419484](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53106402786/artifacts/18387419484)
+- Phase F 最终构建 Actions：[#53107063615](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107063615)
+- Phase F 最终构建 Artifact：[#18388926940](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107063615/artifacts/18388926940)
+- Thymeleaf cache enabled 最终运行 Actions：[#53107011779](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107011779)
+- Thymeleaf cache enabled 运行 Artifact：[#18389110625](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107011779/artifacts/18389110625)
 
 ## 1. 构建与包验证
 
@@ -115,3 +119,28 @@ Halo runtime 工作流也通过安装包身份检查、Playwright/Chromium 安�
 - Artifact：[#18388685815](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53106420095/artifacts/18388685815)。
 
 工作流与主题源码均未部署到用户生产 Halo 实例。
+
+
+## 10. Phase F 最终包验证：README 署名声明与 Thymeleaf 缓存开启（2027-01-01）
+
+### 构建与包声明 Actions #53107063615
+
+- frozen-lockfile 安装、Astro/UI plugin 类型检查、单元测试通过。
+- 两次独立 clean build 完成；templates/、ui-plugin/dist/、解压 ZIP 文件路径与 SHA-256 清单一致。
+- 最终安装包：dist/theme-joe-neo-1.7.0.zip。
+- 包内 LICENSE 含 Creative Commons 许可文本；包内 README.md 含上游作者 Handsome&Jevon、固定来源说明及第三方资产/依赖 NOTICE 保留要求。
+- ZIP SHA-256：d936b175c5e6287e815109604c64de5dbf43b2f6ef054058db69d832436d7394。
+- Artifact：[#18388926940](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107063615/artifacts/18388926940)。
+
+### Halo runtime Actions #53107011779（Thymeleaf cache enabled）
+
+- 环境明确设置 SPRING_THYMELEAF_CACHE=true。
+- Halo 2.28.1 隔离实例中安装并启用 Joe Neo；主题设置 appearance.content_width 测试值 1427 保存、生效并恢复。
+- 18 个正常页面入口 HTTP 200；missing route HTTP 404（预期）。
+- PluginLinks RSS fixture 成功拉取；搜索、收藏/取消收藏、点赞、匿名评论通过。
+- 5 个固定版本插件下载并通过 SHA256 校验。
+- themeAssetFailures: []、sameOriginHttpFailures: []、pageErrors: []。
+- 点赞仍记录一次 net::ERR_ABORTED 浏览器生命周期诊断，但同一 POST 的 HTTP 200 response 已记录，业务断言 requestAccepted=true。两条 console 404 均为专门访问 missing route 的预期结果。
+- Runtime job completed / success；Artifact：[#18389110625](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107011779/artifacts/18389110625)。
+
+本轮验证覆盖默认 Halo ZIP 中的 README 与 LICENSE 实际内容；独立 NOTICE 和 LICENSE.JOE-NEXT 保留在源码仓库。此项不是对全部第三方资源/依赖完成 SBOM 或逐项许可审计的声明。
