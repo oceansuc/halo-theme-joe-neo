@@ -74,6 +74,13 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(header, /\.nav_login \{[\s\S]*?flex: none;/);
   });
 
+  it("keeps the mobile search control aligned with the 40px header action targets", () => {
+    const header = read("src/styles/layout/header.css");
+    assert.match(header, /\.joe_header__above-searchicon[\s\S]*?width: 40px;[\s\S]*?height: 40px;[\s\S]*?align-items: center;[\s\S]*?justify-content: center;/);
+    assert.match(header, /\.joe_header__above-searchicon[\s\S]*?:focus-visible[\s\S]*?outline: 2px solid var\(--theme-text\);/);
+    assert.match(header, /@media \(max-width: 768px\)[\s\S]*?\.joe_header__above-searchicon[\s\S]*?display: flex;/);
+  });
+
   it("defaults to Joe6 classic navigation while retaining the optional islands style", () => {
     const settings = read("settings.yaml");
     const defaults = read("src/config/setting-defaults.ts");
