@@ -63,8 +63,8 @@ jobs:
           sed "s|__HALO_PLUGIN_ENTRY__|../dist/index.mjs|" \
             fixtures/minimal-vite/vite.config.template.mjs \
             > /tmp/halo-vite-plugin/example/vite.config.mjs
-          cd /tmp/halo-vite-plugin
-          node_modules/.bin/vp -C example build
+          cd /tmp/halo-vite-plugin/example
+          ../node_modules/.bin/vp build
           cd "$GITHUB_WORKSPACE"
           node scripts/verify-minimal-vite-fixture.mjs /tmp/halo-vite-plugin/example
       - name: Upload patched report and diffs
