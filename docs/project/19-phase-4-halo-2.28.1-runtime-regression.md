@@ -2,12 +2,15 @@
 
 - 日期：2027-01-01
 - 分支：`phase-4/source-integration-plan`
-- 被测提交：`1876a6abd672f14cd4b1e72b588619d1fa29fa99`
+- 首轮完整构建/运行被测提交：`1876a6abd672f14cd4b1e72b588619d1fa29fa99`
+- 最新触发规则复测提交：`fa45fa523085b8c7e269c3c7eb3ad3b0c906cff5`
 - Halo：`2.28.1`（固定镜像 digest，见工作流）
 - 运行结果：**通过**
 - Actions：[#53104960901](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53104960901)
 - 构建/静态检查 Actions：[#53104960891](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53104960891)
-- 运行证据 Artifact：[#18388046684](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53104960901/artifacts/18388046684)
+- 首轮运行证据 Artifact：[#18388046684](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53104960901/artifacts/18388046684)
+- 最新复测 Actions：[#53105650332](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53105650332)
+- 最新复测 Artifact：[#18388526118](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53105650332/artifacts/18388526118)
 
 ## 1. 构建与包验证
 
@@ -68,3 +71,17 @@ Halo runtime 工作流也通过安装包身份检查、Playwright/Chromium 安�
 **Phase D 的 install/check/test/build/主题包内容检查通过；Phase E 的 Halo 2.28.1 安装、页面、设置、插件、RSS 和核心交互回归通过。**
 
 本报告证明当前被测提交在固定 Halo 2.28.1 CI 环境下通过上述测试，不代表对所有第三方插件版本、生产环境反向代理/缓存组合或所有浏览器版本完成兼容性认证。当前仍不合并到 `main`、不发布正式版本。
+
+
+## 8. 工作流触发规则复测（2027-01-01）
+
+为避免主题源码、资源、Astro integrations、UI 插件、构建脚本、依赖清单或主题元数据变更时漏掉 Halo 回归，已扩展 `.github/workflows/phase-4-joe-neo-halo-runtime.yml` 的 push path filters。修正后由提交 `fa45fa523085b8c7e269c3c7eb3ad3b0c906cff5` 自动触发 Actions #53105650332。
+
+- Job `halo-runtime`：completed / success。
+- install and build、主题包身份检查、Playwright/Chromium、5 个插件下载及 SHA256 校验、隔离 Halo 启动、Joe Neo Halo 回归、证据上传全部成功。
+- 18 个正常页面入口 HTTP 200；missing route HTTP 404（预期）。
+- `themeAssetFailures: []`、`sameOriginHttpFailures: []`、`pageErrors: []`。
+- 搜索、收藏/取消收藏、点赞 HTTP 200、匿名评论 HTTP 200 均通过；点赞仍保留一次浏览器 `net::ERR_ABORTED` 生命周期诊断。
+- 两条 console 404 均对应专门访问的 missing route。
+
+本轮为触发规则修正后的实际复测，不替代 Phase D 尚未完成的双 clean-build 可重复性比较。工作流与主题源码均未部署到用户生产 Halo 实例。
