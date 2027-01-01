@@ -12,6 +12,7 @@ const reportPath = process.env.HALO_REPORT ?? "artifacts/halo-2.28.1/report.json
 const screenshotDir = process.env.HALO_SCREENSHOTS ?? "artifacts/halo-2.28.1/screenshots";
 const expectPluginFragmentLayout = process.env.EXPECT_PLUGIN_FRAGMENT_LAYOUT === "true";
 const enableRssFixture = process.env.ENABLE_RSS_FIXTURE === "true";
+const enableInteractionFixtures = process.env.ENABLE_INTERACTION_FIXTURES === "true";
 const rssFeedUrl = process.env.RSS_FEED_URL;
 
 if (!zipPath) throw new Error("THEME_ZIP must point to the built Joe Next theme ZIP");
@@ -175,6 +176,8 @@ const changedContentWidth = 1427;
 const changedThemeConfig = structuredClone(configBeforeSave);
 changedThemeConfig.appearance ??= {};
 changedThemeConfig.appearance.content_width = changedContentWidth;
+changedThemeConfig.post ??= {};
+changedThemeConfig.post.comments = true;
 await adminRequest("/themes/theme-joe-next/json-config", {
   method: "PUT",
   headers: { "Content-Type": "application/json" },
@@ -430,6 +433,57 @@ for (const route of routes) {
   console.log("Rendered", route.name, route.path, status);
 }
 
+let interactionReport = null;
+if (enableInteractionFixtures) {
+  await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
+
+  // Search Widget: open through Joe Next's actual navigation button, then search the fixture post.
+  const searchButtons = page.locator('button[data-joe-search]');
+  await searchButtons.first().waitFor({ state: "visible", timeout: 30_000 });
+  await searchButtons.first().click();
+  const searchModal = page.locator("search-modal");
+  await searchModal.waitFor({ state: "attached", timeout: 30_000 });
+  await page.waitForFunction(() => {
+    const modal = document.querySelector("search-modal");
+    return Boolean(modal && modal.open && modal.shadowRoot?.querySelector("search-form"));
+  }, null, { timeout: 15_000 });
+  const searchInput = page.locator("search-modal").locator("search-form").locator("input");
+  await searchInput.fill("Joe Neo Halo 2.28.1 Smoke Post");
+  const searchHit = page.locator("search-modal").locator("search-form").locator("li").filter({ hasText: "Joe Neo Halo 2.28.1 Smoke Post" }).first();
+  await searchHit.waitFor({ state: "visible", timeout: 30_000 });
+  const searchTitle = await searchHit.locator("h2").innerText();
+  assert.ok(searchTitle.includes("Joe Neo Halo 2.28.1 Smoke Post"), "Search Widget did not return the published fixture post");
+  await page.keyboard.press("Escape");
+  interactionReport = { search: { opened: true, fixtureResultFound: true, title: searchTitle } };
+  console.log("Search Widget opened and returned the published fixture post");
+
+  // Comment Widget: complete the anonymous form in its nested Shadow DOM and wait for the real API write.
+  const commentWidget = page.locator("comment-widget");
+  await commentWidget.waitFor({ state: "attached", timeout: 30_000 });
+  const contentEditor = page.locator("comment-widget").locator("comment-form").locator("base-form").locator("comment-editor").locator('[contenteditable="true"]');
+  await contentEditor.waitFor({ state: "visible", timeout: 30_000 });
+  const displayName = page.locator("comment-widget").locator("comment-form").locator("base-form").locator('input[name="displayName"]');
+  const email = page.locator("comment-widget").locator("comment-form").locator("base-form").locator('input[name="email"]');
+  await displayName.waitFor({ state: "visible", timeout: 15_000 });
+  await displayName.fill("Joe Neo CI Commenter");
+  await email.fill("joe-neo-ci@example.test");
+  const commentText = "Joe Neo CI Comment Fixture";
+  await contentEditor.fill(commentText);
+  const commentSubmit = page.locator("comment-widget").locator("comment-form").locator("base-form").locator("button.form-submit");
+  const commentResponsePromise = page.waitForResponse((response) =>
+    response.url().includes("/apis/api.halo.run/v1alpha1/comments")
+    && response.request().method() === "POST",
+    { timeout: 30_000 },
+  );
+  await commentSubmit.click();
+  const commentResponse = await commentResponsePromise;
+  assert.ok([200, 201].includes(commentResponse.status()), "Comment submission API failed with HTTP " + commentResponse.status());
+  const commentPayload = await commentResponse.json();
+  assert.ok(JSON.stringify(commentPayload).includes(commentText), "Comment API response did not contain the submitted fixture comment");
+  interactionReport.comment = { submitted: true, status: commentResponse.status(), text: commentText };
+  console.log("Comment Widget submitted anonymous fixture comment");
+}
+
 // Restore the exact original theme configuration after the live front-end assertion.
 await adminRequest("/themes/theme-joe-next/json-config", {
   method: "PUT",
@@ -456,6 +510,7 @@ const report = {
   pluginTemplateMode: expectPluginFragmentLayout ? "plugin-jar-fallback" : "joe-next-theme-overrides-plus-photo-detail-fallback",
   themeSettingChange: { key: "appearance.content_width", changedValue: changedContentWidth, restored: true },
   rssFixture: enableRssFixture ? { feedUrl: rssFeedUrl, refresh: rssRefreshReport, publicFeedAndFriendsPage: "asserted" } : null,
+  interactionRegression: interactionReport,
   rendered,
   themeAssetFailures,
   sameOriginHttpFailures,
