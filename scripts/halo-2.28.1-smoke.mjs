@@ -597,7 +597,7 @@ const originalArticleMode = await page.locator("html").getAttribute("data-mode")
 const lightDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
 await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
 const darkDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
-const darkCodeSurface = await page.locator('.joe_detail__article pre[class*="language-"]').first().evaluate((element) => getComputedStyle(element).backgroundColor);
+const darkCodeSurface = await page.locator(".joe_detail__article pre").first().evaluate((element) => getComputedStyle(element).backgroundColor);
 assert.notEqual(darkDiagramSurface, lightDiagramSurface, "Mermaid diagram surface should adapt to dark mode");
 assert.equal(darkDiagramSurface, "rgb(48, 48, 48)", "Dark article diagram should use the dark theme surface");
 assert.equal(darkCodeSurface, "rgb(48, 48, 48)", "Dark article code blocks should use the dark theme surface");
