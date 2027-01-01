@@ -10,6 +10,9 @@ const zipPath = process.env.THEME_ZIP;
 const pluginDir = process.env.PLUGIN_DIR ?? "artifacts/halo-2.28.1/plugins";
 const reportPath = process.env.HALO_REPORT ?? "artifacts/halo-2.28.1/report.json";
 const screenshotDir = process.env.HALO_SCREENSHOTS ?? "artifacts/halo-2.28.1/screenshots";
+const expectPluginFragmentLayout = process.env.EXPECT_PLUGIN_FRAGMENT_LAYOUT === "true";
+const enableRssFixture = process.env.ENABLE_RSS_FIXTURE === "true";
+const rssFeedUrl = process.env.RSS_FEED_URL;
 
 if (!zipPath) throw new Error("THEME_ZIP must point to the built Joe Next theme ZIP");
 
@@ -166,12 +169,43 @@ await adminRequest("/themes/theme-joe-next/json-config", {
 });
 const configAfterSave = await adminRequest("/themes/theme-joe-next/json-config");
 assert.deepEqual(configAfterSave.data, configBeforeSave, "Theme JSON config did not round-trip through Halo save API");
-console.log("Theme setting definition and JSON config save round-trip passed");
+
+// Change a real theme setting, verify persistence and front-end CSS, then restore the exact original config.
+const changedContentWidth = 1427;
+const changedThemeConfig = structuredClone(configBeforeSave);
+changedThemeConfig.appearance ??= {};
+changedThemeConfig.appearance.content_width = changedContentWidth;
+await adminRequest("/themes/theme-joe-next/json-config", {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(changedThemeConfig),
+});
+const changedThemeConfigReadback = await adminRequest("/themes/theme-joe-next/json-config");
+assert.deepEqual(changedThemeConfigReadback.data, changedThemeConfig, "Changed theme setting did not persist");
+console.log("Theme setting changed and saved: appearance.content_width =", changedContentWidth);
 
 // Plugin versions are pinned and their JAR checksums are verified by the workflow.
 await installPlugin("PluginLinks", "plugin-links-2.6.0.jar");
 await installPlugin("PluginMoments", "plugin-moments-1.20.1.jar");
 await installPlugin("PluginPhotos", "plugin-photos-2.2.1.jar");
+await installPlugin("PluginSearchWidget", "plugin-search-widget-1.8.0.jar");
+await installPlugin("PluginCommentWidget", "plugin-comment-widget-3.6.0.jar");
+
+if (enableRssFixture) {
+  assert.ok(rssFeedUrl, "RSS_FEED_URL is required when ENABLE_RSS_FIXTURE=true");
+  const pluginLinksConfig = await adminRequest("/plugins/PluginLinks/json-config");
+  const pluginLinksConfigChanged = structuredClone(pluginLinksConfig.data ?? {});
+  pluginLinksConfigChanged.rss ??= {};
+  pluginLinksConfigChanged.rss.publicEnabled = true;
+  await adminRequest("/plugins/PluginLinks/json-config", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(pluginLinksConfigChanged),
+  });
+  const pluginLinksConfigReadback = await adminRequest("/plugins/PluginLinks/json-config");
+  assert.equal(pluginLinksConfigReadback.data?.rss?.publicEnabled, true, "PluginLinks public RSS setting did not persist");
+  console.log("PluginLinks public RSS enabled");
+}
 await waitForApi("/apis/core.halo.run/v1alpha1/linkgroups?page=0&size=1");
 await waitForApi("/apis/moment.halo.run/v1alpha1/moments?page=0&size=1");
 await waitForApi("/apis/core.halo.run/v1alpha1/photogroups?page=0&size=1");
@@ -254,9 +288,31 @@ const postPath = await createContent({
 console.log("Published smoke post:", postPath);
 
 const linkGroup = { apiVersion: "core.halo.run/v1alpha1", kind: "LinkGroup", metadata: { name: "joe-neo-ci-link-group" }, spec: { displayName: "Joe Neo CI Links", priority: 0 } };
-const link = { apiVersion: "core.halo.run/v1alpha1", kind: "Link", metadata: { name: "joe-neo-ci-link" }, spec: { url: "https://example.test/", displayName: "Joe Neo CI Link", description: "PluginLinks Finder runtime fixture.", groupName: linkGroup.metadata.name, priority: 0 } };
+const link = {
+  apiVersion: "core.halo.run/v1alpha1",
+  kind: "Link",
+  metadata: { name: "joe-neo-ci-link" },
+  spec: {
+    url: "https://example.test/",
+    displayName: "Joe Neo CI Link",
+    description: "PluginLinks Finder runtime fixture.",
+    groupName: linkGroup.metadata.name,
+    priority: 0,
+    ...(enableRssFixture ? { rss: { enabled: true, feedUrls: [rssFeedUrl] } } : {}),
+  },
+};
 await createResource("core.halo.run", "v1alpha1", "linkgroups", linkGroup);
 await createResource("core.halo.run", "v1alpha1", "links", link);
+let rssRefreshReport = null;
+if (enableRssFixture) {
+  const refreshed = await adminRequest("/links/joe-neo-ci-link/rss/refresh", { method: "POST" });
+  rssRefreshReport = refreshed.data;
+  assert.ok(Number(refreshed.data?.fetchedItemCount ?? 0) >= 1, "PluginLinks did not fetch an RSS item");
+  const publicItems = await request(baseUrl + "/apis/api.link.halo.run/v1alpha1/linkfeeds?linkName=joe-neo-ci-link&limit=10");
+  const items = publicItems.data?.items ?? [];
+  assert.ok(items.some((item) => item.title === "Joe Neo RSS Fixture Article"), "Public PluginLinks feed API did not return the fixture article");
+  console.log("PluginLinks fetched and exposed RSS fixture article");
+}
 
 const moment = { apiVersion: "moment.halo.run/v1alpha1", kind: "Moment", metadata: { name: "joe-neo-ci-moment" }, spec: { content: { raw: "Joe Neo moment detail runtime fragment fixture.", html: "<p>Joe Neo moment detail runtime fragment fixture.</p>", medium: [] }, releaseTime: new Date().toISOString(), visible: "PUBLIC", owner: admin, tags: [], approved: true, approvedTime: new Date().toISOString() } };
 await createResource("moment.halo.run", "v1alpha1", "moments", moment);
@@ -329,17 +385,18 @@ const routes = [
   { name: "archives", path: "/archives", expected: 200 },
   { name: "categories", path: "/categories", expected: 200 },
   { name: "tags", path: "/tags", expected: 200 },
-  { name: "links-plugin-page", path: "/links", expected: 200, containsText: "Joe Neo CI Link", fragmentLayout: true },
-  { name: "moments-plugin-page", path: "/moments", expected: 200, containsText: "Joe Neo moment detail runtime fragment fixture.", fragmentLayout: true },
-  { name: "moment-plugin-detail", path: "/moments/joe-neo-ci-moment", expected: 200, containsText: "Joe Neo moment detail runtime fragment fixture.", fragmentLayout: true },
-  { name: "photos-plugin-page", path: "/photos", expected: 200, containsText: "Joe Neo CI Photo", fragmentLayout: true },
+  { name: "links-plugin-page", path: "/links", expected: 200, containsText: "Joe Neo CI Link", fragmentLayout: expectPluginFragmentLayout, themeOverrideClass: expectPluginFragmentLayout ? null : "page-links" },
+  { name: "moments-plugin-page", path: "/moments", expected: 200, containsText: "Joe Neo moment detail runtime fragment fixture.", fragmentLayout: expectPluginFragmentLayout, themeOverrideClass: expectPluginFragmentLayout ? null : "page-journals" },
+  { name: "moment-plugin-detail", path: "/moments/joe-neo-ci-moment", expected: 200, containsText: "Joe Neo moment detail runtime fragment fixture.", fragmentLayout: expectPluginFragmentLayout, themeOverrideClass: expectPluginFragmentLayout ? null : "page-journals" },
+  { name: "photos-plugin-page", path: "/photos", expected: 200, containsText: "Joe Neo CI Photo", fragmentLayout: expectPluginFragmentLayout, themeOverrideClass: expectPluginFragmentLayout ? null : "page-photos" },
+  // Joe Next has no photo.html override; the detail route always comes from the plugin JAR.
   { name: "photo-plugin-detail", path: "/photos/joe-neo-ci-photo", expected: 200, containsText: "Joe Neo CI Photo", fragmentLayout: true },
   { name: "category-detail", path: "/categories/joe-neo-ci-category", expected: 200 },
   { name: "tag-detail", path: "/tags/joe-neo-ci-tag", expected: 200 },
   { name: "author-detail", path: "/authors/" + encodeURIComponent(admin), expected: 200 },
   { name: "post", path: postPath, expected: 200, screenshot: true },
   { name: "single-page", path: pagePath, expected: 200, screenshot: true },
-  ...customPages.map((item) => ({ name: "custom-" + item.name, path: item.path, expected: 200, screenshot: item.name === "about" })),
+  ...customPages.map((item) => ({ name: "custom-" + item.name, path: item.path, expected: 200, screenshot: item.name === "about", ...(item.name === "friends" && enableRssFixture ? { containsText: "Joe Neo RSS Fixture Article" } : {}) })),
   { name: "not-found", path: expectedNotFoundPath, expected: 404 },
 ];
 
@@ -356,6 +413,12 @@ for (const route of routes) {
     assert.ok(html.includes('id="Joe"'), route.name + " did not render the shared Joe layout shell");
     assert.ok(html.includes("joe_plugin_page"), route.name + " did not render through layout.html fragment");
   }
+  if (route.themeOverrideClass) {
+    assert.ok(html.includes(route.themeOverrideClass), route.name + " did not use the expected Joe Next theme override template");
+  }
+  if (route.name === "post") {
+    assert.ok(html.includes(`--content-max-width: ${changedContentWidth}px`), "Changed appearance.content_width did not affect the rendered post CSS");
+  }
   assert.ok(
     !/TemplateInputException|Exception evaluating SpringEL|Error resolving template|Could not parse as expression|Internal Server Error/i.test(html),
     `${route.name} contains a Thymeleaf/template error`,
@@ -366,6 +429,15 @@ for (const route of routes) {
   rendered.push({ name: route.name, path: route.path, status, title: await page.title() });
   console.log("Rendered", route.name, route.path, status);
 }
+
+// Restore the exact original theme configuration after the live front-end assertion.
+await adminRequest("/themes/theme-joe-next/json-config", {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(configBeforeSave),
+});
+const restoredThemeConfig = await adminRequest("/themes/theme-joe-next/json-config");
+assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Original theme config was not restored after setting regression");
 
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
@@ -381,6 +453,9 @@ const report = {
   activated: active.data?.metadata?.name,
   themeSettingLoaded: Boolean(setting.data),
   testContent: { postPath, pagePath, customPages },
+  pluginTemplateMode: expectPluginFragmentLayout ? "plugin-jar-fallback" : "joe-next-theme-overrides-plus-photo-detail-fallback",
+  themeSettingChange: { key: "appearance.content_width", changedValue: changedContentWidth, restored: true },
+  rssFixture: enableRssFixture ? { feedUrl: rssFeedUrl, refresh: rssRefreshReport, publicFeedAndFriendsPage: "asserted" } : null,
   rendered,
   themeAssetFailures,
   sameOriginHttpFailures,
