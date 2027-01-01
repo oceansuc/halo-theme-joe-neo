@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   officialCommentHash,
   parseCommentAnchor,
-} from "../src/scripts/features/comment-anchor-core.ts";
+} from "../../src/scripts/features/comment-anchor-core.ts";
 
 describe("comment permalink anchors", () => {
   it("reads Halo comment and reply links", () => {
