@@ -62,12 +62,23 @@ const createResource = (group, version, collection, resource) =>
     },
     body: JSON.stringify(resource),
   });
-const installPlugin = async (name, filename) => {
+const installPlugin = async (name, filename, version) => {
   const jar = await readFile(path.join(pluginDir, filename));
-  const form = new FormData();
-  form.append("file", new Blob([jar], { type: "application/java-archive" }), filename);
-  const installedPlugin = await adminRequest("/plugins/install", { method: "POST", body: form });
+  const pluginList = await adminRequest("/plugins?page=0&size=100");
+  const existingPlugin = (pluginList.data?.items ?? []).find((plugin) => plugin.metadata?.name === name);
+  let installedPlugin;
+  if (existingPlugin) {
+    assert.equal(existingPlugin.spec?.version, version, "Preinstalled Halo plugin version differs from the pinned validation version: " + name);
+    installedPlugin = { data: existingPlugin };
+    console.log("Using preinstalled pinned plugin:", name, version);
+  } else {
+    const form = new FormData();
+    form.append("file", new Blob([jar], { type: "application/java-archive" }), filename);
+    installedPlugin = await adminRequest("/plugins/install", { method: "POST", body: form });
+    console.log("Installed pinned plugin:", name, version);
+  }
   assert.equal(installedPlugin.data?.metadata?.name, name, "Halo installed an unexpected plugin");
+  assert.equal(installedPlugin.data?.spec?.version, version, "Plugin version does not match the pinned test version: " + name);
   let stateResult;
   for (let attempt = 0; attempt < 6; attempt += 1) {
     try {
@@ -188,11 +199,11 @@ assert.deepEqual(changedThemeConfigReadback.data, changedThemeConfig, "Changed t
 console.log("Theme setting changed and saved: appearance.content_width =", changedContentWidth);
 
 // Plugin versions are pinned and their JAR checksums are verified by the workflow.
-await installPlugin("PluginLinks", "plugin-links-2.6.0.jar");
-await installPlugin("PluginMoments", "plugin-moments-1.20.1.jar");
-await installPlugin("PluginPhotos", "plugin-photos-2.2.1.jar");
-await installPlugin("PluginSearchWidget", "plugin-search-widget-1.8.0.jar");
-await installPlugin("PluginCommentWidget", "plugin-comment-widget-3.6.0.jar");
+await installPlugin("PluginLinks", "plugin-links-2.6.0.jar", "2.6.0");
+await installPlugin("PluginMoments", "plugin-moments-1.20.1.jar", "1.20.1");
+await installPlugin("PluginPhotos", "plugin-photos-2.2.1.jar", "2.2.1");
+await installPlugin("PluginSearchWidget", "plugin-search-widget-1.8.0.jar", "1.8.0");
+await installPlugin("PluginCommentWidget", "plugin-comment-widget-3.6.0.jar", "3.6.0");
 
 if (enableRssFixture) {
   assert.ok(rssFeedUrl, "RSS_FEED_URL is required when ENABLE_RSS_FIXTURE=true");
