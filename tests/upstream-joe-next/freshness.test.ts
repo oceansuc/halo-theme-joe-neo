@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { isBadgeSeen } from "../src/scripts/features/freshness-rule.ts";
+import { isBadgeSeen } from "../../src/scripts/features/freshness-rule.ts";
 
 describe("isBadgeSeen", () => {
   const edited = Date.UTC(2026, 9, 20);
