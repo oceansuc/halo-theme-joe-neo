@@ -14,6 +14,7 @@ if (!zipPath) throw new Error("THEME_ZIP must point to the built Joe Next theme 
 
 const auth = "Basic " + Buffer.from(`${admin}:${password}`).toString("base64");
 const apiBase = baseUrl + "/apis/api.console.halo.run/v1alpha1";
+const extensionApiBase = baseUrl + "/apis/content.halo.run/v1alpha1";
 const request = async (url, options = {}) => {
   const response = await fetch(url, { ...options, signal: options.signal ?? AbortSignal.timeout(30_000) });
   const body = await response.text();
@@ -35,6 +36,16 @@ const adminRequest = (path, options = {}) =>
       Accept: "application/json",
       ...(options.headers ?? {}),
     },
+  });
+const createExtension = (collection, resource) =>
+  request(extensionApiBase + "/" + collection, {
+    method: "POST",
+    headers: {
+      Authorization: auth,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(resource),
   });
 
 const waitForHalo = async () => {
@@ -142,12 +153,30 @@ const createContent = async ({ kind, name, title, slug, text, template, categori
   throw new Error(`Halo did not publish ${kind} ${name} within 60 seconds`);
 };
 
+const category = {
+  apiVersion: "content.halo.run/v1alpha1",
+  kind: "Category",
+  metadata: { name: "joe-neo-ci-category" },
+  spec: { displayName: "Joe Neo CI Category", slug: "joe-neo-ci-category", description: "Halo integration fixture.", priority: 0 },
+};
+const tag = {
+  apiVersion: "content.halo.run/v1alpha1",
+  kind: "Tag",
+  metadata: { name: "joe-neo-ci-tag" },
+  spec: { displayName: "Joe Neo CI Tag", slug: "joe-neo-ci-tag", description: "Halo integration fixture.", color: "#336699" },
+};
+await createExtension("categories", category);
+await createExtension("tags", tag);
+console.log("Created taxonomy fixtures:", category.metadata.name, tag.metadata.name);
+
 const postPath = await createContent({
   kind: "Post",
   name: "joe-neo-smoke-post",
   title: "Joe Neo Halo 2.28.1 Smoke Post",
   slug: "joe-neo-smoke-post",
   text: "Joe Neo article template smoke test.",
+  categories: [category.metadata.name],
+  tags: [tag.metadata.name],
 });
 console.log("Published smoke post:", postPath);
 const pagePath = await createContent({
@@ -182,6 +211,9 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [];
 const consoleErrors = [];
 const themeAssetFailures = [];
+const sameOriginHttpFailures = [];
+const failedRequests = [];
+const expectedNotFoundPath = "/__joe_neo_halo_2_28_1_missing_route__";
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("console", (message) => {
   if (message.type() === "error") {
@@ -190,12 +222,18 @@ page.on("console", (message) => {
 });
 page.on("response", (response) => {
   const url = new URL(response.url());
-  if (
-    url.origin === new URL(baseUrl).origin &&
-    url.pathname.startsWith("/themes/theme-joe-next/") &&
-    response.status() >= 400
-  ) {
+  if (url.origin !== new URL(baseUrl).origin || response.status() < 400) return;
+  if (url.pathname !== expectedNotFoundPath) {
+    sameOriginHttpFailures.push({ status: response.status(), url: response.url(), method: response.request().method(), resourceType: response.request().resourceType() });
+  }
+  if (url.pathname.startsWith("/themes/theme-joe-next/")) {
     themeAssetFailures.push({ status: response.status(), url: response.url() });
+  }
+});
+page.on("requestfailed", (request) => {
+  const url = new URL(request.url());
+  if (url.origin === new URL(baseUrl).origin) {
+    failedRequests.push({ url: request.url(), method: request.method(), resourceType: request.resourceType(), errorText: request.failure()?.errorText ?? null });
   }
 });
 
@@ -204,10 +242,13 @@ const routes = [
   { name: "archives", path: "/archives", expected: 200 },
   { name: "categories", path: "/categories", expected: 200 },
   { name: "tags", path: "/tags", expected: 200 },
+  { name: "category-detail", path: "/categories/joe-neo-ci-category", expected: 200 },
+  { name: "tag-detail", path: "/tags/joe-neo-ci-tag", expected: 200 },
+  { name: "author-detail", path: "/authors/" + encodeURIComponent(admin), expected: 200 },
   { name: "post", path: postPath, expected: 200, screenshot: true },
   { name: "single-page", path: pagePath, expected: 200, screenshot: true },
   ...customPages.map((item) => ({ name: "custom-" + item.name, path: item.path, expected: 200, screenshot: item.name === "about" })),
-  { name: "not-found", path: "/__joe_neo_halo_2_28_1_missing_route__", expected: 404 },
+  { name: "not-found", path: expectedNotFoundPath, expected: 404 },
 ];
 
 const rendered = [];
@@ -243,6 +284,8 @@ const report = {
   testContent: { postPath, pagePath, customPages },
   rendered,
   themeAssetFailures,
+  sameOriginHttpFailures,
+  failedRequests,
   pageErrors,
   consoleErrors,
   screenshots: screenshotDir,
