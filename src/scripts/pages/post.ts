@@ -6,6 +6,7 @@ import { recordReading } from "../features/visitor";
 import { initCommentEnhancements } from "../features/comment-greeting";
 import {
   ensureHeadingIds,
+  initCodeTheme,
   initCopyright,
   initLike,
   initProgressBar,
@@ -16,6 +17,7 @@ import {
 } from "../content/article";
 
 export default function init(): void {
+  initCodeTheme();
   ensureHeadingIds();
   initWordCount();
   initToc();
