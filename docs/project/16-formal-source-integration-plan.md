@@ -86,7 +86,7 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 
 ### Phase D — 构建、打包和 CI
 
-**状态：通过（2027-01-01，Actions #53106402786）。** frozen-lockfile 安装、Astro/UI plugin 类型检查、单元测试均通过。连续执行两次独立构建，比较 `templates/`、`ui-plugin/dist/` 及解压后安装包的文件路径与 SHA-256，三组比较全部一致；最终 ZIP 内容检查通过。构建证据 Artifact：[#18387419484](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53106402786/artifacts/18387419484)。
+**状态：通过（2027-01-01，Actions #53106402786、#53107063615）。** frozen-lockfile 安装、Astro/UI plugin 类型检查、单元测试均通过。连续执行两次独立构建，比较 templates/、ui-plugin/dist/ 及解压后安装包的文件路径与 SHA-256，三组比较全部一致。最终包还通过 README 上游署名、固定来源 commit、修改说明及第三方声明保留要求检查。最新构建 Artifact：[#18388926940](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107063615/artifacts/18388926940)。
 
 - 固定 Node/pnpm/Astro 依赖版本。
 - 执行 clean install、类型检查、单元测试、Astro build。
@@ -98,7 +98,7 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 
 ### Phase E — Halo 2.28.1 回归
 
-**状态：通过（2027-01-01，Actions #53104960901、#53105650332；最新工作流调整后再次复测 #53106420095 通过）。** Joe Neo 安装/激活、设置保存与恢复、18 个页面入口、四个自定义页面、插件模板/fallback、RSS、搜索、收藏/取消收藏、点赞及匿名评论均通过。最新复测证据与诊断项（点赞请求生命周期中的一次 `net::ERR_ABORTED`、预期 missing-route 404）详见回归报告。
+**状态：通过（2027-01-01，Actions #53107011779）。** 最新回归在 Halo 2.28.1 且 SPRING_THYMELEAF_CACHE=true 条件下执行。主题安装/激活、设置保存与恢复、18 个页面入口、四个自定义页面、插件模板/fallback、RSS、搜索、收藏/取消收藏、点赞及匿名评论均通过。点赞请求仍保留一次 net::ERR_ABORTED 生命周期诊断；对应 POST HTTP 200、requestAccepted=true。两条 console 404 均为预期 missing-route 测试。Artifact：[#18389110625](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53107011779/artifacts/18389110625)。
 
 以真实临时 Halo 实例为准，至少覆盖：
 
@@ -114,15 +114,17 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 
 **验收：** 所有核心业务断言通过；任何保留诊断项在报告中如实列出。
 
-### Phase F — 发布准备
+### Phase F — 发布准备与最终审计
 
-- 更新 Joe Neo README、变更记录和开发说明。
-- 提供上游来源说明、版权/许可证文件及第三方 NOTICE。
-- 检查最终 ZIP 中必须随附的许可文本和声明。
-- 生成安装包并在干净 Halo 2.28.1 环境完成最后一次安装验证。
-- 形成逐文件改动摘要和发布验收报告。
+**状态：最终审计通过（2027-01-01）；不代表已发布或已合并。**
 
-**验收：** 发布包、文档、许可证声明和测试证据相互一致。
+- Joe Neo README 已包含上游项目、固定 commit、Handsome&Jevon 署名、修改范围、CC BY-NC-SA 4.0 许可说明及第三方资产/依赖 NOTICE 保留要求。
+- 根 LICENSE 随默认 Halo ZIP 分发；其内容与源码仓库保留的 LICENSE.JOE-NEXT 相同。独立 NOTICE 文件继续保留在源码仓库；因默认 CLI 不收录该文件，必要的上游归属和修改说明已写入随包分发的 README。
+- CI 检查最终 ZIP 内 README 和 LICENSE，验证署名、第三方声明及许可文本实际进入安装包。
+- 两次 clean build 可重复性检查通过；Halo 2.28.1 + Thymeleaf cache enabled 的最终包安装和运行回归通过。
+- 形成逐文件范围统计、发布前审计报告和测试证据索引，详见 [Phase F 最终审计报告](./20-phase-4-final-audit.md)。
+
+**验收：工程接入与发布包准备门禁通过。** 尚未执行 main 合并、正式发布或商业用途授权判断；本报告不替代针对所有第三方资产/依赖的完整 SBOM 或逐项法律审查。
 
 ## 5. 本次已通过的测试基线
 
@@ -154,7 +156,7 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 - Phase A：固定源码快照导入完成并复核。
 - Phase B：主题元数据、设置 ID、资源 base、Node 包名、UI 插件组件标识和作者天气本地存储命名空间已修改；源码/样式旧标识扫描覆盖 272 个文件，发现的运行时残留已修正。
 - Phase C：恢复 Astro 配置所需的 4 个 integration 文件及维护脚本，修正测试路径和 4 处运行时旧标识；57 个唯一 settings 资源路径、4 个自定义页面源文件、20 个页面入口及映射已核对。Astro 输出目录、public 资源和 UI plugin 输出边界已静态核对；补齐默认主题 ZIP 会遗漏的根 LICENSE。构建、UI plugin 产物生成、主题包内容检查和 Halo 2.28.1 页面运行均已通过；未声称对所有 Thymeleaf 语法组合完成形式化无损证明。
-- Phase D：frozen-lockfile 安装、类型检查、单元测试、两次独立 clean build、模板/UI plugin/安装包内容 SHA-256 一致性比较及最终包内容检查全部通过（Actions #53106402786）。
-- Phase E：Halo 2.28.1 临时实例实际安装与运行回归通过，最新工作流复测 Actions #53106420095 亦通过；证据和诊断边界见 [报告 19](./19-phase-4-halo-2.28.1-runtime-regression.md)。
+- Phase D：frozen-lockfile 安装、类型检查、单元测试、两次独立 clean build、模板/UI plugin/安装包内容 SHA-256 一致性比较及 ZIP 内 README/LICENSE 声明检查全部通过（Actions #53107063615）。
+- Phase E：Halo 2.28.1 临时实例在 Thymeleaf cache enabled 条件下安装与运行回归通过（Actions #53107011779）；证据和诊断边界见 [报告 19](./19-phase-4-halo-2.28.1-runtime-regression.md)。
 - Phase C 静态核对已完成；其模板 round-trip 的专项无损断言与构建产物细节仍以实际 build/运行验证结果为准，不扩大为对所有 Thymeleaf 语法组合的形式化证明。
-- Phase F：进入发布准备前最终审计，继续核对包内许可/NOTICE、分支状态和交付文档；仍不修改 `main`、不 merge、不发布。
+- Phase F：最终审计通过；包内 README/LICENSE 声明、构建可重复性、Halo 2.28.1 cache-enabled 运行回归、分支状态和文档证据均已核对。完整报告见 [报告 20](./20-phase-4-final-audit.md)。未修改 main、未 merge、未发布。
