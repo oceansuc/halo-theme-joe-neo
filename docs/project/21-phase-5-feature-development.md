@@ -205,3 +205,11 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - 首次媒体 Runtime 已实测桌面 iframe/video 宽度 760px；390px 视口下二者均为 358px，文章容器 scrollWidth/clientWidth 均为 358px，无文章卡片横向溢出。
 - 旧 Runtime 因文章测试将视口留在移动端，后续既有搜索交互测试误判搜索按钮隐藏；已在交互回归前恢复桌面视口，重新运行验证。
 - 当前仍需等待最新分支的 Validation 与 Halo Runtime 完成，并检查 post-reading-desktop.png、post-reading-mobile.png 以及 TOC 键盘行为；未提前宣布 Batch 4 验收通过。
+#### 首轮 Halo Runtime 结果（2027-01-01）
+
+- Validation `#53157629959` success；Halo Runtime `#53157629878` success，artifact `18408793860`。
+- Runtime report 确认 Halo 2.28.1，18 个正常路由均 HTTP 200、预期缺失路由 HTTP 404；themeAssetFailures、sameOriginHttpFailures、pageErrors 均为空。
+- 文章媒体：桌面 iframe/video 各 760px，min-width 700px；390px 视口各 358px，min-width 0px；文章 scrollWidth/clientWidth 均为 358px。
+- 目录：桌面/移动端目录数据均生成，移动端目录链接 2 项；抽屉展开、Escape 关闭和 aria-expanded 状态通过。
+- 已检查 desktop/mobile 文章截图：沉浸头图标题与摘要可换行，文章卡片、正文、版权、上一篇/下一篇、相关文章和评论区均正常；移动端没有文章容器横向溢出。
+- 后续补充 Mermaid 暗色背景从固定浅色改为主题 token `--fill-base`，并增加运行时明暗切换检查；该检查已加入后续 CI，尚待最终结果。
