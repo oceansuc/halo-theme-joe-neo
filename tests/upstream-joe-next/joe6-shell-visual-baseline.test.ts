@@ -35,6 +35,14 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(header, /\.joe_header__slideout-menu[\s\S]*?padding: 10px 15px;/);
   });
 
+  it("measures a fixed footer after runtime and anniversary content is initialized", () => {
+    const footer = read("src/scripts/features/footer.ts");
+    const runtimeInit = footer.indexOf("initRuntime();");
+    const anniversaryInit = footer.indexOf("initAnniversary();");
+    const fixedMeasure = footer.indexOf("initFixedFooter();", footer.indexOf("export function initFooter"));
+    assert.ok(runtimeInit >= 0 && anniversaryInit > runtimeInit && fixedMeasure > anniversaryInit);
+  });
+
   it("retains expanded footer information and compact mobile stacking", () => {
     const footer = read("src/components/layout/Footer.astro");
     const styles = read("src/styles/layout/footer.css");
