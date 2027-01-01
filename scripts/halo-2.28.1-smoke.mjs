@@ -14,7 +14,7 @@ const expectPluginFragmentLayout = process.env.EXPECT_PLUGIN_FRAGMENT_LAYOUT ===
 const enableRssFixture = process.env.ENABLE_RSS_FIXTURE === "true";
 const enableInteractionFixtures = process.env.ENABLE_INTERACTION_FIXTURES === "true";
 const rssFeedUrl = process.env.RSS_FEED_URL;
-const themeName = process.env.THEME_NAME ?? "${themeName}";
+const themeName = process.env.THEME_NAME ?? "theme-joe-neo";
 const themeBase = "/themes/" + themeName;
 
 if (!zipPath) throw new Error("THEME_ZIP must point to the built Joe Next theme ZIP");
@@ -168,31 +168,31 @@ const zip = await readFile(zipPath);
 const form = new FormData();
 form.append("file", new Blob([zip], { type: "application/zip" }), path.basename(zipPath));
 const installed = await adminRequest("/themes/install", { method: "POST", body: form });
-assert.equal(installed.data?.metadata?.name, "${themeName}", "Halo installed a different theme package");
+assert.equal(installed.data?.metadata?.name, themeName, "Halo installed a different theme package");
 console.log("Theme installed:", installed.data.metadata.name);
 
-await adminRequest("${themeBase}/activation", { method: "PUT" });
+await adminRequest(themeBase + "/activation", { method: "PUT" });
 let active = null;
 const activationDeadline = Date.now() + 30_000;
 while (Date.now() < activationDeadline) {
   active = await adminRequest("/themes/-/activation");
-  if (active.data?.metadata?.name === "${themeName}") break;
+  if (active.data?.metadata?.name === themeName) break;
   await new Promise((resolve) => setTimeout(resolve, 750));
 }
-assert.equal(active?.data?.metadata?.name, "${themeName}", "Joe Next theme activation did not converge within 30 seconds");
+assert.equal(active?.data?.metadata?.name, themeName, "Theme activation did not converge within 30 seconds");
 console.log("Theme activated:", active.data.metadata.name);
 
-const setting = await adminRequest("${themeBase}/setting");
+const setting = await adminRequest(themeBase + "/setting");
 assert.ok(setting.data, "Halo did not return the installed theme setting definition");
-const themeJsonConfig = await adminRequest("${themeBase}/json-config");
+const themeJsonConfig = await adminRequest(themeBase + "/json-config");
 assert.ok(themeJsonConfig.data && typeof themeJsonConfig.data === "object", "Halo did not return the theme JSON config");
 const configBeforeSave = structuredClone(themeJsonConfig.data);
-await adminRequest("${themeBase}/json-config", {
+await adminRequest(themeBase + "/json-config", {
   method: "PUT",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(configBeforeSave),
 });
-const configAfterSave = await adminRequest("${themeBase}/json-config");
+const configAfterSave = await adminRequest(themeBase + "/json-config");
 assert.deepEqual(configAfterSave.data, configBeforeSave, "Theme JSON config did not round-trip through Halo save API");
 
 // Change a real theme setting, verify persistence and front-end CSS, then restore the exact original config.
@@ -202,12 +202,12 @@ changedThemeConfig.appearance ??= {};
 changedThemeConfig.appearance.content_width = changedContentWidth;
 changedThemeConfig.post ??= {};
 changedThemeConfig.post.comments = true;
-await adminRequest("${themeBase}/json-config", {
+await adminRequest(themeBase + "/json-config", {
   method: "PUT",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(changedThemeConfig),
 });
-const changedThemeConfigReadback = await adminRequest("${themeBase}/json-config");
+const changedThemeConfigReadback = await adminRequest(themeBase + "/json-config");
 assert.deepEqual(changedThemeConfigReadback.data, changedThemeConfig, "Changed theme setting did not persist");
 console.log("Theme setting changed and saved: appearance.content_width =", changedContentWidth);
 
@@ -386,7 +386,7 @@ const moment = { apiVersion: "moment.halo.run/v1alpha1", kind: "Moment", metadat
 await createResource("moment.halo.run", "v1alpha1", "moments", moment);
 
 const photoGroup = { apiVersion: "core.halo.run/v1alpha1", kind: "PhotoGroup", metadata: { name: "joe-neo-ci-photo-group" }, spec: { displayName: "Joe Neo CI Photos", priority: 0 } };
-const photo = { apiVersion: "core.halo.run/v1alpha1", kind: "Photo", metadata: { name: "joe-neo-ci-photo" }, spec: { displayName: "Joe Neo CI Photo", description: "PluginPhotos detail runtime fragment fixture.", url: baseUrl + "${themeBase}/assets/images/none.svg", cover: "", priority: 0, groupName: photoGroup.metadata.name, tags: [] } };
+const photo = { apiVersion: "core.halo.run/v1alpha1", kind: "Photo", metadata: { name: "joe-neo-ci-photo" }, spec: { displayName: "Joe Neo CI Photo", description: "PluginPhotos detail runtime fragment fixture.", url: baseUrl + themeBase + "/assets/images/none.svg", cover: "", priority: 0, groupName: photoGroup.metadata.name, tags: [] } };
 await createResource("core.halo.run", "v1alpha1", "photogroups", photoGroup);
 await createResource("core.halo.run", "v1alpha1", "photos", photo);
 console.log("Created plugin fixtures: Link, Moment, Photo");
@@ -439,7 +439,7 @@ page.on("response", (response) => {
   if (url.pathname !== expectedNotFoundPath) {
     sameOriginHttpFailures.push({ status: response.status(), url: response.url(), method: response.request().method(), resourceType: response.request().resourceType() });
   }
-  if (url.pathname.startsWith("${themeBase}/")) {
+  if (url.pathname.startsWith(themeBase + "/")) {
     themeAssetFailures.push({ status: response.status(), url: response.url() });
   }
 });
@@ -621,12 +621,12 @@ if (enableInteractionFixtures) {
 }
 
 // Restore the exact original theme configuration after the live front-end assertion.
-await adminRequest("${themeBase}/json-config", {
+await adminRequest(themeBase + "/json-config", {
   method: "PUT",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(configBeforeSave),
 });
-const restoredThemeConfig = await adminRequest("${themeBase}/json-config");
+const restoredThemeConfig = await adminRequest(themeBase + "/json-config");
 assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Original theme config was not restored after setting regression");
 
 await page.setViewportSize({ width: 390, height: 844 });
