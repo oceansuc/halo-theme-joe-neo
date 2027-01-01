@@ -215,7 +215,7 @@ if (count(generatorSource, generatorAnchor) !== 1) {
 
 const patchedParser = parserSource
   .replace(parserAnchor, parserAnchor + parserPatch + "\n")
-  .replace(voidAnchor, voidPatch + "\n      if (parsedTag.selfClosing || [\n        \"area\", \"base\", \"br\", \"col\", \"embed\", \"hr\", \"img\",\n        \"input\", \"link\", \"meta\", \"param\", \"source\", \"track\", \"wbr\",\n      ].includes(parsedTag.tagName)) {");
+  .replace(voidAnchor, voidPatch);
 const patchedGenerator = generatorSource.replace(generatorAnchor, generatorPatch);
 
 verifyExactPatch(patchedParser, PARSER_BEGIN, PARSER_END, parserPatch, "Parser raw-text");
