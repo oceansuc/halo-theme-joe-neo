@@ -27,6 +27,10 @@ export function initNavDropdowns(): void {
       closeDropdowns();
       setOpen(true);
     });
+    dropdown.addEventListener("focusin", () => {
+      closeDropdowns();
+      setOpen(true);
+    });
     dropdown.addEventListener("pointerleave", () => {
       leaveTimer = setTimeout(() => {
         if (!panel.contains(document.activeElement)) setOpen(false);
