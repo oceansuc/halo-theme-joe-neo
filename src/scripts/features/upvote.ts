@@ -11,7 +11,7 @@ export interface UpvoteTarget {
   name: string;
 }
 
-const storageKey = (plural: string) => `joe-next:liked:${plural}`;
+const storageKey = (plural: string) => `joe-neo:liked:${plural}`;
 
 export function hasUpvoted({ plural, name }: UpvoteTarget): boolean {
   return (getWithExpiry<string[]>(storageKey(plural)) ?? []).includes(name);
