@@ -6,7 +6,16 @@ function initFixedFooter(): void {
   if (!getThemeConfig().footerFixed) return;
   const footer = $(".joe_footer");
   const root = $("#Joe");
-  if (footer && root) root.style.marginBottom = `${footer.offsetHeight + 30}px`;
+  if (!footer || !root) return;
+  const updateSpacing = () => {
+    root.style.marginBottom = `${footer.offsetHeight + 30}px`;
+  };
+  updateSpacing();
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(updateSpacing).observe(footer);
+  } else {
+    window.addEventListener("resize", updateSpacing, { passive: true });
+  }
 }
 
 /** 支持时间戳或 `yyyy/MM/dd HH:mm(:ss)` 格式 */
