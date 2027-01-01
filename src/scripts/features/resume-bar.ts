@@ -10,7 +10,7 @@ import { iconHtml } from "../core/icons";
 import { readHistory } from "./visitor";
 import { relativeTime } from "../core/time";
 
-const DISMISS_KEY = "joe-next:resume-dismissed";
+const DISMISS_KEY = "joe-neo:resume-dismissed";
 
 function readDismissed(): string | null {
   try {
@@ -53,7 +53,7 @@ export function initResumeBar(): void {
   // 进入文章后跳到上次的位置（features/visitor.ts 读取）
   $(".link", bar)?.addEventListener("click", () => {
     try {
-      sessionStorage.setItem("joe-next:resume", JSON.stringify({ href: item.href, progress: position }));
+      sessionStorage.setItem("joe-neo:resume", JSON.stringify({ href: item.href, progress: position }));
     } catch {
       // ignore
     }
