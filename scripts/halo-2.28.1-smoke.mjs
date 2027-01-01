@@ -640,7 +640,7 @@ assert.equal(await mobileMenuButton.getAttribute("aria-expanded"), "true");
 await page.screenshot({ path: path.join(screenshotDir, "mobile-drawer.png"), fullPage: false });
 await page.keyboard.press("Escape");
 await page.waitForFunction(() => document.querySelector(".joe_header__above-slideicon")?.getAttribute("aria-expanded") === "false");
-assert.equal(await mobileDrawer.isVisible(), false);
+await mobileDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 await page.screenshot({ path: path.join(screenshotDir, "home-mobile.png"), fullPage: true });
 await browser.close();
 
