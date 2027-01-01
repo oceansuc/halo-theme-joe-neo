@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { localityRegion, parseRegion, weatherText } from "../ui-plugin/src/weather.ts";
+import { localityRegion, parseRegion, weatherText } from "../../ui-plugin/src/weather.ts";
 
 describe("author region", () => {
   it("accepts a city and valid coordinates, including zero", () => {
