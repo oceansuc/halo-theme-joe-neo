@@ -59,7 +59,7 @@ jobs:
             /tmp/joe-neo-minimal-vite-fixture/vite.config.template.mjs \
             > /tmp/joe-neo-minimal-vite-fixture/vite.config.mjs
           cd /tmp/joe-neo-minimal-vite-fixture
-          /tmp/halo-vite-plugin/node_modules/.bin/vite build --config vite.config.mjs
+          /tmp/halo-vite-plugin/node_modules/.bin/vp build --config vite.config.mjs
           cd "$GITHUB_WORKSPACE"
           node scripts/verify-minimal-vite-fixture.mjs /tmp/joe-neo-minimal-vite-fixture
       - name: Upload patched report and diffs
