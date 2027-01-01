@@ -86,6 +86,12 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(header, /@media \(max-width: 768px\)[\s\S]*?\.joe_header__above-slideicon[\s\S]*?display: flex;/);
   });
 
+  it("keeps the centered mobile logo clear of the left and right header controls", () => {
+    const header = read("src/styles/layout/header.css");
+    assert.match(header, /@media \(max-width: 768px\)[\s\S]*?\.joe_header__above-logo[\s\S]*?max-width: calc\(100% - 120px\);[\s\S]*?overflow: hidden;[\s\S]*?text-overflow: ellipsis;/);
+    assert.match(header, /\.joe_header__above-logo[\s\S]*?img[\s\S]*?max-width: 100%;/);
+  });
+
   it("keeps the mobile search control aligned with the 40px header action targets", () => {
     const header = read("src/styles/layout/header.css");
     assert.match(header, /\.joe_header__above-searchicon[\s\S]*?width: 40px;[\s\S]*?height: 40px;[\s\S]*?align-items: center;[\s\S]*?justify-content: center;/);
