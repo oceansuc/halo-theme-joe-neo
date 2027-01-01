@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/phase-4-joe-neo-validation.yml"
       - "src/**"
+      - "public/**"
       - "integrations/**"
       - "scripts/**"
       - "tests/**"
@@ -15,6 +16,10 @@ on:
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "astro.config.mjs"
+      - "README.md"
+      - "LICENSE"
+      - "LICENSE.JOE-NEXT"
+      - "NOTICE"
       - "*.yaml"
       - "*.yml"
   workflow_dispatch:
@@ -55,18 +60,80 @@ jobs:
       - name: Run project unit tests
         run: pnpm test
 
-      - name: Build templates, UI plugin and Halo theme package
+      - name: Build first clean output
         run: pnpm build
 
-      - name: Verify generated package contents
+      - name: Snapshot first build and package contents
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
           packages=(dist/*.zip)
-          test "${#packages[@]}" -gt 0
+          test "${#packages[@]}" -eq 1
+          mkdir -p /tmp/joe-neo-build-one/package
+          cp -a templates /tmp/joe-neo-build-one/templates
+          cp -a ui-plugin/dist /tmp/joe-neo-build-one/ui-plugin-dist
+          unzip -q "${packages[0]}" -d /tmp/joe-neo-build-one/package
+
+          make_manifest() {
+            local root="$1"
+            local output="$2"
+            (
+              cd "$root"
+              find . -type f -print0 | sort -z |
+                while IFS= read -r -d '' file; do
+                  printf '%s  ' "$file"
+                  sha256sum "$file" | cut -d ' ' -f1
+                done
+            ) > "$output"
+          }
+
+          make_manifest /tmp/joe-neo-build-one/templates /tmp/joe-neo-build-one/templates.sha256
+          make_manifest /tmp/joe-neo-build-one/ui-plugin-dist /tmp/joe-neo-build-one/ui-plugin-dist.sha256
+          make_manifest /tmp/joe-neo-build-one/package /tmp/joe-neo-build-one/package.sha256
+
+      - name: Remove generated output before independent rebuild
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf templates ui-plugin/dist dist .astro
+
+      - name: Build second clean output
+        run: pnpm build
+
+      - name: Compare independent build outputs and verify final package
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(dist/*.zip)
+          test "${#packages[@]}" -eq 1
+          mkdir -p /tmp/joe-neo-build-two/package
+          unzip -q "${packages[0]}" -d /tmp/joe-neo-build-two/package
+
+          make_manifest() {
+            local root="$1"
+            local output="$2"
+            (
+              cd "$root"
+              find . -type f -print0 | sort -z |
+                while IFS= read -r -d '' file; do
+                  printf '%s  ' "$file"
+                  sha256sum "$file" | cut -d ' ' -f1
+                done
+            ) > "$output"
+          }
+
+          make_manifest templates /tmp/joe-neo-build-two/templates.sha256
+          make_manifest ui-plugin/dist /tmp/joe-neo-build-two/ui-plugin-dist.sha256
+          make_manifest /tmp/joe-neo-build-two/package /tmp/joe-neo-build-two/package.sha256
+
+          diff -u /tmp/joe-neo-build-one/templates.sha256 /tmp/joe-neo-build-two/templates.sha256
+          diff -u /tmp/joe-neo-build-one/ui-plugin-dist.sha256 /tmp/joe-neo-build-two/ui-plugin-dist.sha256
+          diff -u /tmp/joe-neo-build-one/package.sha256 /tmp/joe-neo-build-two/package.sha256
+
           package="${packages[0]}"
-          echo "Package: $package"
+          echo "Reproducible package: $package"
           unzip -Z1 "$package" | tee /tmp/joe-neo-package-files.txt
           grep -Eq '(^|/)theme.yaml$' /tmp/joe-neo-package-files.txt
           grep -Eq '(^|/)templates/index.html$' /tmp/joe-neo-package-files.txt
@@ -76,6 +143,7 @@ jobs:
           unzip -p "$package" "$(grep -E '(^|/)theme.yaml$' /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'name: theme-joe-neo'
           unzip -p "$package" "$(grep -E '(^|/)LICENSE$' /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'Creative Commons'
           sha256sum "$package"
+          echo "Two independent builds produced identical templates, UI plugin files, package paths and package file hashes."
 
       - name: Upload Joe Neo build evidence
         if: always()
@@ -86,5 +154,7 @@ jobs:
             dist/*.zip
             templates/
             ui-plugin/dist/
+            /tmp/joe-neo-build-one/*.sha256
+            /tmp/joe-neo-build-two/*.sha256
           if-no-files-found: ignore
           retention-days: 30
