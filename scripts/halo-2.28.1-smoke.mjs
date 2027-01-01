@@ -383,6 +383,15 @@ const postPath = await createContent({
 });
 console.log("Published smoke post:", postPath);
 
+const sparsePostPath = await createContent({
+  kind: "Post",
+  name: "joe-neo-sparse-post",
+  title: "Joe Neo Sparse Article Fixture",
+  slug: "joe-neo-sparse-post",
+  text: "Minimal article without category, tags, or cover metadata.",
+});
+console.log("Published sparse article fixture:", sparsePostPath);
+
 const linkGroup = { apiVersion: "core.halo.run/v1alpha1", kind: "LinkGroup", metadata: { name: "joe-neo-ci-link-group" }, spec: { displayName: "Joe Neo CI Links", priority: 0 } };
 const link = {
   apiVersion: "core.halo.run/v1alpha1",
@@ -755,6 +764,24 @@ await page.waitForFunction(() => document.querySelector(".joe_detail__operate .j
 await page.setViewportSize({ width: 1440, height: 1000 });
 const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
+
+await page.goto(baseUrl + sparsePostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
+await page.locator(".joe_detail__title").waitFor({ state: "visible", timeout: 10_000 });
+const sparseArticle = await page.evaluate(() => ({
+  title: document.querySelector(".joe_detail__title")?.textContent?.trim() ?? "",
+  categoryCount: document.querySelectorAll(".joe_detail__category .item").length,
+  heroCount: document.querySelectorAll(".joe_post_hero").length,
+  navigationCount: document.querySelectorAll(".joe_post__pagination-item").length,
+  emptyNavigationCount: document.querySelectorAll(".joe_post__pagination-item.is-empty").length,
+  navigationCoverCount: document.querySelectorAll(".joe_post__pagination-item .cover").length,
+}));
+assert.equal(sparseArticle.title, "Joe Neo Sparse Article Fixture");
+assert.equal(sparseArticle.categoryCount, 0, "An article without categories must not render an empty category row");
+assert.equal(sparseArticle.heroCount, 0, "Classic header must not render an immersive hero without a cover");
+assert.equal(sparseArticle.navigationCount, 2, "Both article navigation positions must remain represented");
+assert.ok(sparseArticle.emptyNavigationCount >= 1, "Missing previous/next articles must render an empty-state card");
+assert.equal(sparseArticle.navigationCoverCount, 0, "Navigation cards without covers must use their CSS fallback surface");
+console.log("Sparse article boundary regression passed:", JSON.stringify(sparseArticle));
 
 let interactionReport = null;
 if (enableInteractionFixtures) {
