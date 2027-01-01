@@ -1,9 +1,9 @@
-name: Phase 4 - Joe Neo install, checks, tests and production build
+name: Phase 5 - Joe Neo install, checks, tests and production build
 
 on:
   push:
     branches:
-      - phase-4/source-integration-plan
+      - phase-5/feature-development
     paths:
       - ".github/workflows/phase-4-joe-neo-validation.yml"
       - "src/**"
@@ -34,7 +34,7 @@ jobs:
       - name: Checkout Joe Neo integration branch
         uses: actions/checkout@v5
         with:
-          ref: phase-4/source-integration-plan
+          ref: phase-5/feature-development
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
