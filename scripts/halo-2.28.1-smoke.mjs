@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 
 const baseUrl = (process.env.HALO_URL ?? "http://127.0.0.1:8090").replace(/\/$/, "");
 const admin = process.env.HALO_ADMIN_USER ?? "joe-neo-ci";
