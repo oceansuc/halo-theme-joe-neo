@@ -141,57 +141,9 @@ jobs:
           grep -Eq '(^|/)LICENSE$' /tmp/joe-neo-package-files.txt
           grep -Eq '(^|/)ui-plugin/dist/' /tmp/joe-neo-package-files.txt
           unzip -p "$package" "$(grep -E '(^|/)theme.yaml$' /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'name: theme-joe-neo'
-          unzip -p "$package" "$(grep -E '(^|/)LICENSE
-          echo "Two independent builds produced identical templates, UI plugin files, package paths and package file hashes."
-
-      - name: Upload Joe Neo build evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: joe-neo-phase-4-build
-          path: |
-            dist/*.zip
-            templates/
-            ui-plugin/dist/
-            /tmp/joe-neo-build-one/*.sha256
-            /tmp/joe-neo-build-two/*.sha256
-          if-no-files-found: ignore
-          retention-days: 30
- /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'Creative Commons'
-          unzip -p "$package" "$(grep -E '(^|/)README.md
-          echo "Two independent builds produced identical templates, UI plugin files, package paths and package file hashes."
-
-      - name: Upload Joe Neo build evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: joe-neo-phase-4-build
-          path: |
-            dist/*.zip
-            templates/
-            ui-plugin/dist/
-            /tmp/joe-neo-build-one/*.sha256
-            /tmp/joe-neo-build-two/*.sha256
-          if-no-files-found: ignore
-          retention-days: 30
- /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'Handsome&Jevon'
-          unzip -p "$package" "$(grep -E '(^|/)README.md
-          echo "Two independent builds produced identical templates, UI plugin files, package paths and package file hashes."
-
-      - name: Upload Joe Neo build evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: joe-neo-phase-4-build
-          path: |
-            dist/*.zip
-            templates/
-            ui-plugin/dist/
-            /tmp/joe-neo-build-one/*.sha256
-            /tmp/joe-neo-build-two/*.sha256
-          if-no-files-found: ignore
-          retention-days: 30
- /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'Third-party assets and dependencies'
+          unzip -p "$package" "$(grep -E '(^|/)LICENSE$' /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'Creative Commons'
+          unzip -p "$package" "$(grep -E '(^|/)README.md$' /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'Handsome&Jevon'
+          unzip -p "$package" "$(grep -E '(^|/)README.md$' /tmp/joe-neo-package-files.txt | head -n1)" | grep -q 'Third-party assets and dependencies'
           sha256sum "$package"
           echo "Two independent builds produced identical templates, UI plugin files, package paths and package file hashes."
 
