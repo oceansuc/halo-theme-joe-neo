@@ -26,6 +26,13 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(aside, /\.joe_aside__item-title[\s\S]*?border-bottom: 1px solid var\(--border-base\);/);
   });
 
+  it("matches Joe6 featured category card radius and image hover treatment", () => {
+    const list = read("src/styles/components/list.css");
+    assert.match(list, /\.joe_index__hot-list[\s\S]*?\.item[\s\S]*?border-radius: var\(--radius-inner\);/);
+    assert.match(list, /\.joe_index__hot-list[\s\S]*?\.image[\s\S]*?opacity: 0\.85;[\s\S]*?transform: scale\(1\.1\);/);
+    assert.match(list, /\.joe_index__hot-list[\s\S]*?\.title[\s\S]*?height: 30px;[\s\S]*?width: 100%;/);
+  });
+
   it("preserves Joe6 mobile drawer dimensions and card spacing", () => {
     const header = read("src/styles/layout/header.css");
     assert.match(header, /\.joe_header__slideout[\s\S]*?width: 78%;[\s\S]*?max-width: 480px;/);
