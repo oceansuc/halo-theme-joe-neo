@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { formatExif } from "../src/scripts/content/exif.ts";
+import { formatExif } from "../../src/scripts/content/exif.ts";
 
 describe("formatExif", () => {
   it("formats camera, lens and exposure", () => {
