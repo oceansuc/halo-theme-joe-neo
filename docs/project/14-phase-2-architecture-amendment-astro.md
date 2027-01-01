@@ -118,16 +118,17 @@ Joe Next 已验证的 integrations 是主路径的技术依据，但“构建成
 - Joe Next 固定 commit 的 Astro 检查、测试、构建和主题打包。
 - 20 个模板入口输出、Thymeleaf 后处理和 118 个 public 文件字节级复制。
 - Halo 2.28.1 隔离安装并激活 Joe Next 主题包。
-- Halo 首页、文章、归档、分类列表、标签列表、默认独立页面、4 个自定义页面模板和 404 路由的 smoke test。
-- 测试页面的主题静态资源 HTTP 失败为 0，Playwright pageerror 为 0。
+- Halo 首页、文章、归档、分类列表、标签列表、分类详情、标签详情、作者详情、默认独立页面、4 个自定义页面模板和 404 路由的 smoke test。
+- CI run 53075377670：主题资源 HTTP 失败、非预期同源 HTTP 失败、同源请求失败和 Playwright pageerror 均为 0。
+- 两条浏览器 Console 404 已定位为测试脚本主动访问不存在路由所产生的预期消息。
 
 ### 尚未验收
 
-- 分类详情、标签详情和作者详情使用真实数据的路由。
-- 插件专用页面及其真实数据分支。
-- 安装相关 Halo 插件后的友链/朋友圈等页面实际数据展示。
-- 第三方插件实际调用 `layout.html` fragment。
-- 两条浏览器 Console 404 的具体请求 URL 和来源。
+- PluginLinks、PluginMoments、PluginPhotos 安装启用后的插件页面与真实数据分支。
+- PluginLinks 可用时的 `page_links.html` / `page_friends.html` Finder 实际数据分支；朋友圈公开 RSS 订阅需要显式开启。
+- PluginMoments 的 `moment.html`、PluginPhotos 的 `photo.html` 对 `layout.html` fragment 的运行时调用。
+- 装备管理插件安装及 `/equipments` 页面；尚需确定可校验的固定 JAR 下载来源。
+- 两条 Console 404 已确认是预期 not-found 路由消息，不再作为未知错误。
 - 主题设置修改、保存及前台行为。
 - 评论提交、搜索、点赞、收藏等完整交互。
 - Halo Thymeleaf 缓存开启时的生产式回归。
@@ -138,9 +139,9 @@ Joe Next 已验证的 integrations 是主路径的技术依据，但“构建成
 ## 7. 后续执行顺序
 
 1. 先保留当前隔离分支，完成本修订文档和项目状态索引。
-2. 扩展 Halo 2.28.1 测试脚本，先定位 Console 404，再准备分类、标签、作者等真实数据路由。
-3. 依据各 Halo 插件的官方仓库和明确版本确定安装方法，验证插件专用页面及真实数据分支；不猜测插件包名、API 或路由。
-4. 通过受控测试 fixture 安装一个实际使用 `layout.html` 的插件页面，验证 fragment 由 Halo 在运行时解析。
+2. 分类、标签和作者详情路由已完成真实数据测试；保留 Console 404 追踪，继续扩展 Halo 测试报告。
+3. 按已核实的官方发布版本固定 PluginLinks 2.6.0、PluginMoments 1.20.1 和 PluginPhotos 2.2.1 的 JAR 及 SHA-256，先在 CI 下载并校验，再通过 Halo Console 插件安装 API 安装到临时实例。
+4. 创建 Link、Moment、Photo 测试资源，覆盖插件路由和 Finder 数据分支；重点访问没有被主题同名模板覆盖的 `/moments/{name}` 与 `/photos/{name}`，验证插件自带模板实际调用 `layout.html` fragment。
 5. 补充主题设置保存、评论、搜索、点赞和收藏交互测试；无法在无外部账户或额外服务条件下验证的项目单独列明阻塞因素。
 6. 扩展报告记录测试输入、插件版本、路由、HTTP 状态、浏览器错误、截图和 Halo 容器日志。
 7. 阶段 3 的运行时验收完成后，才制定 Joe Neo 正式源码导入计划。
