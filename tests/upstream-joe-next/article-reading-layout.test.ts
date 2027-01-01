@@ -29,4 +29,8 @@ describe("article reading layout", () => {
     assert.ok(hero.includes("overflow-wrap: anywhere;"));
     assert.match(article, /table\s*\{[\s\S]*?overflow-x: auto;/);
   });
+  it("uses a theme-aware surface for Mermaid diagrams in dark mode", () => {
+    const article = readFileSync("src/styles/content/article.css", "utf8");
+    assert.match(article, /\.mermaid\s*\{[\s\S]*?background: var\(--fill-base\);/);
+  });
 });
