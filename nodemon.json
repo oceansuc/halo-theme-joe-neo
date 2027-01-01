@@ -1,0 +1,5 @@
+{
+  "verbose": false,
+  "watch": ["src/**/*", "public/**/*", "integrations/**/*"],
+  "ext": "astro,ts,css,html"
+}
