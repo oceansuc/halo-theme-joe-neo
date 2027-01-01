@@ -163,3 +163,15 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 
 - 桌面 Header、一级下拉和二级子菜单阴影已恢复 Joe6 对应值；三级菜单保留 Neo 的 `:focus-within` 键盘展开能力，并补充 ArrowDown/Escape/focusout 自动化覆盖。
 - Footer 保留运行信息、纪念进度、统计和链接分组，但将展示层垂直留白、运行天数数字和分组间距收紧，降低相对 Joe6 单层 Footer 的视觉膨胀；移动端信息仍分层堆叠，不删除扩展内容。
+
+### 7.5 Batch 2 桌面侧栏与完整运行回归（2027-01-01）
+
+- 对照 Joe6 的 `.joe_aside__item-title` 实现，补回标题底部分隔线：`1px solid var(--border-base)`。Joe6 标题栏原有分隔线，Neo 首轮样式缺失；本次只恢复该视觉细节，不改侧栏卡片内容或结构。
+- 新增侧栏视觉基线断言，锁定 280px 宽度、标题栏分隔线和 15px 内容区 padding。
+- Halo Runtime 新增 `aside-desktop.png` 独立截图，并记录侧栏宽度、卡片数、标题数及横向溢出数据。
+- 实际运行结果：侧栏宽度 280px、scrollWidth/clientWidth 均为 280px；渲染 3 张卡片，其中 2 张带标题；未发生横向溢出。截图中博主卡、最新文章卡和标签云卡正常显示，标题分隔线可见。
+- 最新提交 `430b6e4a67f7e18417c4bb529d4ec2b45d2d5a9e` 验证结果：Validation `#53125486349` success；Halo Runtime `#53125486375` success。Runtime artifact `18395528540` 已检查。
+- Runtime 继续覆盖 18 个正常页面路由（HTTP 200）及预期缺失路由（HTTP 404）；主题资源失败、同源 HTTP 失败和页面异常均为 0。搜索、书签、点赞和评论业务断言通过；点赞请求仍记录到既有浏览器生命周期 `net::ERR_ABORTED`，但服务端响应 HTTP 200 且业务断言成功。
+- Footer 截图：桌面宽度 1432px，scrollWidth/clientWidth 均为 1432px；移动端宽度 382px，scrollWidth/clientWidth 均为 382px；扩展内容可见，无横向溢出。Header 一级和嵌套下拉截图也已生成并检查。
+
+**Batch 2 状态：** 导航键盘/ARIA 回归、Header 桌面下拉截图、移动端抽屉基线、侧栏截图与尺寸检查、Footer 桌面/移动端截图及完整 Halo Runtime 均已通过。该批次的工程回归项可验收；但尚未取得 Joe6 与 Neo 在相同数据、视口和主题模式下的成对截图，因此不宣称像素级视觉一致。后续若取得可复现的 Joe6 参考运行环境，再补充逐像素或并排对照；当前进入 Batch 3 时保留这一视觉差异风险记录。
