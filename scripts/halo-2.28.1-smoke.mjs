@@ -202,6 +202,12 @@ changedThemeConfig.appearance ??= {};
 changedThemeConfig.appearance.content_width = changedContentWidth;
 changedThemeConfig.post ??= {};
 changedThemeConfig.post.comments = true;
+changedThemeConfig.post.meta = true;
+changedThemeConfig.post.toc = true;
+changedThemeConfig.post.toc_mobile = true;
+changedThemeConfig.post.related_cards = true;
+changedThemeConfig.post.progress = true;
+changedThemeConfig.post.copyable = true;
 // Enable representative footer content in the isolated Halo fixture so screenshots
 // cover the expanded information layer, not only the copyright bar.
 changedThemeConfig.footer ??= {};
@@ -288,7 +294,7 @@ await waitForApi("/apis/moment.halo.run/v1alpha1/moments?page=0&size=1");
 await waitForApi("/apis/core.halo.run/v1alpha1/photogroups?page=0&size=1");
 
 // Halo console list endpoints wrap resources in post/page fields.
-const createContent = async ({ kind, name, title, slug, text, template, categories, tags }) => {
+const createContent = async ({ kind, name, title, slug, text, template, categories, tags, contentHtml }) => {
   const isPost = kind === "Post";
   const collection = isPost ? "posts" : "singlepages";
   const resource = {
@@ -313,7 +319,7 @@ const createContent = async ({ kind, name, title, slug, text, template, categori
     },
   };
   const body = {
-    content: { content: `<p>${text}</p>`, raw: `<p>${text}</p>`, rawType: "HTML" },
+    content: { content: contentHtml ?? `<p>${text}</p>`, raw: contentHtml ?? `<p>${text}</p>`, rawType: "HTML" },
     [isPost ? "post" : "page"]: resource,
   };
   await adminRequest(`/${collection}`, {
@@ -359,6 +365,7 @@ const postPath = await createContent({
   title: "Joe Neo Halo 2.28.1 Smoke Post",
   slug: "joe-neo-smoke-post",
   text: "Joe Neo article template smoke test.",
+  contentHtml: `<h2>阅读体验回归</h2><p>用于验证文章目录、正文排版与媒体响应式行为。</p><h3>嵌入内容</h3><p>长链接测试：https://example.test/this-is-a-long-article-link-that-should-wrap-within-the-reading-column/without-causing-horizontal-overflow</p><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody><tr><td>文章</td><td>Halo 原生内容</td></tr></tbody></table><pre><code class="language-text">A very long code line used to verify horizontal scrolling inside a code block without expanding the page viewport.</code></pre>`,
   categories: [category.metadata.name],
   tags: [tag.metadata.name],
 });
