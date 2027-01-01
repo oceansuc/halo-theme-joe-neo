@@ -67,7 +67,7 @@ function printConsoleInfo(): void {
   const config = getThemeConfig();
   if (config.enableConsoleTheme) {
     console.log(
-      `%cTheme Joe Next v${config.version} · based on Joe3 by Jiewen`,
+      `%cTheme Joe Neo v${config.version} · based on Joe3 by Jiewen`,
       "padding:8px 15px;color:#fff;background:linear-gradient(270deg,#986fee,#8695e6,#68b7dd,#18d7d3);border-radius:0 15px 0 15px;",
     );
   }
