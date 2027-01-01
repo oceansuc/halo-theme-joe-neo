@@ -647,6 +647,60 @@ if (enableInteractionFixtures) {
   console.log("Comment Widget submitted anonymous fixture comment");
 }
 
+// Exercise homepage responsive breakpoints, long titles, empty lists and failed-image fallback.
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+const homeFixture = await page.evaluate(() => {
+  const root = document.createElement("section");
+  root.dataset.joeHomeRegressionFixture = "true";
+  root.innerHTML = `
+    <div class="joe_index__banner"><div class="swiper"><div class="item"></div></div></div>
+    <ul class="joe_index__hot-list">
+      <li class="item"><figure class="inner"><img class="image" alt="推荐一"><figcaption class="title">推荐一</figcaption></figure></li>
+      <li class="item"><figure class="inner"><img class="image" alt="推荐二"><figcaption class="title">推荐二</figcaption></figure></li>
+      <li class="item"><figure class="inner"><img class="image" alt="推荐三"><figcaption class="title">推荐三</figcaption></figure></li>
+      <li class="item"><figure class="inner"><img class="image" alt="推荐四"><figcaption class="title">推荐四</figcaption></figure></li>
+    </ul>
+    <div class="joe_list" style="width:440px">
+      <article class="joe_list__item default">
+        <div class="thumbnail"></div>
+        <div class="information"><h2 class="title">${"超长文章标题".repeat(18)}</h2><p class="abstract">用于检查窄容器下摘要是否按设计隐藏，以及标题是否限制为两行。</p></div>
+      </article>
+    </div>
+    <ul class="joe_list" data-joe-empty-fixture="true"></ul>
+    <img data-joe-fallback-fixture="true" data-fallback="thumbnail" alt="回退封面测试" src="data:image/png;base64,invalid">
+  `;
+  document.body.append(root);
+  return true;
+});
+assert.equal(homeFixture, true, "Homepage regression fixture should mount");
+const responsiveHeights = [];
+for (const [width, expected] of [[1440, 400], [1180, 360], [1100, 350], [980, 340], [700, 300], [390, 220]]) {
+  await page.setViewportSize({ width, height: 900 });
+  const height = await page.locator("[data-joe-home-regression-fixture] .joe_index__banner .swiper").evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  assert.equal(height, expected, "Homepage carousel height mismatch at viewport " + width);
+  responsiveHeights.push({ width, height });
+}
+await page.setViewportSize({ width: 1440, height: 900 });
+const desktopFeaturedColumns = await page.locator("[data-joe-home-regression-fixture] .joe_index__hot-list").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+assert.equal(desktopFeaturedColumns, 4, "Desktop featured cards should use four columns");
+await page.setViewportSize({ width: 700, height: 900 });
+const mobileFeaturedColumns = await page.locator("[data-joe-home-regression-fixture] .joe_index__hot-list").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+assert.equal(mobileFeaturedColumns, 2, "Mobile featured cards should use two columns");
+const longTitleStyle = await page.locator("[data-joe-home-regression-fixture] .joe_list__item .title").evaluate((el) => {
+  const style = getComputedStyle(el);
+  return { lineClamp: style.webkitLineClamp, overflow: style.overflow };
+});
+assert.equal(longTitleStyle.lineClamp, "2", "Long article titles should be clamped to two lines");
+assert.equal(longTitleStyle.overflow, "hidden", "Long article titles should not overflow");
+assert.equal(await page.locator("[data-joe-empty-fixture] > *").count(), 0, "An empty article list should remain a valid empty state");
+await page.waitForFunction(() => {
+  const image = document.querySelector("[data-joe-fallback-fixture]");
+  return image?.dataset.fallbackApplied === "true" && image.getAttribute("src")?.includes("default_thumbnail");
+}, null, { timeout: 5_000 });
+await page.locator("[data-joe-home-regression-fixture]").evaluate((el) => el.remove());
+console.log("Homepage regression passed:", JSON.stringify({ responsiveHeights, desktopFeaturedColumns, mobileFeaturedColumns, longTitleStyle, emptyList: true, imageFallback: true }));
+
 // Capture deterministic desktop dropdown states using the production navigation structure.
 await page.setViewportSize({ width: 1440, height: 1000 });
 await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
