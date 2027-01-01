@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "adapter": "joe-neo-halo-vite-template-parser",
+  "adapterVersion": "1",
+  "plugin": {
+    "repository": "halo-sigs/vite-plugin-halo-theme",
+    "package": "@halo-dev/vite-plugin-halo-theme",
+    "version": "1.0.3",
+    "commit": "9afd98119c2058a3e27b9162093b34cb5e9d24b7",
+    "files": {
+      "parser": {
+        "path": "src/template-compiler/parser.ts",
+        "gitBlobSha1": "c8093c9018f9a825523df61e41afa476b5cfcdbf"
+      },
+      "generator": {
+        "path": "src/template-compiler/generator.ts",
+        "gitBlobSha1": "4da2dea98b3cedd64aff02ed04ea37c4b2411e45"
+      }
+    }
+  },
+  "patches": {
+    "parser": "raw-text-script-style; thymeleaf-comment; xml-processing-instruction",
+    "generator": "preserve-unclosed-element-children"
+  }
+}
