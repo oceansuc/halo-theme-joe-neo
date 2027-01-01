@@ -318,6 +318,11 @@ const routes = [
   { name: "archives", path: "/archives", expected: 200 },
   { name: "categories", path: "/categories", expected: 200 },
   { name: "tags", path: "/tags", expected: 200 },
+  { name: "links-plugin-page", path: "/links", expected: 200, containsText: "Joe Neo CI Link", fragmentLayout: true },
+  { name: "moments-plugin-page", path: "/moments", expected: 200, containsText: "Joe Neo moment detail runtime fragment fixture.", fragmentLayout: true },
+  { name: "moment-plugin-detail", path: "/moments/joe-neo-ci-moment", expected: 200, containsText: "Joe Neo moment detail runtime fragment fixture.", fragmentLayout: true },
+  { name: "photos-plugin-page", path: "/photos", expected: 200, containsText: "Joe Neo CI Photo", fragmentLayout: true },
+  { name: "photo-plugin-detail", path: "/photos/joe-neo-ci-photo", expected: 200, containsText: "Joe Neo CI Photo", fragmentLayout: true },
   { name: "category-detail", path: "/categories/joe-neo-ci-category", expected: 200 },
   { name: "tag-detail", path: "/tags/joe-neo-ci-tag", expected: 200 },
   { name: "author-detail", path: "/authors/" + encodeURIComponent(admin), expected: 200 },
@@ -333,6 +338,13 @@ for (const route of routes) {
   const status = response?.status() ?? 0;
   const html = await page.content();
   assert.equal(status, route.expected, `${route.name} expected HTTP ${route.expected}, received ${status}`);
+  if (route.containsText) {
+    assert.ok(html.includes(route.containsText), route.name + " is missing expected plugin fixture content");
+  }
+  if (route.fragmentLayout) {
+    assert.ok(html.includes('id="Joe"'), route.name + " did not render the shared Joe layout shell");
+    assert.ok(html.includes("joe_plugin_page"), route.name + " did not render through layout.html fragment");
+  }
   assert.ok(
     !/TemplateInputException|Exception evaluating SpringEL|Error resolving template|Could not parse as expression|Internal Server Error/i.test(html),
     `${route.name} contains a Thymeleaf/template error`,
