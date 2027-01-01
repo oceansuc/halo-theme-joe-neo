@@ -36,7 +36,7 @@ describe("global navigation shell", () => {
 
   it("supports Escape to close the mobile drawer", () => {
     const navigation = read("src/scripts/features/navigation.ts");
-    assert.match(navigation, /event\.key === "Escape" && \$\("\.joe_header__slideout\.active"\)/);
+    assert.match(navigation, /event\.key === "Escape" && \$\("\.joe_header__slideout\.active, \.joe_header__toc\.active"\)/);
     assert.match(navigation, /drawerToggle\?\.setAttribute\("aria-expanded", "false"\)/);
   });
 
