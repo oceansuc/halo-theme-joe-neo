@@ -1182,17 +1182,6 @@ html[data-mode="dark"] {
 }
 
 
-/* 暗色模式：Halo 代码块插件的浅色底色需要在文章阅读区内覆盖。 */
-html[data-mode="dark"] .joe_detail__article pre {
-  background: var(--fill-base) !important;
-  color: var(--text-regular) !important;
-}
-
-html[data-mode="dark"] .joe_detail__article pre > code {
-  background: transparent !important;
-  color: inherit !important;
-}
-
 /* 嵌入媒体在窄屏不能保留桌面最小宽度，否则会撑破文章卡片和页面视口。 */
 @media (max-width: 768px) {
   .joe_detail__article iframe,
