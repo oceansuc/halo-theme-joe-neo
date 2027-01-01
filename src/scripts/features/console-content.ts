@@ -166,7 +166,7 @@ function renderHistory(root: HTMLElement): void {
 
 /** 页签：站点动态 / 我的足迹（本次会话记住选择） */
 function bindPages(root: HTMLElement): void {
-  const KEY = "joe-next:console-view";
+  const KEY = "joe-neo:console-view";
   const buttons = $$<HTMLButtonElement>("[data-console-switch]", root);
   const select = (name: string) => {
     buttons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.consoleSwitch === name)));
