@@ -1,0 +1,222 @@
+import assert from "node:assert/strict";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const baseUrl = (process.env.HALO_URL ?? "http://127.0.0.1:8090").replace(/\/$/, "");
+const admin = process.env.HALO_ADMIN_USER ?? "joe-neo-ci";
+const password = process.env.HALO_ADMIN_PASSWORD ?? "JoeNeoCI123!";
+const zipPath = process.env.THEME_ZIP;
+const reportPath = process.env.HALO_REPORT ?? "artifacts/halo-2.28.1/report.json";
+const screenshotDir = process.env.HALO_SCREENSHOTS ?? "artifacts/halo-2.28.1/screenshots";
+
+if (!zipPath) throw new Error("THEME_ZIP must point to the built Joe Next theme ZIP");
+
+const auth = "Basic " + Buffer.from(`${admin}:${password}`).toString("base64");
+const apiBase = baseUrl + "/apis/api.console.halo.run/v1alpha1";
+const request = async (url, options = {}) => {
+  const response = await fetch(url, options);
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`${options.method ?? "GET"} ${url} returned ${response.status}: ${body.slice(0, 3000)}`);
+  }
+  if (!body) return { response, data: null };
+  try {
+    return { response, data: JSON.parse(body) };
+  } catch {
+    return { response, data: body };
+  }
+};
+const adminRequest = (path, options = {}) =>
+  request(apiBase + path, {
+    ...options,
+    headers: {
+      Authorization: auth,
+      Accept: "application/json",
+      ...(options.headers ?? {}),
+    },
+  });
+
+const waitForHalo = async () => {
+  const deadline = Date.now() + 180_000;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(baseUrl + "/system/setup", { redirect: "manual" });
+      if (response.status === 200 || response.status === 302 || response.status === 303) return response.status;
+      lastError = new Error(`Unexpected setup readiness status: ${response.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  throw new Error(`Halo 2.28.1 did not become ready: ${lastError}`);
+};
+
+const readinessStatus = await waitForHalo();
+if (readinessStatus === 200) {
+  const setup = new URLSearchParams({
+    username: admin,
+    password,
+    email: "joe-neo-ci@example.test",
+    siteTitle: "Joe Neo Halo 2.28.1 Integration",
+    language: "zh-CN",
+    externalUrl: baseUrl,
+  });
+  const setupResponse = await fetch(baseUrl + "/system/setup", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    body: setup,
+    redirect: "manual",
+  });
+  assert.ok(
+    [204, 302, 303].includes(setupResponse.status),
+    `Halo setup failed with HTTP ${setupResponse.status}: ${(await setupResponse.text()).slice(0, 2000)}`,
+  );
+}
+
+const zip = await readFile(zipPath);
+const form = new FormData();
+form.append("file", new Blob([zip], { type: "application/zip" }), path.basename(zipPath));
+const installed = await adminRequest("/themes/install", { method: "POST", body: form });
+assert.equal(installed.data?.metadata?.name, "theme-joe-next", "Halo installed a different theme package");
+
+await adminRequest("/themes/theme-joe-next/activation", { method: "PUT" });
+const active = await adminRequest("/themes/-/activation");
+assert.equal(active.data?.metadata?.name, "theme-joe-next", "Joe Next theme did not become active");
+
+const setting = await adminRequest("/themes/theme-joe-next/setting");
+assert.ok(setting.data, "Halo did not return the installed theme setting definition");
+
+const createContent = async ({ kind, name, title, slug, text }) => {
+  const isPost = kind === "Post";
+  const collection = isPost ? "posts" : "singlepages";
+  const resource = {
+    apiVersion: "content.halo.run/v1alpha1",
+    kind,
+    metadata: { name },
+    spec: {
+      allowComment: true,
+      deleted: false,
+      excerpt: { autoGenerate: true },
+      pinned: false,
+      priority: 0,
+      publish: false,
+      publishTime: new Date().toISOString(),
+      slug,
+      title,
+      visible: "PUBLIC",
+      owner: admin,
+    },
+  };
+  const body = {
+    content: { content: `<p>${text}</p>`, raw: `<p>${text}</p>`, rawType: "HTML" },
+    [isPost ? "post" : "page"]: resource,
+  };
+  await adminRequest(`/${collection}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  await adminRequest(`/${collection}/${name}/publish`, { method: "PUT" });
+
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    const listed = await adminRequest(`/${collection}?page=0&size=30&keyword=${encodeURIComponent(title)}`);
+    const items = listed.data?.items ?? [];
+    const match = items.find((item) => item.metadata?.name === name);
+    if (match?.status?.phase === "PUBLISHED") {
+      const permalink = match.status.permalink;
+      return permalink ? new URL(permalink, baseUrl).pathname : `/${slug}`;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  throw new Error(`Halo did not publish ${kind} ${name} within 60 seconds`);
+};
+
+const postPath = await createContent({
+  kind: "Post",
+  name: "joe-neo-smoke-post",
+  title: "Joe Neo Halo 2.28.1 Smoke Post",
+  slug: "joe-neo-smoke-post",
+  text: "Joe Neo article template smoke test.",
+});
+const pagePath = await createContent({
+  kind: "SinglePage",
+  name: "joe-neo-smoke-page",
+  title: "Joe Neo Halo 2.28.1 Smoke Page",
+  slug: "joe-neo-smoke-page",
+  text: "Joe Neo single page template smoke test.",
+});
+
+await mkdir(screenshotDir, { recursive: true });
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const pageErrors = [];
+const consoleErrors = [];
+const themeAssetFailures = [];
+page.on("pageerror", (error) => pageErrors.push(error.message));
+page.on("console", (message) => {
+  if (message.type() === "error") consoleErrors.push(message.text());
+});
+page.on("response", (response) => {
+  const url = new URL(response.url());
+  if (
+    url.origin === new URL(baseUrl).origin &&
+    url.pathname.startsWith("/themes/theme-joe-next/") &&
+    response.status() >= 400
+  ) {
+    themeAssetFailures.push({ status: response.status(), url: response.url() });
+  }
+});
+
+const routes = [
+  { name: "home", path: "/", expected: 200, screenshot: true },
+  { name: "archives", path: "/archives", expected: 200 },
+  { name: "categories", path: "/categories", expected: 200 },
+  { name: "tags", path: "/tags", expected: 200 },
+  { name: "post", path: postPath, expected: 200, screenshot: true },
+  { name: "single-page", path: pagePath, expected: 200, screenshot: true },
+  { name: "not-found", path: "/__joe_neo_halo_2_28_1_missing_route__", expected: 404 },
+];
+
+const rendered = [];
+for (const route of routes) {
+  const response = await page.goto(baseUrl + route.path, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  const status = response?.status() ?? 0;
+  const html = await page.content();
+  assert.equal(status, route.expected, `${route.name} expected HTTP ${route.expected}, received ${status}`);
+  assert.ok(
+    !/TemplateInputException|Exception evaluating SpringEL|Error resolving template|Could not parse as expression|Internal Server Error/i.test(html),
+    `${route.name} contains a Thymeleaf/template error`,
+  );
+  if (route.screenshot) {
+    await page.screenshot({ path: path.join(screenshotDir, `${route.name}.png`), fullPage: true });
+  }
+  rendered.push({ name: route.name, path: route.path, status, title: await page.title() });
+}
+
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+await page.screenshot({ path: path.join(screenshotDir, "home-mobile.png"), fullPage: true });
+await browser.close();
+
+assert.deepEqual(themeAssetFailures, [], "Theme static assets returned HTTP errors");
+assert.deepEqual(pageErrors, [], "Browser JavaScript runtime errors were reported");
+
+const report = {
+  halo: "2.28.1",
+  theme: installed.data?.metadata?.name,
+  activated: active.data?.metadata?.name,
+  themeSettingLoaded: Boolean(setting.data),
+  testContent: { postPath, pagePath },
+  rendered,
+  themeAssetFailures,
+  pageErrors,
+  consoleErrors,
+  screenshots: screenshotDir,
+};
+await mkdir(path.dirname(reportPath), { recursive: true });
+await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n");
+console.log(JSON.stringify(report, null, 2));
+console.log("Halo 2.28.1 theme install and page-render smoke tests passed.");
