@@ -93,7 +93,7 @@ const setting = await adminRequest("/themes/theme-joe-next/setting");
 assert.ok(setting.data, "Halo did not return the installed theme setting definition");
 
 // Halo console list endpoints wrap resources in post/page fields.
-const createContent = async ({ kind, name, title, slug, text, template }) => {
+const createContent = async ({ kind, name, title, slug, text, template, categories, tags }) => {
   const isPost = kind === "Post";
   const collection = isPost ? "posts" : "singlepages";
   const resource = {
@@ -112,6 +112,8 @@ const createContent = async ({ kind, name, title, slug, text, template }) => {
       title,
       visible: "PUBLIC",
       owner: admin,
+      ...(categories?.length ? { categories } : {}),
+      ...(tags?.length ? { tags } : {}),
       ...(template ? { template } : {}),
     },
   };
