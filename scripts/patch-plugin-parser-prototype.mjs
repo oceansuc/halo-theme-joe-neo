@@ -77,7 +77,7 @@ if (parserMarkerCount || generatorMarkerCount) {
     parserSource.includes('input.startsWith("<#--", cursor)') &&
     parserSource.includes('input.startsWith("<?", cursor)');
   const generatorPatchPresent =
-    generatorSource.includes("node.children.map((child) => generateNode(child)).join(\"\")");
+    generatorSource.includes('node.children.map((child) => generateNode(child)).join("")');
   if (!parserPatchPresent || !generatorPatchPresent) {
     throw new Error(
       "Patch markers exist but patched code does not match the expected implementation. Refusing to continue.",
@@ -177,7 +177,7 @@ const generatorPatch = `  ${GENERATOR_BEGIN}
   }
 
   if (node.rawCloseTag === null) {
-    return `${node.rawOpenTag}${node.children.map((child) => generateNode(child)).join("")}`;
+    return node.rawOpenTag + node.children.map((child) => generateNode(child)).join("");
   }
   ${GENERATOR_END}
 `;
