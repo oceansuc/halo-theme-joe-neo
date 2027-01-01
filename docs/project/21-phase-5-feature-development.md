@@ -214,9 +214,9 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - 已检查 desktop/mobile 文章截图：沉浸头图标题与摘要可换行，文章卡片、正文、版权、上一篇/下一篇、相关文章和评论区均正常；移动端没有文章容器横向溢出。
 - 后续补充 Mermaid 暗色背景从固定浅色改为主题 token `--fill-base`，并增加运行时明暗切换检查；该检查已加入后续 CI，尚待最终结果。
 - 明暗模式进一步核对：Runtime `#53157930054` success，artifact `18409291468`；Mermaid 背景浅色实测 `rgb(242, 246, 252)`，暗色实测 `rgb(48, 48, 48)`，切换有效。
-- 检查暗色截图时发现 Halo Shiki 代码块使用独立 Shadow DOM，直接覆盖文章 `pre` 样式不能改变实际渲染层。已新增 `initCodeTheme()`，把 Joe Neo 的 `data-mode` 同步为 Shiki 插件监听的 `data-color-scheme`，由插件切换其内置 light/dark theme；Runtime 改为测量实际显示的 Shiki `pre`，等待插件完成主题切换。最新 Runtime `#53159880935` 正在验证。
+- 检查暗色截图时发现 Halo Shiki 代码块使用独立 Shadow DOM，直接覆盖文章 `pre` 样式不能改变实际渲染层。已新增 `initCodeTheme()`，把 Joe Neo 的 `data-mode` 同步为 Shiki 插件监听的 `data-color-scheme`，由插件切换其内置 light/dark theme；Runtime 改为测量实际显示的 Shiki `pre`，等待插件完成主题切换。Runtime `#53159880935` 已成功验证 Shiki 内置 dark theme 切换。
 - 文末交互继续补充：打赏按钮初始化时明确 `aria-expanded=false`，Enter/Space 可切换、Escape 可关闭；新增单元测试覆盖打赏键盘状态、上一篇/下一篇边界文案、相关文章不重复当前文章且最多 4 项、版权归属和许可协议 fallback。
-- Validation `#53158254461`（文章媒体/目录/明暗模式代码块断言）success；Validation `#53158267002`（文章交互、版权和相关文章测试）success；后续打赏可访问性修改的 Validation `#53158426130` 正在运行。
+- Validation `#53158254461`（文章媒体/目录/明暗模式代码块断言）success；Validation `#53158267002`（文章交互、版权和相关文章测试）success；后续打赏可访问性修改的 Validation `#53158426130` success。
 #### Shiki 暗色模式集成与最终回归（2027-01-01）
 
 - Halo Shiki 插件的代码块使用 Shadow DOM，且只监听根节点 `data-color-scheme`/dark class，不识别 Joe Neo 的 `data-mode`。现由文章入口 `initCodeTheme()` 将 `data-mode` 同步为 `data-color-scheme`，让插件自身切换已配置的 light/dark Shiki theme；不直接改写 Shadow DOM 内部主题。
@@ -229,7 +229,7 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - Runtime `#53160259179` 的首页文章 fixture 扩展为 6 列宽表格，并注入超长文章标题。长标题在 820px 标题容器内 scrollWidth/clientWidth 均为 820px，无水平溢出；手机端表格 scrollWidth 612px、clientWidth 358px，overflow-x 为 auto，整页 scrollWidth 382px，没有被表格撑宽。
 - Shiki 代码块最终确认由插件自动切换：浅色背景 `rgb(255, 255, 255)`，暗色背景 `rgb(36, 41, 46)`；variant 的 color-scheme 与 theme variables 均更新为 dark。无需直接操作 Shadow DOM，`data-mode` 到 `data-color-scheme` 的同步桥接生效。
 - Runtime 日志还确认桌面 iframe/video 760px、手机端 358px；Mermaid 浅色/暗色背景分别为 `rgb(242, 246, 252)` / `rgb(48, 48, 48)`；移动端目录 2 个链接、键盘关闭通过。
-- 新增的文章阅读进度条滚动到达/返回顶部断言正在由最新 Halo Runtime `#53160312344` 验证。
+- 文章阅读进度条滚动到底部/返回顶部断言已由 Validation `#53160635031` 和 Halo Runtime `#53160635026` 验证通过。
 #### 文章进度条、长标题与窄屏表格最终验收（2027-01-01）
 
 - Validation `#53160635031` success；Halo Runtime `#53160635026` success；artifact `18410595534`。
