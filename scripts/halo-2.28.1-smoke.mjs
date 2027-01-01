@@ -617,6 +617,7 @@ await page.keyboard.press("Escape");
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
+await page.setViewportSize({ width: 1440, height: 1000 });
 const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
