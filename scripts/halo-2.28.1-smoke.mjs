@@ -637,6 +637,19 @@ await mobileMenuButton.waitFor({ state: "visible", timeout: 15_000 });
 await mobileMenuButton.click();
 await mobileDrawer.waitFor({ state: "visible", timeout: 10_000 });
 assert.equal(await mobileMenuButton.getAttribute("aria-expanded"), "true");
+// Visibility changes at the start of the slide transition; wait for the drawer to reach its final viewport position.
+await page.waitForFunction(() => {
+  const drawer = document.querySelector<HTMLElement>("#joe-mobile-drawer");
+  if (!drawer || !drawer.classList.contains("active")) return false;
+  const rect = drawer.getBoundingClientRect();
+  const transform = getComputedStyle(drawer).transform;
+  const translateX = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
+  return Math.abs(rect.left) <= 1 && Math.abs(translateX) <= 1 && rect.width > 0;
+}, { timeout: 10_000 });
+const drawerBox = await mobileDrawer.boundingBox();
+assert.ok(drawerBox, "Mobile drawer should have a measurable box after opening");
+assert.ok(Math.abs(drawerBox.x) <= 1, `Mobile drawer should align to viewport left edge, got x=${drawerBox.x}`);
+assert.ok(Math.abs(drawerBox.width - Math.min(390 * 0.78, 480)) <= 2, `Mobile drawer width should match Joe6 baseline, got ${drawerBox.width}`);
 await page.screenshot({ path: path.join(screenshotDir, "mobile-drawer.png"), fullPage: false });
 await page.keyboard.press("Escape");
 await page.waitForFunction(() => document.querySelector(".joe_header__above-slideicon")?.getAttribute("aria-expanded") === "false");
