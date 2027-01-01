@@ -639,7 +639,7 @@ await mobileDrawer.waitFor({ state: "visible", timeout: 10_000 });
 assert.equal(await mobileMenuButton.getAttribute("aria-expanded"), "true");
 // Visibility changes at the start of the slide transition; wait for the drawer to reach its final viewport position.
 await page.waitForFunction(() => {
-  const drawer = document.querySelector<HTMLElement>("#joe-mobile-drawer");
+  const drawer = document.querySelector("#joe-mobile-drawer");
   if (!drawer || !drawer.classList.contains("active")) return false;
   const rect = drawer.getBoundingClientRect();
   const transform = getComputedStyle(drawer).transform;
