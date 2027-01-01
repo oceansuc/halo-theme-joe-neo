@@ -1,0 +1,27 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path: string) => readFileSync(path, "utf8");
+
+describe("Joe6 global shell visual baseline", () => {
+  it("uses Joe6 desktop navigation typography and active underline geometry", () => {
+    const header = read("src/styles/layout/header.css");
+    assert.match(header, /\.joe_header__above-nav[\s\S]*?font-size: 16px;[\s\S]*?font-weight: 600;[\s\S]*?padding: 0 8px;[\s\S]*?margin-right: 10px;/);
+    assert.match(header, /bottom: 0;[\s\S]*?left: 6px;[\s\S]*?right: 6px;[\s\S]*?border-radius: 6px 6px 0 0;/);
+  });
+
+  it("keeps the Joe6 dropdown link typography while retaining the accessible toggle", () => {
+    const header = read("src/styles/layout/header.css");
+    assert.match(header, /\.joe_dropdown__toggle/);
+    assert.match(header, /\.joe_dropdown__link[\s\S]*?font-size: 16px;[\s\S]*?font-weight: 600;/);
+    assert.match(header, /\.joe_dropdown__menu[\s\S]*?border-top: 3px solid var\(--theme\);/);
+  });
+
+  it("matches Joe6 sidebar card width, title rhythm and content padding", () => {
+    const aside = read("src/styles/layout/aside.css");
+    assert.match(aside, /--aside-width: 280px;/);
+    assert.match(aside, /font-size: 16px;[\s\S]*?height: 45px;[\s\S]*?line-height: 45px;[\s\S]*?padding: 0 15px;/);
+    assert.match(aside, /\.joe_aside__item-contain[\s\S]*?padding: 15px;/);
+  });
+});
