@@ -1,0 +1,136 @@
+name: Phase 3 - Halo 2.28.1 runtime and plugin-fragment verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - phase-3/parser-adapter-hardening
+    paths:
+      - "scripts/halo-2.28.1-smoke.mjs"
+      - ".github/workflows/phase-3-halo-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  halo-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Joe Neo validation harness
+        uses: actions/checkout@v4
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+
+      - name: Set up pinned pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.0
+          run_install: false
+
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.64.1
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Checkout fixed Joe Next source baseline
+        run: |
+          git clone --no-checkout https://github.com/acanyo/theme-joe-next.git /tmp/joe-next
+          git -C /tmp/joe-next checkout --detach 5bf5f47084e261b5de438d124fb7f7a82641dddd
+          test "$(git -C /tmp/joe-next rev-parse HEAD)" = "5bf5f47084e261b5de438d124fb7f7a82641dddd"
+
+      - name: Install Joe Next dependencies
+        working-directory: /tmp/joe-next
+        run: pnpm install --frozen-lockfile
+
+      - name: Check and test Joe Next
+        working-directory: /tmp/joe-next
+        run: |
+          pnpm check
+          pnpm test
+
+      - name: Build and verify the pinned Joe Next package
+        working-directory: /tmp/joe-next
+        run: |
+          pnpm build
+          pnpm qa:size
+          cd "$GITHUB_WORKSPACE"
+          node scripts/verify-joe-next-full-build.mjs /tmp/joe-next artifacts/halo-2.28.1/joe-next-build-report.json
+          mkdir -p artifacts/halo-2.28.1/packages
+          cp /tmp/joe-next/dist/theme-joe-next-1.0.5.zip artifacts/halo-2.28.1/packages/
+
+      - name: Download pinned official Halo plugins
+        run: |
+          mkdir -p artifacts/halo-2.28.1/plugins
+          cd artifacts/halo-2.28.1/plugins
+          curl -fL --retry 3 --connect-timeout 20 \
+            https://github.com/halo-sigs/plugin-links/releases/download/v2.6.0/plugin-links-2.6.0.jar \
+            -o plugin-links-2.6.0.jar
+          curl -fL --retry 3 --connect-timeout 20 \
+            https://github.com/halo-sigs/plugin-moments/releases/download/v1.20.1/plugin-moments-1.20.1.jar \
+            -o plugin-moments-1.20.1.jar
+          curl -fL --retry 3 --connect-timeout 20 \
+            https://github.com/halo-sigs/plugin-photos/releases/download/v2.2.1/plugin-photos-2.2.1.jar \
+            -o plugin-photos-2.2.1.jar
+          printf '%s  %s\n' \
+            b7e7fabae0df37601d8e4181dd380b585994b3d370b3d142b68b6c90bec13d6d plugin-links-2.6.0.jar \
+            ac9d6412437d342cc048279361405c931efbeba6450e39088c8af4155ab791b2 plugin-moments-1.20.1.jar \
+            a4050392321f170903c7a43bf52f9241579eb217f79c142b33306ef3c1980c plugin-photos-2.2.1.jar \
+            | sha256sum -c -
+
+      - name: Prepare test package using plugin-owned route templates
+        run: |
+          mkdir -p /tmp/joe-next-plugin-fallback
+          unzip -q artifacts/halo-2.28.1/packages/theme-joe-next-1.0.5.zip -d /tmp/joe-next-plugin-fallback
+          rm -f \
+            /tmp/joe-next-plugin-fallback/templates/links.html \
+            /tmp/joe-next-plugin-fallback/templates/moment.html \
+            /tmp/joe-next-plugin-fallback/templates/moments.html \
+            /tmp/joe-next-plugin-fallback/templates/photos.html \
+            /tmp/joe-next-plugin-fallback/templates/photo.html
+          (cd /tmp/joe-next-plugin-fallback && zip -qr "$GITHUB_WORKSPACE/artifacts/halo-2.28.1/packages/theme-joe-next-plugin-fragment-test.zip" .)
+          test -f /tmp/joe-next-plugin-fallback/templates/layout.html
+
+      - name: Pull pinned Halo 2.28.1 image
+        run: docker pull halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36
+
+      - name: Start isolated Halo 2.28.1
+        run: |
+          docker run -d --name halo-2-28-1 -p 8090:8090 \
+            -e SPRING_THYMELEAF_CACHE=false \
+            -e JVM_OPTS="-Xmx1g -Xms256m" \
+            halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36 \
+            --halo.security.basic-auth.disabled=false
+
+      - name: Install theme, plugins, fixtures and test runtime fragments
+        env:
+          HALO_URL: http://127.0.0.1:8090
+          HALO_ADMIN_USER: joe-neo-ci
+          HALO_ADMIN_PASSWORD: JoeNeoCI123!
+          THEME_ZIP: artifacts/halo-2.28.1/packages/theme-joe-next-plugin-fragment-test.zip
+          PLUGIN_DIR: artifacts/halo-2.28.1/plugins
+          HALO_REPORT: artifacts/halo-2.28.1/runtime-report.json
+          HALO_SCREENSHOTS: artifacts/halo-2.28.1/screenshots
+          EXPECT_PLUGIN_FRAGMENT_LAYOUT: "true"
+        run: node scripts/halo-2.28.1-smoke.mjs
+
+      - name: Capture Halo container logs
+        if: always()
+        run: |
+          docker logs halo-2-28-1 > artifacts/halo-2.28.1/halo-container.log 2>&1 || true
+
+      - name: Stop isolated Halo
+        if: always()
+        run: docker rm -f halo-2-28-1 || true
+
+      - name: Upload Halo 2.28.1 runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: halo-2.28.1-runtime-and-plugin-fragment
+          path: artifacts/halo-2.28.1/**
+          if-no-files-found: warn
+          retention-days: 30
