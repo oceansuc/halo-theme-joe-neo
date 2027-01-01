@@ -11,7 +11,7 @@ const outputRoot = path.join(fixtureRoot, "templates");
 const requiredFiles = [
   "index.html",
   "archives.html",
-  "fragments_header.html",
+  "fragments/header.html",
   "assets/fixture.svg",
   "assets/sentinel.txt",
 ];
@@ -24,7 +24,7 @@ for (const relativePath of requiredFiles) {
 }
 
 const indexHtml = readFileSync(path.join(outputRoot, "index.html"), "utf8");
-const fragmentHtml = readFileSync(path.join(outputRoot, "fragments_header.html"), "utf8");
+const fragmentHtml = readFileSync(path.join(outputRoot, "fragments/header.html"), "utf8");
 const sentinel = readFileSync(path.join(outputRoot, "assets/sentinel.txt"), "utf8");
 
 assert.ok(indexHtml.includes('th:replace="~{fragments/header :: header}"'), "Thymeleaf th:replace must remain intact");
@@ -39,7 +39,7 @@ assert.ok(/href="\/themes\/joe-neo-fixture\/assets\/[^"]+\.css"/.test(indexHtml)
 assert.ok(/src="\/themes\/joe-neo-fixture\/assets\/[^"]+\.js"/.test(indexHtml), "JavaScript URL must use the configured theme base path");
 
 console.log("PASS MPA entries: index.html and archives.html");
-console.log("PASS independent Thymeleaf fragment output: fragments_header.html");
+console.log("PASS independent Thymeleaf fragment output: fragments/header.html");
 console.log("PASS Thymeleaf th:replace/th:fragment preserved");
 console.log("PASS public/assets copied byte-for-byte");
 console.log("PASS CSS/JS bundling and /themes/joe-neo-fixture resource paths");
