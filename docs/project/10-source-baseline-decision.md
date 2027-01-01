@@ -115,7 +115,7 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 | 5 | 验证 public/assets、资源路径和产物完整性 | 已完成 | public 118/118 byte-identical；资源路径零缺失；包结构通过 |
 | 6 | 完整生产构建和可重复构建检查 | 已完成 | 两次 clean Astro build；模板与包解压内容 SHA-256 清单一致；Joe Next 模板 parser round-trip 20/20 |
 | 7 | Halo 2.28.1 实际安装、启用、核心路由和插件 JAR fallback fragment | 已完成 | 临时 H2 实例；PluginLinks/Moments/Photos 固定版本启用；五个 JAR 自带模板 fragment 页面真实渲染 |
-| 8 | Joe Next 自身插件覆盖模板、公开 RSS 朋友圈、设置修改效果及用户交互回归 | 已完成（有诊断项） | 标准未裁剪主题包四个真实覆盖模板、RSS、设置前台效果、搜索、收藏、点赞、匿名评论和 Thymeleaf 缓存均有成功基线；点赞请求另有一条取消请求正在核查 |
+| 8 | Joe Next 自身插件覆盖模板、公开 RSS 朋友圈、设置修改效果及用户交互回归 | 已完成（有诊断项） | 标准未裁剪主题包四个真实覆盖模板、RSS、设置前台效果、搜索、收藏、点赞、匿名评论和 Thymeleaf 缓存均有成功基线；点赞仅观察到一条 POST 和一个 HTTP 200，但浏览器对同一请求另发出取消事件，根因保留诊断 |
 | 9 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | Joe Next/ Joe3 根 LICENSE 为 CC BY-NC-SA 4.0；第三方资源许可和预期发布用途尚未闭环 |
 
 ### 阶段 3 运行时回归结果
@@ -124,9 +124,9 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 
 PluginLinks RSS 测试通过 fixture feed 验证启用配置、抓取、公开查询和朋友圈页面真实输出。主题 `appearance.content_width` 从原值改为 1427，保存回读成功，文章 CSS 实际生效，随后精确恢复原 JSON。真实浏览器测试通过搜索结果检索、收藏添加/移除、Halo 点赞及匿名评论提交。
 
-成功基线 CI：[Halo 2.28.1 两模式回归 #53086053424](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424)，证据包见 [运行产物](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424/artifacts/18380381071)。完整条件、路由及诊断范围记录于 [插件覆盖、RSS 与交互回归报告](./14-phase-3-plugin-overrides-rss-and-interaction-regression.md)。
+业务验收成功基线：[Halo 2.28.1 两模式回归 #53086053424](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53086053424)；包含完整点赞网络诊断的复跑：[运行 #53087621978](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53087621978)，证据包见 [运行产物](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53087621978/artifacts/18381105874)。完整条件、路由及诊断范围记录于 [插件覆盖、RSS 与交互回归报告](./14-phase-3-plugin-overrides-rss-and-interaction-regression.md)。
 
-成功基线的标准包诊断仍记录一条 upvote endpoint `net::ERR_ABORTED`；虽然成功响应、按钮状态及交互断言均通过，仍在当前诊断复跑中检查是否存在重复请求，不能将网络请求诊断描述为完全无异常。
+标准包 upvote 诊断确认只有一条 POST，收到 HTTP 200，且按钮状态成功更新；Playwright 同时对同一 URL 和请求体记录一条 `requestfailed: net::ERR_ABORTED`。没有第二条独立 POST，故不标记为重复绑定；但取消事件根因仍未确定，保留在回归报告。
 
 ### 正式源码接入门禁
 
