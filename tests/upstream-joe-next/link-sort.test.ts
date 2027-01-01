@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { compareBySeq } from "../src/scripts/features/link-sort.ts";
+import { compareBySeq } from "../../src/scripts/features/link-sort.ts";
 
 const item = (name: string, sort: string, created: string) => ({
   name,
