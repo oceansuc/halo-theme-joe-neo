@@ -129,7 +129,7 @@ const createContent = async ({ kind, name, title, slug, text }) => {
   while (Date.now() < deadline) {
     const listed = await adminRequest(`/${collection}?page=0&size=30&keyword=${encodeURIComponent(title)}`);
     const items = listed.data?.items ?? [];
-    const match = items.find((item) => item.metadata?.name === name);
+    const match = items.map((item) => (isPost ? item.post : item.page)).find((resource) => resource?.metadata?.name === name);
     if (match?.status?.phase === "PUBLISHED") {
       const permalink = match.status.permalink;
       return permalink ? new URL(permalink, baseUrl).pathname : `/${slug}`;
