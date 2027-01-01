@@ -243,3 +243,80 @@ node --experimental-strip-types --test tests/upstream-joe-next/*.test.ts
 
 上述仅是源码路径与 Git tree 文件存在性的静态核对。Astro 是否按预期将 `public/assets/` 原样复制到最终主题包，以及 Halo 运行时 URL 是否返回成功，仍需构建和运行验证。
 
+## 10. Astro 构建输入、输出与 Halo 主题包边界（2027-01-01）
+
+### 10.1 构建流水线
+
+根 `package.json` 的生产脚本顺序为：
+
+```sh
+astro build
+pnpm build:ui
+theme-package
+```
+
+对应关系：
+
+| 步骤 | 输入 | 预期输出 | 下游用途 |
+|---|---|---|---|
+| Astro build | `src/`、`public/`、`integrations/`、`astro.config.mjs` | `templates/` | Halo 前台模板和静态资源 |
+| UI plugin build | `ui-plugin/src/`、`ui-plugin/vite.config.ts` | `ui-plugin/dist/` | Halo Console/UC 主题 UI provider |
+| theme-package | `templates/`、`ui-plugin/dist/`、根元数据/说明/许可证 | `dist/theme-joe-neo-1.7.0.zip` | Halo 安装包 |
+
+`astro.config.mjs` 指定 `outDir: "./templates"`、`build.assets: "assets"`、`build.format: "file"`，并以 `base: "/themes/theme-joe-neo"` 生成主题资源 URL。Astro 的默认 public 目录是根 `public/`；该目录当前 118 个文件全部位于 `public/assets/`，因此按 Astro public 目录规则应复制到 `templates/assets/`，而不是作为独立的顶层主题目录。此项仍需实际构建产物确认。
+
+### 10.2 Halo 主题包所需目录
+
+Halo 官方主题目录约定要求模板位于 `templates/`、静态资源位于 `templates/assets/`；主题 UI provider 的完整构建产物位于 `ui-plugin/dist/`。根目录还需保留 `theme.yaml`、`settings.yaml`、可选的 `annotation-setting.yaml` 等元数据文件。
+
+当前配置对应关系：
+
+- `theme.yaml`：根目录存在，主题 ID 为 `theme-joe-neo`。
+- `settings.yaml`、`annotation-setting.yaml`：根目录存在。
+- `templates/`：Astro 输出目录，当前未提交，符合生成产物管理原则。
+- `ui-plugin/dist/`：Vite 默认输出目录，当前未提交，符合生成产物管理原则；Halo 需要完整目录，不能只拷贝入口 JS。
+- `dist/`：主题 ZIP 输出目录，不应被再次打包进主题 ZIP。
+
+### 10.3 默认打包规则核对与发现的遗漏
+
+根 `package.json` 调用无参数的 `theme-package`。根据 Halo 官方打包文档，CLI 默认收集 `templates/**`、`ui-plugin/dist/**`、根 YAML/YML 文件、`README.md`、根 `LICENSE`、`i18n/**` 和根截图文件；输出名称使用 `metadata.name` 与 `spec.version` 组合。
+
+**发现：** 仓库原先只有 `LICENSE.JOE-NEXT`，没有根级 `LICENSE`。默认打包规则只收集名为 `LICENSE` 的文件，因此上游 CC BY-NC-SA 4.0 完整许可文本不会随默认 ZIP 一起分发；`NOTICE` 与 `LICENSE.JOE-NEXT` 也不在默认收集名单中。这会使 README 中原有的许可文件链接在主题 ZIP 内失效。
+
+**已修复：**
+
+- 新增根级 `LICENSE`，内容与 `LICENSE.JOE-NEXT` 逐字节一致（20,840 字符，Git blob SHA 相同），不改写上游许可文本。
+- 更新根 `README.md`：明确列出上游项目、作者 Handsome&Jevon、固定 commit、Joe Neo 的修改范围、CC BY-NC-SA 4.0 名称和官方许可 URL；并说明根级 `LICENSE` 会进入默认 Halo ZIP。
+- 原有 `LICENSE.JOE-NEXT` 和 `NOTICE` 继续保留在源码仓库，未删除。
+
+因此默认包中的 `README.md` 与 `LICENSE` 可以共同提供来源、作者、修改说明及完整许可文本；仓库仍保留详细 NOTICE 作为补充记录。
+
+### 10.4 生成目录与忽略规则
+
+`.gitignore` 忽略 `templates/`、`dist/`、`ui-plugin/dist/`、`.astro/` 和 `node_modules/`。这些目录分别是构建输出、打包输出、UI 构建输出、Astro 生成类型和依赖缓存，不应提交生成文件。默认 `theme-package` 收集规则会显式收集 `templates/` 与 `ui-plugin/dist/`，因此被 Git 忽略不等于不会进入 ZIP。
+
+当前没有 `i18n/` 目录、根截图文件或 `public/` 中 assets 以外的文件；这些属于可选项，不构成遗漏。根级 `pnpm-workspace.yaml` 可能因 CLI 收集根 YAML 的规则进入 ZIP，属于开发元数据冗余，不影响 Halo 必需目录结构；本轮不为消除此项引入定制打包流程。
+
+### 10.5 静态验收结果与未验证事项
+
+已静态确认：
+
+- 构建脚本顺序包含 Astro 模板构建、UI plugin 构建和主题打包。
+- Astro 输出目录、资源子目录和主题 base 与 Halo 主题目录约定一致。
+- `public/` 的 118 个文件均位于 `public/assets/`。
+- UI plugin 使用 Halo theme provider 的 Vite 配置，预期输出 `ui-plugin/dist/`。
+- 默认打包规则要求的根 `LICENSE` 缺失问题已修复；新 LICENSE 与上游许可证文本完全一致。
+- `templates/`、`ui-plugin/dist/`、`dist/` 均作为生成目录忽略，没有手工创建或提交构建产物。
+
+仍未验证：
+
+- Astro 是否实际输出所有 20 个页面及四个自定义页面的准确 HTML 文件名；
+- `public/assets/` 是否完整复制到 `templates/assets/`，以及所有生成 HTML URL 是否与 `base` 一致；
+- UI plugin 是否生成完整 ESM `ui-plugin/dist/`，包括 `ui-plugin.json`、入口、异步 chunks 和 assets；
+- CLI 实际 ZIP 是否包含 `templates/**`、完整 `ui-plugin/dist/**`、根 YAML、README 和 LICENSE，且 ZIP 根目录没有额外包装目录；
+- 两次 clean build 的模板与 ZIP 内容是否可重复。
+
+**本轮不执行** `pnpm install`、`pnpm build`、`theme-package`、ZIP 解包或 Halo 安装验证。Phase C 的构建输入/输出边界静态检查已完成本轮核对并修复许可证打包遗漏；构建产物和最终 ZIP 仍未验收，Phase C 不标记为最终通过。
+
+参考：Halo 官方[主题目录结构](https://docs.halo.run/developer-guide/theme/structure)、[UI 扩展](https://docs.halo.run/developer-guide/theme/ui-plugin)、[构建与打包](https://docs.fit2cloud.com/halo/developer-guide/theme/packaging/)。
+
