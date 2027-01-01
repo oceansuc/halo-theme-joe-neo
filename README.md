@@ -27,7 +27,9 @@ The production build creates the Halo theme package. Generated build output is n
 
 ## Upstream source and attribution
 
-Joe Neo is derived from [Joe Next](https://github.com/acanyo/theme-joe-next), pinned at the commit listed above. The upstream author attribution and applicable license are retained in [LICENSE.JOE-NEXT](./LICENSE.JOE-NEXT) and [NOTICE](./NOTICE). Upstream documentation and tests are preserved under `docs/upstream-joe-next/` and `tests/upstream-joe-next/`.
+Joe Neo is derived from [Joe Next](https://github.com/acanyo/theme-joe-next), created by **Handsome&Jevon**, pinned at the commit listed above. This project modifies the upstream source, including its theme identity, package identifiers, asset base paths and selected UI-plugin identifiers.
+
+The applicable **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** license text is included in the root-level [LICENSE](./LICENSE), which is also included in the default Halo theme ZIP package. The license terms are available at https://creativecommons.org/licenses/by-nc-sa/4.0/. The source repository additionally retains the upstream-named `LICENSE.JOE-NEXT` and detailed [NOTICE](./NOTICE). Upstream documentation and tests are preserved under `docs/upstream-joe-next/` and `tests/upstream-joe-next/`.
 
 Joe Neo is an independent project and is not an official release of the upstream Joe Next project.
 
