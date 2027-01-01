@@ -27,8 +27,10 @@ describe("article reading layout", () => {
 
   it("matches Joe6 classic article title and body vertical spacing", () => {
     const styles = readFileSync("src/styles/content/article.css", "utf8");
-    assert.match(styles, /\\.joe_detail__title\\s*\\{[\\s\\S]*?margin-bottom:\\s*30px/);
-    assert.match(styles, /\\.joe_detail__article\\s*\\{[\\s\\S]*?padding:\\s*15px 0 30px/);
+    const titleBlock = styles.slice(styles.indexOf(".joe_detail__title {"), styles.indexOf(".joe_detail__count {"));
+    const articleBlock = styles.slice(styles.indexOf(".joe_detail__article {"));
+    assert.ok(titleBlock.includes("margin-bottom: 30px;"));
+    assert.ok(articleBlock.includes("padding: 15px 0 30px;"));
   });
 
   it("keeps article content constrained by the configured reading width", () => {
