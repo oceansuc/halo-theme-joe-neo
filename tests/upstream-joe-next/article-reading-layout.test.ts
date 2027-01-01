@@ -32,6 +32,9 @@ describe("article reading layout", () => {
   it("uses a theme-aware surface for Mermaid diagrams in dark mode", () => {
     const article = readFileSync("src/styles/content/article.css", "utf8");
     assert.match(article, /\.mermaid\s*\{[\s\S]*?background: var\(--fill-base\);/);
-    assert.match(article, /html\[data-mode="dark"\] \.joe_detail__article pre\s*\{[\s\S]*?background: var\(--fill-base\) !important;/);
+    const script = readFileSync("src/scripts/content/article.ts", "utf8");
+    assert.ok(script.includes("export function initCodeTheme(): void"));
+    assert.ok(script.includes('root.setAttribute("data-color-scheme", scheme)'));
+    assert.ok(script.includes('attributeFilter: ["data-mode"]'));
   });
 });
