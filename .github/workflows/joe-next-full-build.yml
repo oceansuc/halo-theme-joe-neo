@@ -7,6 +7,7 @@ on:
       - phase-3/template-roundtrip
     paths:
       - "scripts/verify-joe-next-full-build.mjs"
+      - "scripts/halo-2.28.1-smoke.mjs"
       - ".github/workflows/joe-next-full-build.yml"
 
 permissions:
@@ -49,14 +50,69 @@ jobs:
       - name: Verify Joe Next size budgets
         working-directory: /tmp/joe-next
         run: pnpm qa:size
+      - name: Stage build outputs for Halo integration
+        run: |
+          mkdir -p artifacts/joe-next-full-build
+          cp /tmp/joe-next/dist/*.zip artifacts/joe-next-full-build/
+          cp -R /tmp/joe-next/templates artifacts/joe-next-full-build/
       - name: Upload full build outputs and report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: joe-next-full-astro-build
-          path: |
-            /tmp/joe-next/dist/*.zip
-            /tmp/joe-next/templates/**
-            artifacts/joe-next-full-build/report.json
+          path: artifacts/joe-next-full-build/**
           if-no-files-found: error
+          retention-days: 30
+
+  halo-2-28-1-integration:
+    needs: joe-next-full-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Joe Neo validation harness
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - name: Download built Joe Next theme package
+        uses: actions/download-artifact@v4
+        with:
+          name: joe-next-full-astro-build
+          path: artifacts/joe-next-full-build
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock playwright@1.64.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start isolated Halo 2.28.1
+        run: |
+          docker pull halohub/halo:2.28.1
+          docker run -d --name halo-2-28-1 -p 8090:8090 \
+            -e SPRING_THYMELEAF_CACHE=false \
+            -e JVM_OPTS="-Xmx1g -Xms256m" \
+            halohub/halo:2.28.1 \
+            --halo.security.basic-auth.disabled=false
+      - name: Install Joe Next theme and render Halo pages
+        env:
+          HALO_URL: http://127.0.0.1:8090
+          HALO_ADMIN_USER: joe-neo-ci
+          HALO_ADMIN_PASSWORD: JoeNeoCI123!
+          THEME_ZIP: artifacts/joe-next-full-build/theme-joe-next-1.0.5.zip
+          HALO_REPORT: artifacts/halo-2.28.1/report.json
+          HALO_SCREENSHOTS: artifacts/halo-2.28.1/screenshots
+        run: node scripts/halo-2.28.1-smoke.mjs
+      - name: Capture Halo container logs
+        if: always()
+        run: |
+          mkdir -p artifacts/halo-2.28.1
+          docker logs halo-2-28-1 > artifacts/halo-2.28.1/halo-container.log 2>&1 || true
+      - name: Stop isolated Halo
+        if: always()
+        run: docker rm -f halo-2-28-1 || true
+      - name: Upload Halo integration report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: halo-2.28.1-integration
+          path: artifacts/halo-2.28.1/**
+          if-no-files-found: warn
           retention-days: 30
