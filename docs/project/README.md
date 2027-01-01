@@ -27,6 +27,7 @@
 15. [阶段 3 Halo 2.28.1 实际运行与插件 Fragment 验收](./13-halo-2.28.1-runtime-and-plugin-fragment-validation.md)
 16. [阶段 3 插件覆盖模板、RSS 与交互回归](./14-phase-3-plugin-overrides-rss-and-interaction-regression.md)
 17. [Joe Next / Joe3 源码许可证初审与接入门禁（历史初审记录）](./15-source-license-audit-and-integration-gate.md)
+18. [Joe Neo 身份隔离阶段记录](./17-joe-neo-identity-isolation.md)
 18. [Joe Neo 正式源码接入实施方案](./16-formal-source-integration-plan.md)
 
 ## 当前执行状态
