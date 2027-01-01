@@ -25,6 +25,14 @@ describe("article reading layout", () => {
     assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.joe_detail__article iframe,[\s\S]*?\.joe_detail__article video\s*\{[\s\S]*?width: 100%;[\s\S]*?min-width: 0;/);
   });
 
+  it("matches Joe6 classic article title and body vertical spacing", () => {
+    const styles = readFileSync("src/styles/content/article.css", "utf8");
+    const joe6Post = readFileSync("templates/assets/css/post.less", "utf8");
+    assert.match(joe6Post, /\\.joe_detail__title\\s*\\{[\\s\\S]*?margin-bottom:\\s*30px/);
+    assert.match(styles, /\\.joe_detail__title\\s*\\{[\\s\\S]*?margin-bottom:\\s*30px/);
+    assert.match(styles, /\\.joe_detail__article\\s*\\{[\\s\\S]*?padding:\\s*15px 0 30px/);
+  });
+
   it("keeps article content constrained by the configured reading width", () => {
     const styles = readFileSync("src/styles/content/article.css", "utf8");
     assert.match(styles, /\.joe_detail__article\s*\{[\s\S]*?max-width: var\(--reading-width, none\)/);
