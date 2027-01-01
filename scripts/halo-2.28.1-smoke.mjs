@@ -15,7 +15,7 @@ if (!zipPath) throw new Error("THEME_ZIP must point to the built Joe Next theme 
 const auth = "Basic " + Buffer.from(`${admin}:${password}`).toString("base64");
 const apiBase = baseUrl + "/apis/api.console.halo.run/v1alpha1";
 const request = async (url, options = {}) => {
-  const response = await fetch(url, options);
+  const response = await fetch(url, { ...options, signal: options.signal ?? AbortSignal.timeout(30_000) });
   const body = await response.text();
   if (!response.ok) {
     throw new Error(`${options.method ?? "GET"} ${url} returned ${response.status}: ${body.slice(0, 3000)}`);
@@ -42,7 +42,7 @@ const waitForHalo = async () => {
   let lastError;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(baseUrl + "/system/setup", { redirect: "manual" });
+      const response = await fetch(baseUrl + "/system/setup", { headers: { Accept: "text/html" }, redirect: "manual", signal: AbortSignal.timeout(5_000) });
       if (response.status === 200 || response.status === 302 || response.status === 303) return response.status;
       lastError = new Error(`Unexpected setup readiness status: ${response.status}`);
     } catch (error) {
@@ -53,7 +53,9 @@ const waitForHalo = async () => {
   throw new Error(`Halo 2.28.1 did not become ready: ${lastError}`);
 };
 
+console.log("Waiting for isolated Halo 2.28.1 setup endpoint...");
 const readinessStatus = await waitForHalo();
+console.log("Halo is ready; setup page HTTP status:", readinessStatus);
 if (readinessStatus === 200) {
   const setup = new URLSearchParams({
     username: admin,
@@ -80,10 +82,12 @@ const form = new FormData();
 form.append("file", new Blob([zip], { type: "application/zip" }), path.basename(zipPath));
 const installed = await adminRequest("/themes/install", { method: "POST", body: form });
 assert.equal(installed.data?.metadata?.name, "theme-joe-next", "Halo installed a different theme package");
+console.log("Theme installed:", installed.data.metadata.name);
 
 await adminRequest("/themes/theme-joe-next/activation", { method: "PUT" });
 const active = await adminRequest("/themes/-/activation");
 assert.equal(active.data?.metadata?.name, "theme-joe-next", "Joe Next theme did not become active");
+console.log("Theme activated:", active.data.metadata.name);
 
 const setting = await adminRequest("/themes/theme-joe-next/setting");
 assert.ok(setting.data, "Halo did not return the installed theme setting definition");
@@ -141,6 +145,7 @@ const postPath = await createContent({
   slug: "joe-neo-smoke-post",
   text: "Joe Neo article template smoke test.",
 });
+console.log("Published smoke post:", postPath);
 const pagePath = await createContent({
   kind: "SinglePage",
   name: "joe-neo-smoke-page",
@@ -194,6 +199,7 @@ for (const route of routes) {
     await page.screenshot({ path: path.join(screenshotDir, `${route.name}.png`), fullPage: true });
   }
   rendered.push({ name: route.name, path: route.path, status, title: await page.title() });
+  console.log("Rendered", route.name, route.path, status);
 }
 
 await page.setViewportSize({ width: 390, height: 844 });
