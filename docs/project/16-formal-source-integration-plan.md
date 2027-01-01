@@ -4,7 +4,7 @@
 - 目标分支：`phase-4/source-integration-plan`
 - 源码基线：`acanyo/theme-joe-next@5bf5f47084e261b5de438d124fb7f7a82641dddd`
 - Halo 验收目标：`2.28.1`
-- 状态：**Phase A 固定源码快照导入已完成；Phase B 身份隔离正在执行**
+- 状态：**Phase A 完成；Phase B 核心身份配置已修改但全仓验收未完成；Phase C 静态边界检查已推进，运行验证暂缓**
 - 前置说明：项目所有者已明确表示源码来源及授权核实已自行完成，本方案不重复开展该项核实。实际接入时仍应按所有者确认的许可条件保留必要的 LICENSE、NOTICE、署名及修改说明。
 
 ## 1. 接入目标
@@ -72,6 +72,8 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 **验收：** Halo 2.28.1 中识别为独立 Joe Neo 主题；安装、启用、设置保存及前台生效通过；不存在旧主题身份冲突。
 
 ### Phase C — 模板与资源边界检查
+
+**当前进度：静态边界检查已推进，详见 [Phase C 静态审计记录](./18-phase-4-template-resource-boundary-audit.md)。** 本轮恢复了 Astro 配置缺失的四个 integrations，补齐 package scripts 引用的维护脚本，修正测试脚本目录，并核对 4 个自定义页面源文件和 57 个唯一 settings 资源路径均存在。构建、模板 round-trip 和 Halo 运行验证按用户要求暂缓，Phase C 尚未最终验收。
 
 - 保留所有 Halo Thymeleaf 运行时 fragment 的独立文件和引用关系。
 - 检查 Astro 页面入口与模板输出映射。
@@ -146,5 +148,7 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 ## 7. 当前执行状态
 
 - Phase A：固定源码快照导入完成并复核。
-- Phase B：主题元数据、设置 ID、资源 base、Node 包名、UI 插件组件标识和作者天气本地存储命名空间已开始隔离。
-- 下一步：继续全仓遗留标识扫描，核对主题包名与资源引用，并执行构建和 Halo 2.28.1 验证。
+- Phase B：主题元数据、设置 ID、资源 base、Node 包名、UI 插件组件标识和作者天气本地存储命名空间已修改；全仓遗留标识审计及最终验收仍未完成。
+- Phase C：静态检查已推进；恢复 Astro 配置所需的 4 个 integration 文件、package scripts 引用的维护脚本，并修正测试脚本路径。57 个唯一 settings 资源路径及 4 个自定义页面源文件均找到对应文件。
+- 按用户要求，完整构建、自动化测试和 Halo 2.28.1 运行验证暂缓；未标记为通过。
+- 下一步：继续 Phase C 的源码边界核对和身份残留检查；运行验证可在用户决定恢复时再执行。
