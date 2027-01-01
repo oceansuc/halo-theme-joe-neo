@@ -30,7 +30,7 @@ export async function runPageScript(): Promise<void> {
   if (!name) return;
   const loader = PAGES[name];
   if (!loader) {
-    console.warn(`[joe-next] 未注册的页面脚本：${name}`);
+    console.warn(`[joe-neo] 未注册的页面脚本：${name}`);
     return;
   }
   const { default: init } = await loader();
