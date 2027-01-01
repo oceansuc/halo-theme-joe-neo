@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Joe Neo CI RSS Fixture</title>
+    <link>https://example.test/</link>
+    <description>Deterministic RSS fixture for Joe Neo Halo runtime validation.</description>
+    <language>en-us</language>
+    <item>
+      <title>Joe Neo RSS Fixture Article</title>
+      <link>https://example.test/joe-neo-rss-fixture-article</link>
+      <description>Unique RSS content used to verify the friends page template.</description>
+      <guid isPermaLink="false">joe-neo-rss-fixture-001</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
