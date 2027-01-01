@@ -73,7 +73,7 @@ jobs:
           mkdir -p /tmp/joe-next-package-run-1
           unzip -q /tmp/joe-next-run-1.zip -d /tmp/joe-next-package-run-1
           find /tmp/joe-next/templates -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/templates-run-1.sha256
-          find /tmp/joe-next-package-run-1 -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/package-run-1.sha256
+          (cd /tmp/joe-next-package-run-1 && find . -type f -print0 | sort -z | xargs -0 sha256sum) > /tmp/package-run-1.sha256
 
       - name: Run independent parser round-trip against Joe Next output
         run: |
@@ -92,7 +92,7 @@ jobs:
           mkdir -p /tmp/joe-next-package-run-2
           unzip -q /tmp/joe-next/dist/*.zip -d /tmp/joe-next-package-run-2
           find /tmp/joe-next/templates -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/templates-run-2.sha256
-          find /tmp/joe-next-package-run-2 -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/package-run-2.sha256
+          (cd /tmp/joe-next-package-run-2 && find . -type f -print0 | sort -z | xargs -0 sha256sum) > /tmp/package-run-2.sha256
           diff -u /tmp/templates-run-1.sha256 /tmp/templates-run-2.sha256
           diff -u /tmp/package-run-1.sha256 /tmp/package-run-2.sha256
           cp /tmp/joe-next/dist/*.zip artifacts/joe-next-full-build/
