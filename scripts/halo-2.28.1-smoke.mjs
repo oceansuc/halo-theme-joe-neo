@@ -597,7 +597,7 @@ const progressBar = page.locator(".joe_progress_bar");
 await progressBar.waitFor({ state: "attached", timeout: 10_000 });
 await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
 await page.waitForFunction(() => Number.parseFloat(document.querySelector(".joe_progress_bar")?.style.width ?? "0") > 95, null, { timeout: 5_000 });
-const bottomProgressWidth = await progressBar.evaluate((element) => Number.parseFloat((element as HTMLElement).style.width));
+const bottomProgressWidth = await progressBar.evaluate((element) => Number.parseFloat(element.style.width));
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 await page.waitForFunction(() => Number.parseFloat(document.querySelector(".joe_progress_bar")?.style.width ?? "0") < 2, null, { timeout: 5_000 });
 const heroTitle = page.locator(".joe_post_hero__title");
