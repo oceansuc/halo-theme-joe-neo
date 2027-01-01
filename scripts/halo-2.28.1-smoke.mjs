@@ -629,7 +629,39 @@ await adminRequest(themeBase + "/json-config", {
 const restoredThemeConfig = await adminRequest(themeBase + "/json-config");
 assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Original theme config was not restored after setting regression");
 
+// Capture the complete desktop footer independently so its information density and wrapping
+// can be reviewed without scaling the full-page home screenshot.
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+const desktopFooter = page.locator(".joe_footer");
+await desktopFooter.waitFor({ state: "visible", timeout: 15_000 });
+await desktopFooter.scrollIntoViewIfNeeded();
+const desktopFooterLayout = await desktopFooter.evaluate((element) => ({
+  width: element.getBoundingClientRect().width,
+  scrollWidth: element.scrollWidth,
+  clientWidth: element.clientWidth,
+  height: element.getBoundingClientRect().height,
+}));
+assert.ok(desktopFooterLayout.width <= 1441, "Desktop footer exceeds the viewport width: " + JSON.stringify(desktopFooterLayout));
+assert.ok(desktopFooterLayout.scrollWidth <= desktopFooterLayout.clientWidth + 1, "Desktop footer has horizontal overflow: " + JSON.stringify(desktopFooterLayout));
+await desktopFooter.screenshot({ path: path.join(screenshotDir, "footer-desktop.png") });
+
 await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+const mobileFooter = page.locator(".joe_footer");
+await mobileFooter.waitFor({ state: "visible", timeout: 15_000 });
+await mobileFooter.scrollIntoViewIfNeeded();
+const mobileFooterLayout = await mobileFooter.evaluate((element) => ({
+  width: element.getBoundingClientRect().width,
+  scrollWidth: element.scrollWidth,
+  clientWidth: element.clientWidth,
+  height: element.getBoundingClientRect().height,
+}));
+assert.ok(mobileFooterLayout.width <= 391, "Mobile footer exceeds the viewport width: " + JSON.stringify(mobileFooterLayout));
+assert.ok(mobileFooterLayout.scrollWidth <= mobileFooterLayout.clientWidth + 1, "Mobile footer has horizontal overflow: " + JSON.stringify(mobileFooterLayout));
+await mobileFooter.screenshot({ path: path.join(screenshotDir, "footer-mobile.png") });
+
+// Re-open the page before the drawer test to keep its initial state deterministic.
 await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
 const mobileMenuButton = page.locator(".joe_header__above-slideicon");
 const mobileDrawer = page.locator("#joe-mobile-drawer");
@@ -676,6 +708,7 @@ const report = {
   failedRequests,
   pageErrors,
   consoleErrors,
+  footerLayout: { desktop: desktopFooterLayout, mobile: mobileFooterLayout },
   screenshots: screenshotDir,
 };
 await mkdir(path.dirname(reportPath), { recursive: true });
