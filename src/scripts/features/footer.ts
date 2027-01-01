@@ -24,7 +24,7 @@ function initRuntime(): void {
   if (!config.enableBirthday || !day) return;
   const birthday = parseBirthday(config.birthday);
   if (!birthday) {
-    console.warn("[joe-next] 「自定义博客起始时间」格式错误：", config.birthday);
+    console.warn("[joe-neo] 「自定义博客起始时间」格式错误：", config.birthday);
     return;
   }
   const tick = () => {
