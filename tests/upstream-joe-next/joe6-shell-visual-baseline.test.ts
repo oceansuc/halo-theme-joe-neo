@@ -24,4 +24,24 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(aside, /font-size: 16px;[\s\S]*?height: 45px;[\s\S]*?line-height: 45px;[\s\S]*?padding: 0 15px;/);
     assert.match(aside, /\.joe_aside__item-contain[\s\S]*?padding: 15px;/);
   });
+
+  it("preserves Joe6 mobile drawer dimensions and card spacing", () => {
+    const header = read("src/styles/layout/header.css");
+    assert.match(header, /\.joe_header__slideout[\\s\\S]*?width: 78%;[\\s\\S]*?max-width: 480px;/);
+    assert.match(header, /\.joe_header__slideout-wrap[\\s\\S]*?padding: 135px 15px 15px;/);
+    assert.match(header, /\.joe_header__slideout-image[\\s\\S]*?height: 150px;/);
+    assert.match(header, /\.joe_header__slideout-author[\\s\\S]*?margin-bottom: 15px;[\\s\\S]*?padding: 15px;/);
+    assert.match(header, /\.joe_header__slideout-count[\\s\\S]*?margin-bottom: 15px;[\\s\\S]*?padding: 10px 15px;/);
+    assert.match(header, /\.joe_header__slideout-menu[\\s\\S]*?padding: 10px 15px;/);
+  });
+
+  it("retains expanded footer information and compact mobile stacking", () => {
+    const footer = read("src/components/layout/Footer.astro");
+    const styles = read("src/styles/layout/footer.css");
+    assert.match(footer, /joe_footer__life/);
+    assert.match(footer, /joe_footer__nav/);
+    assert.match(footer, /joe_footer__bar/);
+    assert.match(styles, /@media \\(max-width: 768px\\)[\\s\\S]*?\.joe_footer__show[\\s\\S]*?flex-direction: column;/);
+    assert.match(styles, /:focus-visible/);
+  });
 });
