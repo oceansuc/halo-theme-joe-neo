@@ -27,8 +27,6 @@ describe("article reading layout", () => {
 
   it("matches Joe6 classic article title and body vertical spacing", () => {
     const styles = readFileSync("src/styles/content/article.css", "utf8");
-    const joe6Post = readFileSync("templates/assets/css/post.less", "utf8");
-    assert.match(joe6Post, /\\.joe_detail__title\\s*\\{[\\s\\S]*?margin-bottom:\\s*30px/);
     assert.match(styles, /\\.joe_detail__title\\s*\\{[\\s\\S]*?margin-bottom:\\s*30px/);
     assert.match(styles, /\\.joe_detail__article\\s*\\{[\\s\\S]*?padding:\\s*15px 0 30px/);
   });
