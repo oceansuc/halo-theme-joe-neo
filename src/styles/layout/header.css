@@ -381,6 +381,12 @@
   margin-left: auto;
   display: flex;
   align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+
+  > button {
+    flex-shrink: 0;
+  }
 
   .input {
     background: var(--border-lighter);
@@ -941,6 +947,7 @@
 
 .nav_login {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   height: 34px;
