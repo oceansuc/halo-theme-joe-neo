@@ -604,7 +604,7 @@ assert.equal(copyrightCopy.prevented, true, "Article copy should append the conf
 assert.ok(copyrightCopy.text.includes("Joe Neo Halo 2.28.1 Smoke Post"), "Copyright template should resolve the immersive article title");
 assert.ok(copyrightCopy.text.includes("Administrator"), "Copyright template should resolve the immersive article author");
 assert.ok(copyrightCopy.text.includes(postPath), "Copyright template should resolve the current article URL");
-const desktopDonate = page.locator(".joe_detail__operate .joe_donate");
+const desktopDonate = page.locator(".joe_detail__operate .joe_donate .joe-font");
 await desktopDonate.waitFor({ state: "visible", timeout: 10_000 });
 assert.equal(await desktopDonate.getAttribute("aria-expanded"), "false", "Donation popover should start collapsed");
 await desktopDonate.focus();
@@ -717,7 +717,7 @@ await page.keyboard.press("Escape");
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
-const mobileDonate = page.locator(".joe_detail__operate .joe_donate");
+const mobileDonate = page.locator(".joe_detail__operate .joe_donate .joe-font");
 await mobileDonate.focus();
 await page.keyboard.press("Enter");
 await page.waitForFunction(() => document.querySelector(".joe_detail__operate .joe_donate")?.classList.contains("is-open") === true);
