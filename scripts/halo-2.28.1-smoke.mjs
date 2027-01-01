@@ -631,6 +631,16 @@ assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Original theme con
 
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+const mobileMenuButton = page.locator(".joe_header__above-slideicon");
+const mobileDrawer = page.locator("#joe-mobile-drawer");
+await mobileMenuButton.waitFor({ state: "visible", timeout: 15_000 });
+await mobileMenuButton.click();
+await mobileDrawer.waitFor({ state: "visible", timeout: 10_000 });
+assert.equal(await mobileMenuButton.getAttribute("aria-expanded"), "true");
+await page.screenshot({ path: path.join(screenshotDir, "mobile-drawer.png"), fullPage: false });
+await page.keyboard.press("Escape");
+await page.waitForFunction(() => document.querySelector(".joe_header__above-slideicon")?.getAttribute("aria-expanded") === "false");
+assert.equal(await mobileDrawer.isVisible(), false);
 await page.screenshot({ path: path.join(screenshotDir, "home-mobile.png"), fullPage: true });
 await browser.close();
 
