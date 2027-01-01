@@ -58,4 +58,20 @@ describe("Joe6 global shell visual baseline", () => {
     assert.ok(header.includes("box-shadow: 7px 3px 8px 0 rgb(0 0 0 / 15%);"));
     assert.ok(header.includes("box-shadow: 0 2px 10px 0 rgb(0 0 0 / 20%);"));
   });
+  it("keeps desktop header tools in one right-aligned toolbar group", () => {
+    const navbar = read("src/components/navbar/Navbar.astro");
+    const header = read("src/styles/layout/header.css");
+    const start = navbar.indexOf('<div class="joe_header__above-search">');
+    const end = navbar.indexOf("<!-- 手机端：右侧按钮组隐藏时", start);
+    assert.ok(start >= 0 && end > start, "desktop toolbar wrapper should be present");
+    const toolbar = navbar.slice(start, end);
+    assert.match(toolbar, /data-joe-search/);
+    assert.match(toolbar, /class="joe_header__mode"/);
+    assert.match(toolbar, /<MusicPlayer\s*\/>/);
+    assert.match(toolbar, /class="joe_header__console"/);
+    assert.match(toolbar, /class="nav_login"/);
+    assert.match(header, /\.joe_header__above-search[\s\S]*?margin-left: auto;[\s\S]*?display: flex;[\s\S]*?gap: 4px;/);
+    assert.match(header, /\.nav_login \{[\s\S]*?flex: none;/);
+  });
+
 });
