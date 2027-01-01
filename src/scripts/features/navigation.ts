@@ -97,11 +97,11 @@ export function closeOverlays(restoreScroll = true): void {
   const wasLocked = root.classList.contains("disable-scroll");
   root.classList.remove("disable-scroll");
   root.style.removeProperty("--scroll-lock-top");
+  const drawerWasOpen = !!$(".joe_header__slideout.active");
   $(".joe_header__mask")?.classList.remove("active", "slideout");
-  $$(".joe_header__slideout, .joe_header__searchout, .joe_header__toc").forEach(
+  $(".joe_header__slideout, .joe_header__searchout, .joe_header__toc").forEach(
     (el) => el.classList.remove("active"),
   );
-  const drawerWasOpen = !!$(".joe_header__slideout.active");
   const drawerToggle = $<HTMLButtonElement>(".joe_header__above-slideicon");
   drawerToggle?.setAttribute("aria-expanded", "false");
   if (restoreScroll && drawerWasOpen) drawerToggle?.focus({ preventScroll: true });
