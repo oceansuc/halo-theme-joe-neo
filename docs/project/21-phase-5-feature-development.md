@@ -175,3 +175,16 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - Footer 截图：桌面宽度 1432px，scrollWidth/clientWidth 均为 1432px；移动端宽度 382px，scrollWidth/clientWidth 均为 382px；扩展内容可见，无横向溢出。Header 一级和嵌套下拉截图也已生成并检查。
 
 **Batch 2 状态：** 导航键盘/ARIA 回归、Header 桌面下拉截图、移动端抽屉基线、侧栏截图与尺寸检查、Footer 桌面/移动端截图及完整 Halo Runtime 均已通过。该批次的工程回归项可验收；但尚未取得 Joe6 与 Neo 在相同数据、视口和主题模式下的成对截图，因此不宣称像素级视觉一致。后续若取得可复现的 Joe6 参考运行环境，再补充逐像素或并排对照；当前进入 Batch 3 时保留这一视觉差异风险记录。
+
+### 7.6 Batch 3 首页、推荐卡片与文章列表回归（2027-01-01）
+
+- 修正首页 banner 响应式断点，使其与 Joe6 对照值一致：基础宽屏 400px；视口不大于 1200px 为 360px、不大于 1130px 为 350px、不大于 992px 为 340px、不大于 768px 为 300px、不大于 500px 为 220px。修复过程中 Runtime 首次发现 1180px 仍使用 400px，根因是媒体查询选择器 specificity 低于基础选择器；已将媒体查询选择器提升至相同 specificity，并由后续 Runtime 实测通过。
+- 精选推荐卡片圆角改为 Joe6 内层 4px；自动化基线同时覆盖卡片图片 hover、标题尺寸和列表样式。
+- 首页文章列表标题和摘要保持两行截断；窄屏按断点隐藏摘要并收紧卡片内边距，避免长标题撑破卡片。
+- 加载更多现在先检查 fetch response.ok；HTTP 错误进入既有失败处理，显示可重试提示并在 finally 中解除 loading 状态。
+- 增加分页结构与状态断言（导航无障碍标签、页码范围、当前页 aria-current、首尾禁用状态及样式），以及空列表、图片加载失败回退和防止重复 fallback 的测试。
+- Halo Runtime 使用真实浏览器视口执行首页 fixture：1440/1180/1100/980/700/390px 六档分别测得轮播高度 400/360/350/340/300/220px；桌面精选推荐 4 列、移动端 2 列；长标题 line-clamp 为 2 且 overflow hidden；空列表状态通过；故意失败的图片已切换至默认缩略图。
+- 最新有效验证提交为 48f15f5e2220e0d886c066876aae5b6886ad7c57：Validation #53155335523 success，Halo Runtime #53155335452 success；分页断言修复提交 90071c3b9bb2 的 Validation #53155269740 success。Runtime artifact 18407744484 已上传，首页断点与异常场景的实际测量记录见 Runtime job log 的 Homepage regression passed。
+- Halo Runtime 全流程继续通过：Halo 2.28.1 主题安装和页面回归成功；18 个正常页面路由 HTTP 200、预期缺失路由 HTTP 404；themeAssetFailures、sameOriginHttpFailures、pageErrors 均为空。既有点赞请求记录 net::ERR_ABORTED，但服务端响应 HTTP 200，点赞业务断言通过，不属于本批首页回归失败。
+
+**Batch 3 状态：** 首页响应式断点、推荐卡片列数、文章长标题截断、空列表、图片失败回退及分页/加载更多错误处理的工程回归均已通过。此验收不等同于 Joe6 与 Neo 的像素级一致性验收；仍需在同数据、同视口和同主题模式下取得成对截图，才能确认细节视觉差异。
