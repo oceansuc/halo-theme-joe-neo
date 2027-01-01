@@ -774,13 +774,15 @@ const sparseArticle = await page.evaluate(() => ({
   navigationCount: document.querySelectorAll(".joe_post__pagination-item").length,
   emptyNavigationCount: document.querySelectorAll(".joe_post__pagination-item.is-empty").length,
   navigationCoverCount: document.querySelectorAll(".joe_post__pagination-item .cover").length,
+  navigationFallbackCount: document.querySelectorAll('.joe_post__pagination-item img[data-fallback="thumbnail"]').length,
 }));
 assert.equal(sparseArticle.title, "Joe Neo Sparse Article Fixture");
 assert.equal(sparseArticle.categoryCount, 0, "An article without categories must not render an empty category row");
 assert.equal(sparseArticle.heroCount, 0, "Classic header must not render an immersive hero without a cover");
 assert.equal(sparseArticle.navigationCount, 2, "Both article navigation positions must remain represented");
 assert.ok(sparseArticle.emptyNavigationCount >= 1, "Missing previous/next articles must render an empty-state card");
-assert.equal(sparseArticle.navigationCoverCount, 0, "Navigation cards without covers must use their CSS fallback surface");
+assert.equal(sparseArticle.navigationCoverCount, 1, "An adjacent article without its own cover should use the configured default thumbnail");
+assert.equal(sparseArticle.navigationFallbackCount, 1, "Default thumbnail navigation media must retain image-fallback handling");
 console.log("Sparse article boundary regression passed:", JSON.stringify(sparseArticle));
 
 let interactionReport = null;
