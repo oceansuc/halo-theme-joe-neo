@@ -36,3 +36,16 @@ Joe Neo is an independent project and is not an official release of the upstream
 ## Development
 
 Project decisions, validation records and implementation plans are documented in [docs/project](./docs/project/README.md).
+
+
+## Distribution notices
+
+This package includes and adapts source material from Joe Next:
+
+- Upstream project: https://github.com/acanyo/theme-joe-next
+- Pinned upstream commit: `5bf5f47084e261b5de438d124fb7f7a82641dddd`
+- Upstream attribution: **Handsome&Jevon**
+- Upstream license: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0); the complete license text is included as `LICENSE`.
+- Modifications: integration into the independent Joe Neo project, including theme metadata, package identifiers, asset base paths and selected UI-plugin identifiers.
+
+Joe Neo is not an official Joe Next release. Third-party assets and dependencies may be subject to their own notices or licenses; applicable notices must be retained when redistributing those materials. The source repository keeps the detailed `NOTICE` and upstream-named `LICENSE.JOE-NEXT` files.
