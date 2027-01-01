@@ -29,7 +29,7 @@ declare global {
   }
 }
 
-const STATE_KEY = "joe-next:music";
+const STATE_KEY = "joe-neo:music";
 const MODES: PlayMode[] = ["list", "one", "random"];
 const MODE_LABEL: Record<PlayMode, string> = { list: "列表循环", one: "单曲循环", random: "随机播放" };
 
