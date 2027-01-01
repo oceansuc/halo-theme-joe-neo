@@ -57,4 +57,10 @@ describe("article reading interactions", () => {
     assert.ok(copyright.includes("post.status.permalink"));
     assert.ok(copyright.includes("CC BY-NC-SA 4.0"));
   });
+  it("exposes donation popover state and keyboard toggles", () => {
+    const article = read("src/scripts/content/article.ts");
+    assert.ok(article.includes('icon.setAttribute("aria-expanded", "false")'));
+    assert.ok(article.includes('event.key === "Enter" || event.key === " "'));
+    assert.ok(article.includes('event.key === "Escape" && toggle(false)'));
+  });
 });
