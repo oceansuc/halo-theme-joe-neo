@@ -63,4 +63,9 @@ describe("article reading interactions", () => {
     assert.ok(article.includes('event.key === "Enter" || event.key === " "'));
     assert.ok(article.includes('event.key === "Escape" && toggle(false)'));
   });
+  it("constrains the donation popover and QR images on narrow screens", () => {
+    const styles = read("src/styles/content/article.css");
+    assert.ok(styles.includes("max-width: calc(100vw - 32px);"));
+    assert.ok(styles.includes("width: min(160px, calc((100vw - 80px) / 2));"));
+  });
 });
