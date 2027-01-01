@@ -8,10 +8,12 @@ describe("article reading layout", () => {
     const defaults = readFileSync("src/config/setting-defaults.ts", "utf8");
     const hero = readFileSync("src/components/post/PostHero.astro", "utf8");
     const body = readFileSync("src/components/post/ArticleBody.astro", "utf8");
+    const page = readFileSync("src/pages/post.astro", "utf8");
     assert.match(settings, /name: header_style[\s\S]*?value: classic/);
     assert.ok(defaults.includes('"post.header_style": "classic"'));
     assert.ok(hero.includes("theme.config.post.header_style ?: 'classic'"));
     assert.ok(body.includes("theme.config.post.header_style ?: 'classic'"));
+    assert.ok(page.includes("theme.config.post.header_style ?: 'classic'"));
     assert.ok(settings.includes("label: 沉浸头图"));
   });
 
