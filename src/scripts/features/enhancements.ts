@@ -23,7 +23,7 @@ async function runEffect(
     registry[`../effects/${dir}/${name}.js`] ??
     registry[`../effects/${dir}/${name}.ts`];
   if (!loader) {
-    console.warn(`[joe-next] 未找到特效：${dir}/${name}`);
+    console.warn(`[joe-neo] 未找到特效：${dir}/${name}`);
     return;
   }
   (await loader()).default();
