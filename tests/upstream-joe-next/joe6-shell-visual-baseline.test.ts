@@ -43,6 +43,10 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(footer, /joe_footer__bar/);
     assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.joe_footer__show[\s\S]*?flex-direction: column;/);
     assert.match(styles, /:focus-visible/);
+    assert.ok(styles.includes("padding-top: 24px;"));
+    assert.ok(styles.includes("padding-bottom: 20px;"));
+    assert.ok(styles.includes("font-size: 32px;"));
+    assert.ok(styles.includes("gap: 12px 36px;"));
   });
 
   it("keeps desktop dropdown and nested submenu geometry aligned with Joe6", () => {
