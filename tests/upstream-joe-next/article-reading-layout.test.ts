@@ -3,6 +3,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 describe("article reading layout", () => {
+  it("uses Joe6 classic article header by default while preserving immersive as an option", () => {
+    const settings = readFileSync("settings.yaml", "utf8");
+    const defaults = readFileSync("src/config/setting-defaults.ts", "utf8");
+    const hero = readFileSync("src/components/post/PostHero.astro", "utf8");
+    const body = readFileSync("src/components/post/ArticleBody.astro", "utf8");
+    assert.match(settings, /name: header_style[\s\S]*?value: classic/);
+    assert.ok(defaults.includes('"post.header_style": "classic"'));
+    assert.ok(hero.includes("theme.config.post.header_style ?: 'classic'"));
+    assert.ok(body.includes("theme.config.post.header_style ?: 'classic'"));
+    assert.ok(settings.includes("label: 沉浸头图"));
+  });
+
   it("styles nested article iframes and videos as responsive media", () => {
     const styles = readFileSync("src/styles/content/article.css", "utf8");
     assert.match(styles, /\.joe_detail__article\s*\{[\s\S]*?\n  iframe\s*\{/);
