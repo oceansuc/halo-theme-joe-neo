@@ -34,4 +34,27 @@ describe("article reading interactions", () => {
     assert.ok(article.includes('"text/plain"'));
     assert.ok(article.includes("fillTemplate(config.post.copyRightText, siteVars())"));
   });
+  it("renders safe previous and next article states at collection boundaries", () => {
+    const navigation = read("src/components/post/PostNav.astro");
+    assert.ok(navigation.includes("cursor.hasNext()"));
+    assert.ok(navigation.includes("cursor.hasPrevious()"));
+    assert.ok(navigation.includes("这已经是最新的一篇"));
+    assert.ok(navigation.includes("故事从这里开始"));
+    assert.ok(navigation.includes('aria-label="上一篇与下一篇"'));
+  });
+
+  it("limits related cards and excludes the current article from filler results", () => {
+    const related = read("src/components/post/RelatedPosts.astro");
+    assert.ok(related.includes("const MAX = 4"));
+    assert.ok(related.includes("metadata.name != #vars.post.metadata.name"));
+    assert.ok(related.includes("!#vars.relatedNames.contains(metadata.name)"));
+    assert.ok(related.includes('aria-label="相关文章"'));
+  });
+
+  it("keeps copyright attribution and license fallback in the article footer", () => {
+    const copyright = read("src/components/post/PostCopyright.astro");
+    assert.ok(copyright.includes("post.owner?.displayName"));
+    assert.ok(copyright.includes("post.status.permalink"));
+    assert.ok(copyright.includes("CC BY-NC-SA 4.0"));
+  });
 });
