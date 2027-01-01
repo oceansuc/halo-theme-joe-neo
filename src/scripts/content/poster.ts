@@ -345,7 +345,7 @@ export function initPoster(): void {
       if (!blob) throw new Error("toBlob failed");
       if (ui.dialog.open) ui.show(canvas, blob, data.title);
     } catch (error) {
-      console.error("[joe-next] 生成分享海报失败", error);
+      console.error("[joe-neo] 生成分享海报失败", error);
       ui.fail("海报生成失败，请稍后再试");
     } finally {
       busy = false;
