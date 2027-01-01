@@ -154,7 +154,7 @@ spec:
           id: style
           key: style
           label: 导航样式
-          value: islands
+          value: classic
           help: 阅读条：大图顶部完全透明，滚动后跟随明暗模式显示玻璃条，底边显示阅读进度；文章页向下阅读时中间显示当前章节，点击可展开目录跳转。经典：Joe 原来的通栏导航
           options:
             - value: islands
