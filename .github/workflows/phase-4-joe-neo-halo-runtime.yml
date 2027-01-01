@@ -73,7 +73,7 @@ jobs:
       - name: Start isolated Halo
         run: |
           docker pull halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36
-          docker run -d --name halo-joe-neo -p 8090:8090 -e SPRING_THYMELEAF_CACHE=false -e JVM_OPTS="-Xmx1g -Xms256m" halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36 --halo.security.basic-auth.disabled=false
+          docker run -d --name halo-joe-neo -p 8090:8090 -e SPRING_THYMELEAF_CACHE=true -e JVM_OPTS="-Xmx1g -Xms256m" halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36 --halo.security.basic-auth.disabled=false
       - name: Run Joe Neo Halo regression
         env:
           HALO_URL: http://127.0.0.1:8090
