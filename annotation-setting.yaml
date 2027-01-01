@@ -93,7 +93,7 @@ spec:
           attrs:
             class: "joe-author-weather-container"
           children:
-            - $cmp: "JoeNextAuthorWeather"
+            - $cmp: "JoeNeoAuthorWeather"
               props:
                 context: "$node.context"
     - $formkit: "hidden"
