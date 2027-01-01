@@ -74,4 +74,13 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(header, /\.nav_login \{[\s\S]*?flex: none;/);
   });
 
+  it("defaults to Joe6 classic navigation while retaining the optional islands style", () => {
+    const settings = read("settings.yaml");
+    const defaults = read("src/config/setting-defaults.ts");
+    assert.match(settings, /name: style[\s\S]*?label: 导航样式[\s\S]*?value: classic/);
+    assert.match(settings, /value: islands[\s\S]*?label: 阅读条/);
+    assert.match(settings, /value: classic[\s\S]*?label: 经典/);
+    assert.ok(defaults.includes('"navbar.style": "classic"'));
+  });
+
 });
