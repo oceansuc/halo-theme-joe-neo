@@ -90,7 +90,7 @@ import { BLOGGER_NAME, COMMENT_ENABLED, el } from "../../config/expressions";
 
     <ul class="joe_header__slideout-menu panel-box">
       <li>
-        <a class="link panel in" href="#" rel="nofollow">
+        <a class="link panel in" href="#" rel="nofollow" aria-expanded="true">
           <span>栏目</span>
           <Icon name="chevron-right" />
         </a>
@@ -110,7 +110,7 @@ import { BLOGGER_NAME, COMMENT_ENABLED, el } from "../../config/expressions";
               th:text="${menuItem.status.displayName}"
             ></a>
             <th-block th:unless="${#lists.isEmpty(menuItem.children)}">
-              <div class="link panel">
+              <div class="link panel" role="button" tabindex="0" aria-expanded="false">
                 <a
                   th:href="@{${menuItem.status.href}}"
                   th:target="${menuItem.spec.target?.value}"
