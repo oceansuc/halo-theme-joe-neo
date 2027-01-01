@@ -93,7 +93,7 @@ const setting = await adminRequest("/themes/theme-joe-next/setting");
 assert.ok(setting.data, "Halo did not return the installed theme setting definition");
 
 // Halo console list endpoints wrap resources in post/page fields.
-const createContent = async ({ kind, name, title, slug, text }) => {
+const createContent = async ({ kind, name, title, slug, text, template }) => {
   const isPost = kind === "Post";
   const collection = isPost ? "posts" : "singlepages";
   const resource = {
@@ -112,6 +112,7 @@ const createContent = async ({ kind, name, title, slug, text }) => {
       title,
       visible: "PUBLIC",
       owner: admin,
+      ...(template ? { template } : {}),
     },
   };
   const body = {
@@ -154,6 +155,24 @@ const pagePath = await createContent({
   slug: "joe-neo-smoke-page",
   text: "Joe Neo single page template smoke test.",
 });
+const customPages = [];
+for (const item of [
+  { name: "about", template: "page_about.html" },
+  { name: "leaving", template: "page_leaving.html" },
+  { name: "links", template: "page_links.html" },
+  { name: "friends", template: "page_friends.html" },
+]) {
+  const page = await createContent({
+    kind: "SinglePage",
+    name: "joe-neo-smoke-" + item.name,
+    title: "Joe Neo " + item.name + " custom template smoke test",
+    slug: "joe-neo-smoke-" + item.name,
+    template: item.template,
+    text: "Joe Neo custom page template smoke test: " + item.template,
+  });
+  customPages.push({ name: item.name, path: page, template: item.template });
+  console.log("Published custom page template", item.template, page);
+}
 
 await mkdir(screenshotDir, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
@@ -183,6 +202,7 @@ const routes = [
   { name: "tags", path: "/tags", expected: 200 },
   { name: "post", path: postPath, expected: 200, screenshot: true },
   { name: "single-page", path: pagePath, expected: 200, screenshot: true },
+  ...customPages.map((item) => ({ name: "custom-" + item.name, path: item.path, expected: 200, screenshot: item.name === "about" })),
   { name: "not-found", path: "/__joe_neo_halo_2_28_1_missing_route__", expected: 404 },
 ];
 
@@ -216,7 +236,7 @@ const report = {
   theme: installed.data?.metadata?.name,
   activated: active.data?.metadata?.name,
   themeSettingLoaded: Boolean(setting.data),
-  testContent: { postPath, pagePath },
+  testContent: { postPath, pagePath, customPages },
   rendered,
   themeAssetFailures,
   pageErrors,
