@@ -324,17 +324,22 @@ await createResource("core.halo.run", "v1alpha1", "linkgroups", linkGroup);
 await createResource("core.halo.run", "v1alpha1", "links", link);
 let rssRefreshReport = null;
 if (enableRssFixture) {
-  const refreshed = await adminRequest("/links/joe-neo-ci-link/rss/refresh", { method: "POST" });
+  const linkFeedApiBase = baseUrl + "/apis/console.api.link.halo.run/v1alpha1";
+  const linkFeedApiHeaders = { Authorization: auth, Accept: "application/json" };
+  const refreshed = await request(linkFeedApiBase + "/links/joe-neo-ci-link/rss/refresh", {
+    method: "POST",
+    headers: linkFeedApiHeaders,
+  });
   rssRefreshReport = refreshed.data;
   assert.ok(Number(refreshed.data?.fetchedItemCount ?? 0) >= 1, "PluginLinks did not fetch an RSS item");
-  const publicFeedUrl = baseUrl + "/apis/api.link.halo.run/v1alpha1/linkfeeds?linkName=joe-neo-ci-link&limit=10";
+  const publicFeedUrl = linkFeedApiBase + "/rss/items?linkName=joe-neo-ci-link&limit=10";
   let publicItems = null;
   let publicFeedItems = [];
   let publicFeedError = null;
   const publicFeedDeadline = Date.now() + 30_000;
   while (Date.now() < publicFeedDeadline) {
     try {
-      publicItems = await request(publicFeedUrl);
+      publicItems = await request(publicFeedUrl, { headers: linkFeedApiHeaders });
       publicFeedItems = publicItems.data?.items ?? [];
       if (publicFeedItems.some((item) => item.title === "Joe Neo RSS Fixture Article")) break;
     } catch (error) {
