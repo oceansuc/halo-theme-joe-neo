@@ -1133,7 +1133,7 @@
   }
 
   .joe_header__above-slideicon {
-    display: block;
+    display: flex;
   }
 
   .joe_header__searchout {
