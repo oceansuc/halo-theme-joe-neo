@@ -1,7 +1,7 @@
 apiVersion: v1alpha1
 kind: Setting
 metadata:
-  name: theme-joe-next-setting
+  name: theme-joe-neo-setting
 spec:
   forms:
     - group: appearance
@@ -159,10 +159,10 @@ spec:
           options:
             - value: islands
               label: 阅读条
-              render: /themes/theme-joe-next/assets/previews/navbar-islands.svg
+              render: /themes/theme-joe-neo/assets/previews/navbar-islands.svg
             - value: classic
               label: 经典
-              render: /themes/theme-joe-next/assets/previews/navbar-classic.svg
+              render: /themes/theme-joe-neo/assets/previews/navbar-classic.svg
           render-type: image
           size: 80
           gap: 8
@@ -570,31 +570,31 @@ spec:
           options:
             - value: "off"
               label: 无
-              render: /themes/theme-joe-next/assets/images/none.svg
+              render: /themes/theme-joe-neo/assets/images/none.svg
             - value: simple_cursor
               label: 简洁卡通
-              render: /themes/theme-joe-next/assets/previews/cursor-simple_cursor.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-simple_cursor.webp
             - value: simple_cursor_blue
               label: 简洁卡通-蓝
-              render: /themes/theme-joe-next/assets/previews/cursor-simple_cursor_blue.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-simple_cursor_blue.webp
             - value: simple_cursor_hand
               label: 简洁卡通-手型
-              render: /themes/theme-joe-next/assets/previews/cursor-simple_cursor_hand.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-simple_cursor_hand.webp
             - value: simple_sunset_light
               label: 简单日落(浅色)
-              render: /themes/theme-joe-next/assets/previews/cursor-simple_sunset_light.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-simple_sunset_light.webp
             - value: simple_sunset_dark
               label: 简单日落(暗黑)
-              render: /themes/theme-joe-next/assets/previews/cursor-simple_sunset_dark.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-simple_sunset_dark.webp
             - value: crystallize
               label: 简约水晶
-              render: /themes/theme-joe-next/assets/previews/cursor-crystallize.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-crystallize.webp
             - value: emoji_zip
               label: 魔力表情
-              render: /themes/theme-joe-next/assets/previews/cursor-emoji_zip.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-emoji_zip.webp
             - value: black_cat
               label: 小黑猫
-              render: /themes/theme-joe-next/assets/previews/cursor-black_cat.webp
+              render: /themes/theme-joe-neo/assets/previews/cursor-black_cat.webp
           render-type: image
           size: 80
           gap: 8
@@ -878,25 +878,25 @@ spec:
           options:
             - value: slide
               label: 普通位移切换
-              render: /themes/theme-joe-next/assets/previews/carousel-slide.svg
+              render: /themes/theme-joe-neo/assets/previews/carousel-slide.svg
             - value: fade
               label: 淡入
-              render: /themes/theme-joe-next/assets/previews/carousel-fade.svg
+              render: /themes/theme-joe-neo/assets/previews/carousel-fade.svg
             - value: cube
               label: 方块
-              render: /themes/theme-joe-next/assets/previews/carousel-cube.svg
+              render: /themes/theme-joe-neo/assets/previews/carousel-cube.svg
             - value: coverflow
               label: 3d流
-              render: /themes/theme-joe-next/assets/previews/carousel-coverflow.svg
+              render: /themes/theme-joe-neo/assets/previews/carousel-coverflow.svg
             - value: flip
               label: 3d翻转
-              render: /themes/theme-joe-next/assets/previews/carousel-flip.svg
+              render: /themes/theme-joe-neo/assets/previews/carousel-flip.svg
             - value: cards
               label: 卡片式
-              render: /themes/theme-joe-next/assets/previews/carousel-cards.svg
+              render: /themes/theme-joe-neo/assets/previews/carousel-cards.svg
             - value: creative
               label: 创意性
-              render: /themes/theme-joe-next/assets/previews/carousel-creative.svg
+              render: /themes/theme-joe-neo/assets/previews/carousel-creative.svg
           render-type: image
           size: 80
           gap: 8
@@ -1224,7 +1224,7 @@ spec:
           id: fallback_thumbnail
           key: fallback_thumbnail
           label: 缩略图加载失败时
-          value: /themes/theme-joe-next/assets/images/default_thumbnail.png
+          value: /themes/theme-joe-neo/assets/images/default_thumbnail.png
           help: 图片加载出错时显示的图片
         - $formkit: switch
           value: false
@@ -1321,7 +1321,7 @@ spec:
           id: fallback_avatar
           key: fallback_avatar
           label: 头像加载失败时
-          value: /themes/theme-joe-next/assets/images/peeps-avatar.png
+          value: /themes/theme-joe-neo/assets/images/peeps-avatar.png
           help: 留空则按昵称首字生成文字头像
         - $formkit: color
           name: text_avatar_bg
@@ -1383,91 +1383,91 @@ spec:
           options:
             - value: "0"
               label: 无
-              render: /themes/theme-joe-next/assets/images/none.svg
+              render: /themes/theme-joe-neo/assets/images/none.svg
             - value: rainbow-girl
               label: 彩虹之女
-              render: /themes/theme-joe-next/assets/frame/rainbow-girl.webp
+              render: /themes/theme-joe-neo/assets/frame/rainbow-girl.webp
             - value: honor-light
               label: 荣誉之光
-              render: /themes/theme-joe-next/assets/frame/honor-light.webp
+              render: /themes/theme-joe-neo/assets/frame/honor-light.webp
             - value: bird-girl
               label: 彩雀之女
-              render: /themes/theme-joe-next/assets/frame/bird-girl.webp
+              render: /themes/theme-joe-neo/assets/frame/bird-girl.webp
             - value: purple-crystal
               label: 紫水晶
-              render: /themes/theme-joe-next/assets/frame/purple-crystal.webp
+              render: /themes/theme-joe-neo/assets/frame/purple-crystal.webp
             - value: flower-ring
               label: 清新花环
-              render: /themes/theme-joe-next/assets/frame/flower-ring.webp
+              render: /themes/theme-joe-neo/assets/frame/flower-ring.webp
             - value: lantern-cloud
               label: 灯笼祥云
-              render: /themes/theme-joe-next/assets/frame/lantern-cloud.webp
+              render: /themes/theme-joe-neo/assets/frame/lantern-cloud.webp
             - value: ease-cloud
               label: 福气祥云
-              render: /themes/theme-joe-next/assets/frame/ease-cloud.webp
+              render: /themes/theme-joe-neo/assets/frame/ease-cloud.webp
             - value: festival-luck
               label: 节日福旺
-              render: /themes/theme-joe-next/assets/frame/festival-luck.webp
+              render: /themes/theme-joe-neo/assets/frame/festival-luck.webp
             - value: happy-mouse
               label: 快乐小鼠
-              render: /themes/theme-joe-next/assets/frame/happy-mouse.webp
+              render: /themes/theme-joe-neo/assets/frame/happy-mouse.webp
             - value: two-mouse
               label: 两只小鼠
-              render: /themes/theme-joe-next/assets/frame/two-mouse.webp
+              render: /themes/theme-joe-neo/assets/frame/two-mouse.webp
             - value: bull-puff
               label: 牛气大发
-              render: /themes/theme-joe-next/assets/frame/bull-puff.webp
+              render: /themes/theme-joe-neo/assets/frame/bull-puff.webp
             - value: christmas-knot
               label: 圣诞彩结
-              render: /themes/theme-joe-next/assets/frame/christmas-knot.webp
+              render: /themes/theme-joe-neo/assets/frame/christmas-knot.webp
             - value: christmas-ring
               label: 圣诞花环
-              render: /themes/theme-joe-next/assets/frame/christmas-ring.webp
+              render: /themes/theme-joe-neo/assets/frame/christmas-ring.webp
             - value: santa-claus
               label: 圣诞老人
-              render: /themes/theme-joe-next/assets/frame/santa-claus.webp
+              render: /themes/theme-joe-neo/assets/frame/santa-claus.webp
             - value: cactus
               label: 仙人掌
-              render: /themes/theme-joe-next/assets/frame/cactus.webp
+              render: /themes/theme-joe-neo/assets/frame/cactus.webp
             - value: rabbit
               label: 幸福兔子（动态）
-              render: /themes/theme-joe-next/assets/frame/rabbit.webp
+              render: /themes/theme-joe-neo/assets/frame/rabbit.webp
             - value: gaoda
               label: 高达（动态）
-              render: /themes/theme-joe-next/assets/frame/gaoda.webp
+              render: /themes/theme-joe-neo/assets/frame/gaoda.webp
             - value: donut
               label: 甜甜圈（动态）
-              render: /themes/theme-joe-next/assets/frame/donut.webp
+              render: /themes/theme-joe-neo/assets/frame/donut.webp
             - value: bat
               label: 吸血蝙蝠（动态）
-              render: /themes/theme-joe-next/assets/frame/bat.webp
+              render: /themes/theme-joe-neo/assets/frame/bat.webp
             - value: bilibili
               label: Bilibili
-              render: /themes/theme-joe-next/assets/frame/bilibili.webp
+              render: /themes/theme-joe-neo/assets/frame/bilibili.webp
             - value: constellation
               label: 星座
-              render: /themes/theme-joe-next/assets/frame/constellation.webp
+              render: /themes/theme-joe-neo/assets/frame/constellation.webp
             - value: putin
               label: 布丁
-              render: /themes/theme-joe-next/assets/frame/putin.webp
+              render: /themes/theme-joe-neo/assets/frame/putin.webp
             - value: princess
               label: 小公主
-              render: /themes/theme-joe-next/assets/frame/princess.webp
+              render: /themes/theme-joe-neo/assets/frame/princess.webp
             - value: mangci
               label: 芒刺
-              render: /themes/theme-joe-next/assets/frame/mangci.webp
+              render: /themes/theme-joe-neo/assets/frame/mangci.webp
             - value: maid
               label: 女仆
-              render: /themes/theme-joe-next/assets/frame/maid.webp
+              render: /themes/theme-joe-neo/assets/frame/maid.webp
             - value: orchid
               label: 兰花
-              render: /themes/theme-joe-next/assets/frame/orchid.webp
+              render: /themes/theme-joe-neo/assets/frame/orchid.webp
             - value: gulu
               label: 咕噜
-              render: /themes/theme-joe-next/assets/frame/gulu.webp
+              render: /themes/theme-joe-neo/assets/frame/gulu.webp
             - value: gufeng
               label: 古风
-              render: /themes/theme-joe-next/assets/frame/gufeng.webp
+              render: /themes/theme-joe-neo/assets/frame/gufeng.webp
         - $formkit: toggle
           name: avatar_pendant
           id: avatar_pendant
@@ -1480,31 +1480,31 @@ spec:
           options:
             - value: "0"
               label: 无
-              render: /themes/theme-joe-next/assets/images/none.svg
+              render: /themes/theme-joe-neo/assets/images/none.svg
             - value: angel
               label: 天使
-              render: /themes/theme-joe-next/assets/widget/angel.webp
+              render: /themes/theme-joe-neo/assets/widget/angel.webp
             - value: meteor
               label: 流星
-              render: /themes/theme-joe-next/assets/widget/meteor.webp
+              render: /themes/theme-joe-neo/assets/widget/meteor.webp
             - value: rain
               label: 下雨
-              render: /themes/theme-joe-next/assets/widget/rain.webp
+              render: /themes/theme-joe-neo/assets/widget/rain.webp
             - value: wing
               label: 天使之翼
-              render: /themes/theme-joe-next/assets/widget/wing.webp
+              render: /themes/theme-joe-neo/assets/widget/wing.webp
             - value: rotate-heart
               label: 旋转的心
-              render: /themes/theme-joe-next/assets/widget/rotate-heart.webp
+              render: /themes/theme-joe-neo/assets/widget/rotate-heart.webp
             - value: fall-in-love
               label: 坠入爱河
-              render: /themes/theme-joe-next/assets/widget/fall-in-love.webp
+              render: /themes/theme-joe-neo/assets/widget/fall-in-love.webp
             - value: sun-flower
               label: 向日葵
-              render: /themes/theme-joe-next/assets/widget/sun-flower.webp
+              render: /themes/theme-joe-neo/assets/widget/sun-flower.webp
             - value: swirl-heart
               label: 上升的心
-              render: /themes/theme-joe-next/assets/widget/swirl-heart.webp
+              render: /themes/theme-joe-neo/assets/widget/swirl-heart.webp
         - $el: div
           attrs:
             style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
@@ -3759,7 +3759,7 @@ spec:
           id: links_fallback_logo
           key: links_fallback_logo
           label: Logo 加载失败时
-          value: /themes/theme-joe-next/assets/images/default_links_logo.png
+          value: /themes/theme-joe-neo/assets/images/default_links_logo.png
           help: 留空则按名称首字生成文字头像
         - $formkit: switch
           name: links_comments
