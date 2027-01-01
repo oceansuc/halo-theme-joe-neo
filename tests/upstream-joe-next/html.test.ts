@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { escapeHtml } from "../src/scripts/core/html.ts";
+import { escapeHtml } from "../../src/scripts/core/html.ts";
 
 describe("escapeHtml", () => {
   it("escapes attribute-breaking characters", () => {
