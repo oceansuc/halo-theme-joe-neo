@@ -39,6 +39,6 @@
 - Joe Next 根目录许可证为 CC BY-NC-SA 4.0；Joe3 根 LICENSE 也标示相同许可证。第三方资源/字体/图标许可证和授权范围尚未逐项闭环，正式源码导入暂缓。见 [许可证审计与接入门禁](./15-source-license-audit-and-integration-gate.md)。
 - 阶段 4：功能完善尚未开始。
 
-**重要验收边界：** parser adapter V2、最小 Vite fixture、Joe Next 固定 commit 的全量 Astro 构建/可重复构建、Halo 2.28.1 的插件 JAR fragment fallback，以及标准主题包的覆盖模板、RSS、设置和核心交互均已有成功基线。点赞交互断言成功，但成功基线保留一条额外 upvote `net::ERR_ABORTED` 请求诊断；当前复跑正在核对是否有重复绑定，不能说请求日志完全无异常。装备插件未纳入本轮。所有测试仍是 Joe Next 基线的隔离验证，不表示 Joe Neo 已正式迁移；源码接入还受 CC BY-NC-SA 4.0 用途限制与资源来源审计约束。
+**重要验收边界：** parser adapter V2、最小 Vite fixture、Joe Next 固定 commit 的全量 Astro 构建/可重复构建、Halo 2.28.1 的插件 JAR fragment fallback，以及标准主题包的覆盖模板、RSS、设置和核心交互均已有成功基线。点赞测试仅观察到一条 POST 和一个 HTTP 200 响应，按钮状态成功更新；同时 Playwright 对同一 URL/请求体记录一条 `net::ERR_ABORTED` 取消事件，没有第二条独立 POST，根因尚未确定。装备插件未纳入本轮。所有测试仍是 Joe Next 基线的隔离验证，不表示 Joe Neo 已正式迁移；源码接入还受 CC BY-NC-SA 4.0 用途限制与资源来源审计约束。
 
 源码基础选择及其与旧文档的冲突处理，以 [源码基础选择与继承策略](./10-source-baseline-decision.md) 为准。任何未执行测试不得标记为通过。
