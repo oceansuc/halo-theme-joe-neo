@@ -593,6 +593,13 @@ const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate(
 assert.equal(desktopArticleMedia.iframe.minWidth, "700px", "Desktop article iframe should retain the 700px minimum width");
 assert.equal(desktopArticleMedia.video.minWidth, "700px", "Desktop article video should retain the 700px minimum width");
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-desktop.png"), fullPage: true });
+const progressBar = page.locator(".joe_progress_bar");
+await progressBar.waitFor({ state: "attached", timeout: 10_000 });
+await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+await page.waitForFunction(() => Number.parseFloat(document.querySelector(".joe_progress_bar")?.style.width ?? "0") > 95, null, { timeout: 5_000 });
+const bottomProgressWidth = await progressBar.evaluate((element) => Number.parseFloat((element as HTMLElement).style.width));
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+await page.waitForFunction(() => Number.parseFloat(document.querySelector(".joe_progress_bar")?.style.width ?? "0") < 2, null, { timeout: 5_000 });
 const heroTitle = page.locator(".joe_post_hero__title");
 const originalHeroTitle = await heroTitle.innerText();
 await heroTitle.evaluate((element) => { element.textContent = "Joe Neo 文章页超长标题响应式测试 ".repeat(8); });
@@ -672,7 +679,7 @@ await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
