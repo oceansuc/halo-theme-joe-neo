@@ -1,0 +1,19 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+describe("article reading layout", () => {
+  it("styles nested article iframes and videos as responsive media", () => {
+    const styles = readFileSync("src/styles/content/article.css", "utf8");
+    assert.match(styles, /\.joe_detail__article\s*\{[\s\S]*?\n  iframe\s*\{/);
+    assert.match(styles, /iframe\s*\{[\s\S]*?width: 100%;[\s\S]*?min-width: 700px;[\s\S]*?max-width: 100%;/);
+    assert.match(styles, /video\s*\{[\s\S]*?width: 100%;[\s\S]*?min-width: 700px;[\s\S]*?max-width: 100% !important;/);
+    assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.joe_detail__article iframe,[\s\S]*?\.joe_detail__article video\s*\{[\s\S]*?width: 100%;[\s\S]*?min-width: 0;/);
+  });
+
+  it("keeps article content constrained by the configured reading width", () => {
+    const styles = readFileSync("src/styles/content/article.css", "utf8");
+    assert.match(styles, /\.joe_detail__article\s*\{[\s\S]*?max-width: var\(--reading-width, none\)/);
+    assert.match(styles, /\.joe_detail__article\s*\{[\s\S]*?word-break: break-word;/);
+  });
+});
