@@ -598,6 +598,16 @@ const lightDiagramSurface = await page.locator("[data-joe-article-diagram-fixtur
 await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
 const darkDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
 const darkCodeSurface = await page.locator(".joe_detail__article pre").first().evaluate((element) => getComputedStyle(element).backgroundColor);
+const darkCodeAncestors = await page.locator(".joe_detail__article pre").first().evaluate((element) => {
+  const ancestors = [];
+  let node = element;
+  while (node && ancestors.length < 5) {
+    const style = getComputedStyle(node);
+    ancestors.push({ tag: node.tagName, className: typeof node.className === "string" ? node.className : "", background: style.backgroundColor, color: style.color });
+    node = node.parentElement;
+  }
+  return ancestors;
+});
 assert.notEqual(darkDiagramSurface, lightDiagramSurface, "Mermaid diagram surface should adapt to dark mode");
 assert.equal(darkDiagramSurface, "rgb(48, 48, 48)", "Dark article diagram should use the dark theme surface");
 assert.equal(darkCodeSurface, "rgb(48, 48, 48)", "Dark article code blocks should use the dark theme surface");
@@ -633,7 +643,7 @@ await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, darkCodeSurface, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, darkCodeSurface, darkCodeAncestors, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
