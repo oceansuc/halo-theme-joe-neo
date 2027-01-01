@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "adapter": "joe-neo-halo-vite-template-parser",
-  "adapterVersion": "1",
+  "adapterVersion": "2",
   "plugin": {
     "repository": "halo-sigs/vite-plugin-halo-theme",
     "package": "@halo-dev/vite-plugin-halo-theme",
@@ -19,7 +19,7 @@
     }
   },
   "patches": {
-    "parser": "raw-text-script-style; thymeleaf-comment; xml-processing-instruction",
+    "parser": "raw-text-and-rcdata-elements; html-void-elements; thymeleaf-comment; xml-processing-instruction",
     "generator": "preserve-unclosed-element-children"
   }
 }
