@@ -614,7 +614,9 @@ await page.evaluate(() => {
     value: { writeText: async (value) => { window.__joeClipboardText = value; } },
   });
 });
-const shareLink = page.locator('.joe_detail__operate a.share-action[data-joe-share-link]').first();
+const shareMenu = page.locator(".joe_detail__operate-share");
+await shareMenu.hover();
+const shareLink = page.locator('.joe_detail__operate-share a.share-action[data-joe-share-link]').first();
 await shareLink.waitFor({ state: "visible", timeout: 10_000 });
 await shareLink.click();
 await page.waitForFunction(() => typeof window.__joeClipboardText === "string" && window.__joeClipboardText.length > 0);
