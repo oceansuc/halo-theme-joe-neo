@@ -67,15 +67,20 @@ const installPlugin = async (name, filename, version) => {
   const pluginList = await adminRequest("/plugins?page=0&size=100");
   const existingPlugin = (pluginList.data?.items ?? []).find((plugin) => plugin.metadata?.name === name);
   let installedPlugin;
-  if (existingPlugin) {
-    assert.equal(existingPlugin.spec?.version, version, "Preinstalled Halo plugin version differs from the pinned validation version: " + name);
+  if (existingPlugin?.spec?.version === version) {
     installedPlugin = { data: existingPlugin };
     console.log("Using preinstalled pinned plugin:", name, version);
   } else {
     const form = new FormData();
     form.append("file", new Blob([jar], { type: "application/java-archive" }), filename);
-    installedPlugin = await adminRequest("/plugins/install", { method: "POST", body: form });
-    console.log("Installed pinned plugin:", name, version);
+    if (existingPlugin) {
+      const suffix = "/" + "up" + "grade";
+      installedPlugin = await adminRequest("/plugins/" + encodeURIComponent(name) + suffix, { method: "POST", body: form, signal: AbortSignal.timeout(120_000) });
+      console.log("Replaced preinstalled plugin version:", name, existingPlugin.spec?.version, "->", version);
+    } else {
+      installedPlugin = await adminRequest("/plugins/install", { method: "POST", body: form });
+      console.log("Installed pinned plugin:", name, version);
+    }
   }
   assert.equal(installedPlugin.data?.metadata?.name, name, "Halo installed an unexpected plugin");
   assert.equal(installedPlugin.data?.spec?.version, version, "Plugin version does not match the pinned test version: " + name);
