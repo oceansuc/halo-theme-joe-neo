@@ -576,7 +576,11 @@ await page.locator(".joe_detail__article #post-inner").evaluate((root) => {
   const video = document.createElement("video");
   video.controls = true;
   video.dataset.joeArticleEmbedFixture = "video";
-  root.append(iframe, video);
+  const mermaid = document.createElement("div");
+  mermaid.className = "mermaid";
+  mermaid.dataset.joeArticleDiagramFixture = "true";
+  mermaid.textContent = "graph LR";
+  root.append(iframe, video, mermaid);
 });
 const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
   const read = (selector) => {
@@ -589,6 +593,14 @@ const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate(
 assert.equal(desktopArticleMedia.iframe.minWidth, "700px", "Desktop article iframe should retain the 700px minimum width");
 assert.equal(desktopArticleMedia.video.minWidth, "700px", "Desktop article video should retain the 700px minimum width");
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-desktop.png"), fullPage: true });
+const originalArticleMode = await page.locator("html").getAttribute("data-mode");
+const lightDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
+await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
+const darkDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
+assert.notEqual(darkDiagramSurface, lightDiagramSurface, "Mermaid diagram surface should adapt to dark mode");
+assert.equal(darkDiagramSurface, "rgb(48, 48, 48)", "Dark article diagram should use the dark theme surface");
+await page.screenshot({ path: path.join(screenshotDir, "post-reading-dark.png"), fullPage: true });
+await page.evaluate((mode) => mode ? document.documentElement.setAttribute("data-mode", mode) : document.documentElement.removeAttribute("data-mode"), originalArticleMode);
 await page.setViewportSize({ width: 390, height: 844 });
 const mobileArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
   const read = (selector) => {
@@ -619,7 +631,7 @@ await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
