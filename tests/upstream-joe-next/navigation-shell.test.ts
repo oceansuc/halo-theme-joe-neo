@@ -54,4 +54,16 @@ describe("global navigation shell", () => {
     assert.match(smoke, /Mobile drawer width should match Joe6 baseline/);
   });
 
+  it("makes the mobile article TOC drawer accessible and dismissible", () => {
+    const navbar = read("src/components/navbar/Navbar.astro");
+    const actions = read("src/components/layout/Actions.astro");
+    const navigation = read("src/scripts/features/navigation.ts");
+    assert.match(navbar, /id="joe-mobile-toc-drawer"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*tabindex="-1"/);
+    assert.match(actions, /class="joe_action_item toc"[\s\S]*?aria-controls="joe-mobile-toc-drawer"[\s\S]*?aria-expanded="false"/);
+    assert.match(navigation, /target\.matches\("\.joe_header__toc"\)[\s\S]*?target\.focus/);
+    assert.match(navigation, /const tocWasOpen = !!\$\("\.joe_header__toc\.active"\)/);
+    assert.match(navigation, /tocToggle\?\.setAttribute\("aria-expanded", "false"\)/);
+    assert.match(navigation, /else if \(restoreScroll && tocWasOpen\) tocToggle\?\.focus/);
+    assert.match(navigation, /\.joe_header__slideout\.active, \.joe_header__toc\.active/);
+  });
 });
