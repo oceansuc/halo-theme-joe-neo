@@ -2,6 +2,11 @@ name: Phase 4 - import pinned Joe Next source
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - phase-4/source-integration-plan
+    paths:
+      - .github/workflows/phase-4-import-joe-next.yml
 
 permissions:
   contents: write
