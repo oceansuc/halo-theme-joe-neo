@@ -195,7 +195,7 @@ export function parseAvatarOptions(input: string): AvatarOptions {
       : {};
   } catch {
     console.warn(
-      "[joe-next] generate_avatar_opts 解析失败，使用默认配置：",
+      "[joe-neo] generate_avatar_opts 解析失败，使用默认配置：",
       input,
     );
     return {};
