@@ -142,3 +142,48 @@ node --experimental-strip-types --test tests/upstream-joe-next/*.test.ts
 本轮检查了当前分支完整 Git tree（493 个文件条目，tree 未截断）以及上述关键模板、配置、资源、集成、QA 和 UI 插件文件。由于 GitHub 文件读取接口没有提供针对该非默认分支的一次性全仓内容 grep，本轮**不宣称已经逐字扫描全部 493 个文件**；未读取的源码文件仍可能存在其他遗留字符串。Phase B 全仓身份审计和 Phase C 全量模板源码边界检查仍未完成。
 
 **结论：** 已修复本轮实际定位到的 4 处运行时身份残留；关键 Halo 模板契约在源文件中仍保留。完整全仓旧标识扫描、构建输出 round-trip 和 Halo 运行时验证仍未完成。
+
+
+## 8. 剩余源码旧标识全量扫描（2027-01-01）
+
+### 8.1 扫描范围与方法
+
+以本轮扫描起始提交 `84c2e95fd29c20ecaa7e6d367190085137af1b1b` 的完整 Git tree 为固定对象，逐个读取源码 blob，而非使用默认分支 Code Search。扫描覆盖：
+
+- `src/`、`integrations/`、`ui-plugin/src/` 下 221 个 Astro、TypeScript、JavaScript、Vue、HTML、JSON、YAML 等源码/配置文件；
+- `src/` 下 51 个 CSS/SCSS 文件；
+- 合计 **272 个源码文件**。
+
+重点检索 `joe-next`、`JoeNext`、`theme-joe-next`、`Joe Next`、旧主题资源 URL，以及 `localStorage` / `sessionStorage` 访问和存储键。之后对本轮命中的文件进行修复，并在最新分支逐项复查命中文件。
+
+### 8.2 发现并修正的身份残留
+
+| 类别 | 文件/位置 | 处理 |
+|---|---|---|
+| 前台品牌显示 | `src/components/layout/Footer.astro` | 页脚主题链接从 Joe Next 改为 Joe Neo |
+| 运行时诊断前缀 | `src/config/icons.ts`、`src/scripts/content/exif.ts`、`poster.ts`、`core/lifecycle.ts`、`core/page-scripts.ts`、`features/category-tabs.ts`、`features/enhancements.ts`、`features/footer.ts`、`pages/index.ts`、`pages/photos.ts` | `[joe-next]` 统一改为 `[joe-neo]` |
+| 前台控制台身份 | `src/scripts/features/enhancements.ts` | 控制台版本横幅改为 `Theme Joe Neo`；保留 Joe3 来源署名 |
+| 样式注释 | `src/styles/pages/post-hero.css` | Joe Next 文章封面注释改为 Joe Neo |
+| 侧栏标签页会话状态 | `src/scripts/features/aside-tabs.ts` | `joe-next:aside-tab` 改为 `joe-neo:aside-tab` |
+| 控制台状态 | `src/scripts/features/console-content.ts`、`console.ts` | console-view、resume、console 偏好键统一改为 Joe Neo 命名空间 |
+| 音乐/阅读进度/点赞/访客记录 | `music.ts`、`resume-bar.ts`、`upvote.ts`、`visitor.ts` | 相关 localStorage/sessionStorage 键从 `joe-next:` 改为 `joe-neo:` |
+| 明暗模式 | `ConfigScript.astro`、`features/color-mode.ts` | 首屏读取和用户切换写入统一使用 `joe-neo:color-mode`，避免两处键名不一致 |
+
+`src/scripts/core/storage.ts` 是通用存储封装，不自行定义主题键；实际调用方键名由各功能模块提供。UI 插件作者天气键已是 `joe-neo:author-city`，保持不变。
+
+### 8.3 资源 URL 与身份扫描结论
+
+- 在本轮覆盖的源码和样式文件中，没有发现仍指向 `/themes/theme-joe-next/` 的运行时资源 URL。
+- 此前 `settings.yaml` 的 57 个唯一主题资源路径均已映射到现存 `public/assets/` 文件；默认头像、缩略图和友链 Logo 路径均为 Joe Neo。
+- 本轮在 272 个源码文件中发现的 Joe Next 运行时/品牌残留已逐项修正。对本轮命中的 18 个文件在最新分支复查，旧标识命中数均为 0。
+- 有意保留的上游来源信息仅在 NOTICE、LICENSE、上游归档材料及固定源码导入流程中保留；不把这些来源声明改成 Joe Neo 自创内容。
+
+### 8.4 存储键变更影响
+
+旧浏览器中的 Joe Next 键值不会自动复制到 Joe Neo 命名空间。收藏、音乐状态、控制台偏好、访客历史、阅读恢复、侧栏标签、点赞本地状态和明暗模式等浏览器端状态会从新的键空间重新开始。这符合独立主题身份隔离，但意味着不会自动迁移旧主题浏览器本地状态；本轮未增加迁移层。
+
+### 8.5 本轮仍未执行
+
+本轮只做静态 blob 扫描和文本修改，没有执行 pnpm、Astro build、单元测试、浏览器或 Halo 运行验证。存储键变更后的实际行为、模板构建输出以及 Halo 运行时效果尚未验证。
+
+**结论：** Phase C 要求的剩余源码文件旧标识扫描已覆盖 272 个源码/样式文件；本轮定位的运行时品牌、存储命名空间和样式注释残留均已修复。该结论不代表构建、测试或 Halo 运行验收通过。
