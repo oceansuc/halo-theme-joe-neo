@@ -59,7 +59,7 @@ export function readExif(src: string): Promise<string | null> {
       )
       .then((exif) => (exif ? formatExif(exif) : null))
       .catch((error) => {
-        console.debug("[joe-next] 读取 EXIF 失败", src, error);
+        console.debug("[joe-neo] 读取 EXIF 失败", src, error);
         return null;
       });
     cache.set(src, task);
