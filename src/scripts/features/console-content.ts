@@ -193,7 +193,7 @@ function bindResume(root: HTMLElement): void {
     if (!link) return;
     try {
       sessionStorage.setItem(
-        "joe-next:resume",
+        "joe-neo:resume",
         JSON.stringify({ href: link.pathname, progress: Number(link.dataset.progress) }),
       );
     } catch {
