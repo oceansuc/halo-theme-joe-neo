@@ -39,4 +39,13 @@ describe("global navigation shell", () => {
     assert.match(navigation, /event\.key === "Escape" && \$\("\.joe_header__slideout\.active"\)/);
     assert.match(navigation, /drawerToggle\?\.setAttribute\("aria-expanded", "false"\)/);
   });
+
+  it("supports keyboard entry into nested desktop submenus", () => {
+    const header = read("src/styles/layout/header.css");
+    const dropdown = read("src/scripts/features/nav-dropdown.ts");
+    assert.match(header, /\.joe_nav_sub-li[\\s\\S]*?:focus-within[\\s\\S]*?\.joe_nav_sub[\\s\\S]*?visibility: visible;/);
+    assert.match(dropdown, /event\.key === "ArrowDown"/);
+    assert.match(dropdown, /event\.key === "Escape"/);
+    assert.match(dropdown, /dropdown\.addEventListener\("focusout"/);
+  });
 });
