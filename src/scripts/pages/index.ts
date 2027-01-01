@@ -52,7 +52,7 @@ function initLoadMore(): void {
           behavior: "smooth",
         });
     } catch (error) {
-      console.error("[joe-next] 加载更多文章失败", error);
+      console.error("[joe-neo] 加载更多文章失败", error);
       button.textContent = "加载失败，点击重试";
     } finally {
       button.dataset.loading = "false";
