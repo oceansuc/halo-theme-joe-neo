@@ -17,7 +17,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 显示
             - $el: div
               attrs:
@@ -64,7 +64,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 颜色
             - $el: div
               attrs:
@@ -75,15 +75,15 @@ spec:
           id: accent_light
           key: accent_light
           label: 主题色（浅色）
-          value: "#fb6c28"
-          help: "默认 #fb6c28"
+          value: "#1A73E8"
+          help: "默认 #1A73E8"
         - $formkit: color
           name: accent_dark
           id: accent_dark
           key: accent_dark
           label: 主题色（暗黑）
-          value: "#9999ff"
-          help: "默认 #9999ff"
+          value: "#6D6969"
+          help: "默认 #6D6969"
         - $formkit: color
           name: scrollbar_color
           id: scrollbar_color
@@ -110,7 +110,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 背景
             - $el: div
               attrs:
@@ -143,7 +143,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 通用
             - $el: div
               attrs:
@@ -213,7 +213,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 音乐播放器
             - $el: div
               attrs:
@@ -358,7 +358,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 经典样式
             - $el: div
               attrs:
@@ -416,7 +416,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 页面与滚动
             - $el: div
               attrs:
@@ -554,7 +554,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 趣味特效
             - $el: div
               attrs:
@@ -699,7 +699,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 首页大图
             - $el: div
               attrs:
@@ -768,7 +768,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 轮播
             - $el: div
               attrs:
@@ -963,7 +963,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 精选推荐
             - $el: div
               attrs:
@@ -1072,7 +1072,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 瞬间叠放
             - $el: div
               attrs:
@@ -1105,7 +1105,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 文章列表
             - $el: div
               attrs:
@@ -1250,7 +1250,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - QQ 群
             - $el: div
               attrs:
@@ -1282,7 +1282,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 基本信息
             - $el: div
               attrs:
@@ -1354,7 +1354,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 头像装饰
             - $el: div
               attrs:
@@ -1515,7 +1515,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 卡片内容
             - $el: div
               attrs:
@@ -1575,7 +1575,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 社交账号
             - $el: div
               attrs:
@@ -1721,7 +1721,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 首页侧栏
             - $el: div
               attrs:
@@ -2113,7 +2113,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 其他页面
             - $el: div
               attrs:
@@ -2193,7 +2193,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 标题与信息
             - $el: div
               attrs:
@@ -2278,7 +2278,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 正文
             - $el: div
               attrs:
@@ -2335,7 +2335,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 目录与进度
             - $el: div
               attrs:
@@ -2425,7 +2425,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 互动
             - $el: div
               attrs:
@@ -2461,7 +2461,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 版权
             - $el: div
               attrs:
@@ -2497,7 +2497,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 广告
             - $el: div
               attrs:
@@ -2654,7 +2654,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 分享
             - $el: div
               attrs:
@@ -2697,7 +2697,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 打赏
             - $el: div
               attrs:
@@ -3556,7 +3556,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 标签与分类
             - $el: div
               attrs:
@@ -3618,7 +3618,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 归档
             - $el: div
               attrs:
@@ -3684,7 +3684,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 图库
             - $el: div
               attrs:
@@ -3715,7 +3715,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 留言板
             - $el: div
               attrs:
@@ -3742,7 +3742,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 友链
             - $el: div
               attrs:
@@ -3820,7 +3820,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 朋友圈
             - $el: div
               attrs:
@@ -3849,7 +3849,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 瞬间
             - $el: div
               attrs:
@@ -3919,7 +3919,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 搜索引擎与 AI 搜索
             - $el: div
               attrs:
@@ -3987,7 +3987,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 页脚
             - $el: div
               attrs:
@@ -4197,7 +4197,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 备案
             - $el: div
               attrs:
@@ -4266,7 +4266,7 @@ spec:
               children:
                 - $el: span
                   attrs:
-                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #1A73E8;"
                 - 高级
             - $el: div
               attrs:
