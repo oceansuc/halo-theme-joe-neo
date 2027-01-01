@@ -201,7 +201,7 @@ export const VALUE_DEFAULTS: Readonly<Record<string, string | number>> = {
   "navbar.music_source": "list",
   "navbar.music_type": "playlist",
   "navbar.music_volume": 60,
-  "navbar.style": "islands",
+  "navbar.style": "classic",
   "pages.archives_empty": "暂无文章数据",
   "pages.archives_group_by": "month",
   "pages.archives_style": "timeline",
