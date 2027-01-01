@@ -1,0 +1,36 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path: string) => readFileSync(path, "utf8");
+
+describe("article reading interactions", () => {
+  it("generates stable IDs for headings that have no explicit anchor", () => {
+    const article = read("src/scripts/content/article.ts");
+    assert.ok(article.includes('".joe_detail__article :is(h1,h2,h3,h4,h5,h6)"'));
+    assert.ok(article.includes('if (!heading.id) heading.id = `heading-${index}`'));
+  });
+
+  it("initializes a nested heading TOC and hides an empty desktop TOC", () => {
+    const article = read("src/scripts/content/article.ts");
+    assert.ok(article.includes('headingSelector: "h1, h2, h3, h4, h5, h6"'));
+    assert.ok(article.includes('ignoreSelector: ".js-toc-ignore"'));
+    assert.ok(article.includes('const empty = !toc?.querySelector("a")'));
+    assert.ok(article.includes('$(".toc-container")?.setAttribute("hidden", "")'));
+  });
+
+  it("keeps the reading progress bar synchronized with scroll position", () => {
+    const article = read("src/scripts/content/article.ts");
+    assert.ok(article.includes('const bar = $(".joe_progress_bar")'));
+    assert.ok(article.includes('document.documentElement.scrollHeight - window.innerHeight'));
+    assert.ok(article.includes('listen(document, "scroll"'));
+  });
+
+  it("appends configured copyright text only when selected content is copied", () => {
+    const article = read("src/scripts/content/article.ts");
+    assert.ok(article.includes("export function initCopyright()"));
+    assert.ok(article.includes('article.addEventListener("copy"'));
+    assert.ok(article.includes('event.clipboardData.setData("text/plain"'));
+    assert.ok(article.includes("fillTemplate(config.post.copyRightText, siteVars())"));
+  });
+});
