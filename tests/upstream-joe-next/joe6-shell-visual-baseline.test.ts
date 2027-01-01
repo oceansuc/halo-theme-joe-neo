@@ -41,6 +41,8 @@ describe("Joe6 global shell visual baseline", () => {
     const anniversaryInit = footer.indexOf("initAnniversary();");
     const fixedMeasure = footer.indexOf("initFixedFooter();", footer.indexOf("export function initFooter"));
     assert.ok(runtimeInit >= 0 && anniversaryInit > runtimeInit && fixedMeasure > anniversaryInit);
+    assert.match(footer, /new ResizeObserver\(updateSpacing\)\.observe\(footer\)/);
+    assert.match(footer, /window\.addEventListener\("resize", updateSpacing/);
   });
 
   it("retains expanded footer information and compact mobile stacking", () => {
