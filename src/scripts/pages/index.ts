@@ -27,10 +27,9 @@ function initLoadMore(): void {
     button.textContent = "加载中...";
     const anchor = list.lastElementChild as HTMLElement | null;
     try {
-      const doc = new DOMParser().parseFromString(
-        await (await fetch(next)).text(),
-        "text/html",
-      );
+      const response = await fetch(next);
+      if (!response.ok) throw new Error(`HTTP ${response.status} while loading more articles`);
+      const doc = new DOMParser().parseFromString(await response.text(), "text/html");
       doc
         .querySelectorAll("[data-joe-post-list] > .joe_list__item")
         .forEach((item) => list.appendChild(item));
