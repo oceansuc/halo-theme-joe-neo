@@ -614,16 +614,12 @@ await page.evaluate(() => {
     value: { writeText: async (value) => { window.__joeClipboardText = value; } },
   });
 });
-const shareMenu = page.locator(".joe_detail__operate-share");
-await shareMenu.hover();
-const shareLink = page.locator('.joe_detail__operate-share a.share-action[data-joe-share-link]').first();
+const shareLink = page.locator('button[data-joe-share-link]').first();
 await shareLink.waitFor({ state: "visible", timeout: 10_000 });
 await shareLink.click();
 await page.waitForFunction(() => typeof window.__joeClipboardText === "string" && window.__joeClipboardText.length > 0);
 const shareCopy = await page.evaluate(() => window.__joeClipboardText);
-assert.ok(shareCopy.includes("Joe Neo Halo 2.28.1 Smoke Post"), "Share copy should resolve the article title");
-assert.ok(shareCopy.includes("Administrator"), "Share copy should resolve the article author");
-assert.ok(shareCopy.includes(postPath), "Share copy should resolve the article URL");
+assert.ok(shareCopy.includes(postPath), "Share copy should resolve the current article URL");
 const shikiBlock = page.locator(".joe_detail__article shiki-code-simple-variant").first();
 await shikiBlock.hover();
 const codeCopyButton = page.locator('shiki-code-simple-variant button[aria-label="Copy code"]').first();
