@@ -21,34 +21,45 @@ function highlightCurrentMenu(): void {
     el.classList.remove("current");
     el.removeAttribute("aria-current");
   });
-  const links = $$<HTMLAnchorElement>(".joe_header__above-nav a.item");
-  let best: HTMLAnchorElement | undefined;
-  let bestLength = -1;
-  for (const link of links) {
+  const matchesPath = (link: HTMLAnchorElement): boolean => {
     const href = link.getAttribute("href");
-    if (!href) continue;
-    const url = new URL(href, location.origin);
-    if (url.origin !== location.origin) continue;
-    const path = url.pathname;
-    const matches =
-      path === "/"
+    if (!href) return false;
+    try {
+      const url = new URL(href, location.origin);
+      if (url.origin !== location.origin) return false;
+      const path = url.pathname.replace(/\\/$/, "") || "/";
+      return path === "/"
         ? pathname === "/"
-        : pathname === path ||
-          pathname.startsWith(`${path.replace(/\/$/, "")}/`);
-    if (matches && path.length > bestLength) {
-      best = link;
-      bestLength = path.length;
+        : pathname === path || pathname.startsWith(`${path}/`);
+    } catch {
+      return false;
     }
-  }
-  if (!best) return;
-  best.classList.add("current");
-  best.setAttribute("aria-current", "page");
-  best
-    .closest(".joe_dropdown")
+  };
+  const markBest = (links: HTMLAnchorElement[]): HTMLAnchorElement | undefined => {
+    let best: HTMLAnchorElement | undefined;
+    for (const link of links) {
+      if (!matchesPath(link)) continue;
+      const path = new URL(link.href, location.origin).pathname;
+      if (!best || path.length > new URL(best.href, location.origin).pathname.length)
+        best = link;
+    }
+    if (best) {
+      best.classList.add("current");
+      best.setAttribute("aria-current", "page");
+    }
+    return best;
+  };
+  const desktop = markBest($$<HTMLAnchorElement>(".joe_header__above-nav a.item"));
+  desktop?.closest(".joe_dropdown")
     ?.querySelector(".joe_dropdown__link a")
     ?.classList.add("current");
-  const index = links.indexOf(best);
-  $$(".panel-side-menu .link")[index]?.classList.add("current");
+  const mobile = markBest($$<HTMLAnchorElement>(".panel-side-menu a[href]"));
+  let body = mobile?.closest<HTMLElement>(".panel-body");
+  while (body) {
+    body.style.display = "block";
+    body.parentElement?.querySelector(":scope > .panel")?.classList.add("in");
+    body = body.parentElement?.closest<HTMLElement>(".panel-body") ?? null;
+  }
 }
 
 let savedScroll = 0;
