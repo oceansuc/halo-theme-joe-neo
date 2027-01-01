@@ -9,7 +9,7 @@
 
 | 文件 | 修改 |
 |---|---|
-| `theme.yaml` | 主题 ID 改为 `theme-joe-neo`；显示名称 Joe Neo；setting/configMap ID 独立；版本设为 1.7.0；仓库和问题地址指向 Joe Neo |
+| `theme.yaml` | 主题 ID 改为 `theme-joe-neo`；显示名称 Joe Neo；setting/configMap ID 独立；版本设为 1.0.0（Joe Neo 独立 SemVer）；仓库和问题地址指向 Joe Neo |
 | `astro.config.mjs` | Astro 静态资源 base 改为 `/themes/theme-joe-neo` |
 | `settings.yaml` | 设置对象名称和所有主题静态资源路径改为 Joe Neo |
 | `package.json` | 根包名改为 `theme-joe-neo` |
@@ -83,3 +83,8 @@ Git tree 清单已完整取得，但本轮 GitHub 文件读取接口未提供对
 - Halo 2.28.1 安装、启用、页面渲染及交互回归
 
 **阶段状态保持未完成。** 需要在可执行该分支代码的 CI runner/checkout 环境中完成逐文件扫描与上述构建、测试及 Halo 运行验证；取得实际日志和安装包检查结果后，才能更新为通过。未修改 `main`，未发布安装包。
+
+
+## Phase 5 补充决策
+
+Joe6 是 Joe Neo 的权威视觉设计参考；Joe Next 仍是工程源码基础。Phase 5 通过设计 token、页面样式和交互逐项适配 Joe6 视觉，不合并两套源码。Joe Neo 产品版本目标为 v1.0.0；不迁移旧 Joe6 配置、不恢复 Joe3/Joe6 旧自定义组件兼容层、不引入 Waline。
