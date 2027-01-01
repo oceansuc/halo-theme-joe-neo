@@ -22,7 +22,7 @@ const MENU =
 
 <header
   class="joe_header"
-  th:classappend="${(theme.config.navbar.style ?: 'islands') == 'islands' ? 'joe_header--islands' : ''}"
+  th:classappend="${(theme.config.navbar.style ?: 'classic') == 'islands' ? 'joe_header--islands' : ''}"
   th:with={`navMenu = \${${MENU}}`}
 >
   <div
