@@ -2204,7 +2204,7 @@ spec:
           id: header_style
           key: header_style
           label: 头部样式
-          value: immersive
+          value: classic
           help: 沉浸头图：整宽清晰封面，标题、分类与写作记录靠左，作者和阅读信息放在底部横栏，正文卡片衔接头图；无封面时使用主题色背景。经典：Joe 原来的样式，标题在正文卡片内
           options:
             - value: immersive
