@@ -611,6 +611,7 @@ const darkCodeAncestors = await page.locator(".joe_detail__article pre").first()
 assert.notEqual(darkDiagramSurface, lightDiagramSurface, "Mermaid diagram surface should adapt to dark mode");
 assert.equal(darkDiagramSurface, "rgb(48, 48, 48)", "Dark article diagram should use the dark theme surface");
 assert.equal(darkCodeSurface, "rgb(48, 48, 48)", "Dark article code blocks should use the dark theme surface");
+await page.waitForTimeout(400);
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-dark.png"), fullPage: true });
 await page.evaluate((mode) => mode ? document.documentElement.setAttribute("data-mode", mode) : document.documentElement.removeAttribute("data-mode"), originalArticleMode);
 await page.setViewportSize({ width: 390, height: 844 });
