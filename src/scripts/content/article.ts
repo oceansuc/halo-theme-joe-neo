@@ -36,6 +36,27 @@ function siteVars(): Record<string, string> {
   };
 }
 
+/**
+ * Halo Shiki 代码块插件监听 data-color-scheme，而 Joe Neo 使用 data-mode。
+ * 将模式变化同步给插件，让其自行切换 light/dark Shiki theme。
+ */
+export function initCodeTheme(): void {
+  const root = document.documentElement;
+  const sync = () => {
+    const scheme = root.dataset.mode === "dark" ? "dark" : "light";
+    if (root.getAttribute("data-color-scheme") !== scheme) {
+      root.setAttribute("data-color-scheme", scheme);
+    }
+  };
+  sync();
+  const observer = new MutationObserver(sync);
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: ["data-mode"],
+  });
+  onCleanup(() => observer.disconnect());
+}
+
 /** 文章 / 页面点赞（正文下方与左侧悬浮栏可能同时存在，计数保持同步） */
 export function initLike(): void {
   const detail = $(".joe_detail");
