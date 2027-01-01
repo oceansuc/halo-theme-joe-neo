@@ -210,6 +210,10 @@ changedThemeConfig.post.progress = true;
 changedThemeConfig.post.copyable = true;
 changedThemeConfig.post.copy_notice = true;
 changedThemeConfig.post.copy_notice_text = "\n\n本文标题：{postTitle}\n作者：{postAuthor}\n链接：{postUrl}";
+changedThemeConfig.share ??= {};
+changedThemeConfig.share.donate = true;
+changedThemeConfig.share.donate_alipay = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+changedThemeConfig.share.donate_wechat = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
 // Enable representative footer content in the isolated Halo fixture so screenshots
 // cover the expanded information layer, not only the copyright bar.
 changedThemeConfig.footer ??= {};
@@ -600,6 +604,18 @@ assert.equal(copyrightCopy.prevented, true, "Article copy should append the conf
 assert.ok(copyrightCopy.text.includes("Joe Neo Halo 2.28.1 Smoke Post"), "Copyright template should resolve the immersive article title");
 assert.ok(copyrightCopy.text.includes("Administrator"), "Copyright template should resolve the immersive article author");
 assert.ok(copyrightCopy.text.includes(postPath), "Copyright template should resolve the current article URL");
+const desktopDonate = page.locator(".joe_detail__operate .joe_donate");
+await desktopDonate.waitFor({ state: "visible", timeout: 10_000 });
+assert.equal(await desktopDonate.getAttribute("aria-expanded"), "false", "Donation popover should start collapsed");
+await desktopDonate.focus();
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => document.querySelector(".joe_detail__operate .joe_donate")?.classList.contains("is-open") === true);
+assert.equal(await desktopDonate.getAttribute("aria-expanded"), "true");
+const desktopDonateImages = await page.locator(".joe_detail__operate .joe_donate_list img").count();
+assert.equal(desktopDonateImages, 2, "Donation popover should render both configured QR codes");
+await page.keyboard.press("Escape");
+await page.waitForFunction(() => document.querySelector(".joe_detail__operate .joe_donate")?.classList.contains("is-open") !== true);
+assert.equal(await desktopDonate.getAttribute("aria-expanded"), "false");
 
 const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
   const read = (selector) => {
@@ -701,8 +717,16 @@ await page.keyboard.press("Escape");
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
+const mobileDonate = page.locator(".joe_detail__operate .joe_donate");
+await mobileDonate.focus();
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => document.querySelector(".joe_detail__operate .joe_donate")?.classList.contains("is-open") === true);
+const mobileDonateLayout = await page.locator(".joe_detail__operate .joe_donate_list").evaluate((element) => ({ left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right, width: element.getBoundingClientRect().width, viewportWidth: window.innerWidth }));
+assert.ok(mobileDonateLayout.left >= 0 && mobileDonateLayout.right <= mobileDonateLayout.viewportWidth, "Mobile donation popover exceeds viewport: " + JSON.stringify(mobileDonateLayout));
+await page.keyboard.press("Escape");
+await page.waitForFunction(() => document.querySelector(".joe_detail__operate .joe_donate")?.classList.contains("is-open") !== true);
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { copyrightCopy, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { copyrightCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
