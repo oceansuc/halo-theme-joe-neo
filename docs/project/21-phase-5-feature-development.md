@@ -188,3 +188,20 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - Halo Runtime 全流程继续通过：Halo 2.28.1 主题安装和页面回归成功；18 个正常页面路由 HTTP 200、预期缺失路由 HTTP 404；themeAssetFailures、sameOriginHttpFailures、pageErrors 均为空。既有点赞请求记录 net::ERR_ABORTED，但服务端响应 HTTP 200，点赞业务断言通过，不属于本批首页回归失败。
 
 **Batch 3 状态：** 首页响应式断点、推荐卡片列数、文章长标题截断、空列表、图片失败回退及分页/加载更多错误处理的工程回归均已通过。此验收不等同于 Joe6 与 Neo 的像素级一致性验收；仍需在同数据、同视口和同主题模式下取得成对截图，才能确认细节视觉差异。
+### 7.7 Batch 4 文章页与阅读体验（进行中，2027-01-01）
+
+本批按「文章头部与正文 → 目录/阅读进度 → 文末操作与相关文章 → 评论和明暗/窄屏回归」分段推进，不改变 Halo 原生文章内容结构。
+
+#### 已完成首轮实现
+
+- 正文媒体：将文章正文 iframe 选择器从直接子元素扩展到嵌套内容，并为 iframe/video 设置宽度自适应；768px 以下解除 700px 桌面最小宽度，避免移动端横向溢出。
+- 沉浸头图元信息：复制版权模板所用的文章标题和作者变量现在同时兼容经典标题栏与沉浸头图，不再在沉浸样式下回退到整个 document.title 或空作者。
+- 移动端目录抽屉：新增 dialog/aria-modal/aria-label 语义和稳定 ID；触发按钮关联 aria-controls/aria-expanded；打开时将焦点移入抽屉，Escape 可关闭，关闭后恢复触发按钮焦点。
+- 新增文章布局单元测试，覆盖嵌套媒体、阅读宽度约束和沉浸头图复制元信息；导航测试补充目录抽屉可访问性与 Escape 关闭断言。
+- Halo Runtime 增加真实文章内容 fixture（标题层级、长链接、表格、代码块），以及桌面/移动端 iframe、video 尺寸检查和文章目录运行回归。
+
+#### 首轮运行证据与待验收
+
+- 首次媒体 Runtime 已实测桌面 iframe/video 宽度 760px；390px 视口下二者均为 358px，文章容器 scrollWidth/clientWidth 均为 358px，无文章卡片横向溢出。
+- 旧 Runtime 因文章测试将视口留在移动端，后续既有搜索交互测试误判搜索按钮隐藏；已在交互回归前恢复桌面视口，重新运行验证。
+- 当前仍需等待最新分支的 Validation 与 Halo Runtime 完成，并检查 post-reading-desktop.png、post-reading-mobile.png 以及 TOC 键盘行为；未提前宣布 Batch 4 验收通过。
