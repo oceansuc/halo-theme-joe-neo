@@ -223,7 +223,7 @@ export const VALUE_DEFAULTS: Readonly<Record<string, string | number>> = {
   "post.ads_aside": "none",
   "post.ads_bottom": "none",
   "post.ads_top": "none",
-  "post.header_style": "immersive",
+  "post.header_style": "classic",
   "post.image_align": "center",
   "post.image_max_width": "100%",
   "post.outdated_days": 30,
