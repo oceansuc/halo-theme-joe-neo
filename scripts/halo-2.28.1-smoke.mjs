@@ -673,6 +673,23 @@ await page.waitForFunction(() => {
 }, null, { timeout: 5_000 });
 await page.screenshot({ path: path.join(screenshotDir, "header-nested-dropdown.png"), fullPage: false });
 
+// Capture the desktop sidebar independently for Joe6 card rhythm and overflow review.
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+const desktopAside = page.locator(".joe_aside");
+await desktopAside.waitFor({ state: "visible", timeout: 15_000 });
+const asideLayout = await desktopAside.evaluate((element) => ({
+  width: element.getBoundingClientRect().width,
+  scrollWidth: element.scrollWidth,
+  clientWidth: element.clientWidth,
+  cards: element.querySelectorAll(".joe_aside__item").length,
+  titledCards: element.querySelectorAll(".joe_aside__item-title").length,
+}));
+assert.ok(Math.abs(asideLayout.width - 280) <= 1, "Desktop sidebar should match Joe6 280px width: " + JSON.stringify(asideLayout));
+assert.ok(asideLayout.cards > 0, "Desktop sidebar should render widget cards");
+assert.ok(asideLayout.scrollWidth <= asideLayout.clientWidth + 1, "Desktop sidebar has horizontal overflow: " + JSON.stringify(asideLayout));
+await desktopAside.screenshot({ path: path.join(screenshotDir, "aside-desktop.png") });
+
 // Capture the complete desktop footer independently so its information density and wrapping
 // can be reviewed without scaling the full-page home screenshot.
 await page.setViewportSize({ width: 1440, height: 1000 });
@@ -777,6 +794,7 @@ const report = {
   failedRequests,
   pageErrors,
   consoleErrors,
+  asideLayout,
   footerLayout: { desktop: desktopFooterLayout, mobile: mobileFooterLayout, expandedContentVisible: true },
   screenshots: screenshotDir,
 };
