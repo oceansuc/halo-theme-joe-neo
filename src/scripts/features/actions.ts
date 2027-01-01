@@ -47,7 +47,19 @@ function initRandomPost(): void {
   });
 }
 
+function initFooterAvoidance(): void {
+  const footer = $(".joe_footer");
+  const actions = $(".joe_action");
+  if (!footer || !actions || typeof IntersectionObserver === "undefined") return;
+  const observer = new IntersectionObserver(
+    ([entry]) => actions.classList.toggle("joe_action--footer-visible", entry.isIntersecting),
+    { threshold: 0 },
+  );
+  observer.observe(footer);
+}
+
 export function initActions(): void {
+  initFooterAvoidance();
   initBackToTop();
   initRandomLink();
   initRandomPost();
