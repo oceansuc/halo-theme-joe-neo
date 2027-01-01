@@ -1,0 +1,117 @@
+name: Phase 3 - pinned Halo Vite parser adapter
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - phase-3/parser-adapter-hardening
+    paths:
+      - "scripts/halo-vite-plugin-parser-adapter.lock.json"
+      - "scripts/apply-halo-vite-plugin-parser-adapter.mjs"
+      - "scripts/halo-vite-plugin-parser-adapter.test.mts"
+      - "scripts/verify-template-roundtrip.mts"
+      - "scripts/verify-minimal-vite-fixture.mjs"
+      - "fixtures/minimal-vite/**"
+      - ".github/workflows/phase-3-parser-adapter.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  adapter-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Joe Neo validation harness
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install TypeScript runner
+        run: npm install --global tsx@4.20.6
+
+      - name: Set up pinned pnpm for the official plugin
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+          run_install: false
+
+      - name: Checkout fixed auxiliary Joe6 template corpus
+        run: |
+          git clone --no-checkout https://github.com/oceansuc/oceansuc-halo-theme-joe6.git /tmp/joe6-source
+          git -C /tmp/joe6-source checkout --detach b4ea360f8ef5cfb6ff9bf70679d330dd198d6d61
+
+      - name: Checkout the exact official Halo Vite plugin release
+        run: |
+          git clone --depth 1 --branch v1.0.3 https://github.com/halo-sigs/vite-plugin-halo-theme.git /tmp/halo-vite-plugin
+          test "$(git -C /tmp/halo-vite-plugin rev-parse HEAD)" = "9afd98119c2058a3e27b9162093b34cb5e9d24b7"
+
+      - name: Apply the pinned parser adapter
+        run: node scripts/apply-halo-vite-plugin-parser-adapter.mjs /tmp/halo-vite-plugin
+
+      - name: Verify exact adapter state and idempotence
+        run: |
+          node scripts/apply-halo-vite-plugin-parser-adapter.mjs /tmp/halo-vite-plugin --check
+          git -C /tmp/halo-vite-plugin diff --binary > /tmp/adapter-first.diff
+          node scripts/apply-halo-vite-plugin-parser-adapter.mjs /tmp/halo-vite-plugin
+          node scripts/apply-halo-vite-plugin-parser-adapter.mjs /tmp/halo-vite-plugin --check
+          git -C /tmp/halo-vite-plugin diff --binary > /tmp/adapter-second.diff
+          cmp /tmp/adapter-first.diff /tmp/adapter-second.diff
+          git -C /tmp/halo-vite-plugin diff --name-only
+          test "$(git -C /tmp/halo-vite-plugin diff --name-only | sort | tr '\n' ' ')" = "src/template-compiler/generator.ts src/template-compiler/parser.ts "
+
+      - name: Verify unsupported source is rejected without modification
+        run: |
+          cp -a /tmp/halo-vite-plugin /tmp/halo-vite-plugin-negative
+          node -e 'const fs=require("node:fs"); const p="/tmp/halo-vite-plugin-negative/package.json"; const j=JSON.parse(fs.readFileSync(p,"utf8")); j.version="9.9.9"; fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n")'
+          sha256sum /tmp/halo-vite-plugin-negative/src/template-compiler/parser.ts /tmp/halo-vite-plugin-negative/src/template-compiler/generator.ts > /tmp/negative-before.sha256
+          if node scripts/apply-halo-vite-plugin-parser-adapter.mjs /tmp/halo-vite-plugin-negative; then
+            echo "Adapter unexpectedly accepted an unsupported plugin version."
+            exit 1
+          fi
+          sha256sum /tmp/halo-vite-plugin-negative/src/template-compiler/parser.ts /tmp/halo-vite-plugin-negative/src/template-compiler/generator.ts > /tmp/negative-after.sha256
+          diff -u /tmp/negative-before.sha256 /tmp/negative-after.sha256
+
+      - name: Run parser edge-case tests
+        run: tsx scripts/halo-vite-plugin-parser-adapter.test.mts /tmp/halo-vite-plugin
+
+      - name: Verify the fixed Joe6 auxiliary template corpus byte-for-byte
+        run: tsx scripts/verify-template-roundtrip.mts /tmp/joe6-source /tmp/halo-vite-plugin artifacts/joe6-roundtrip
+
+      - name: Install official plugin dependencies from its lockfile
+        working-directory: /tmp/halo-vite-plugin
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the patched official plugin package
+        working-directory: /tmp/halo-vite-plugin
+        run: pnpm build
+
+      - name: Build a minimal multi-page Halo Vite fixture
+        run: |
+          rm -rf /tmp/halo-vite-plugin/example/src /tmp/halo-vite-plugin/example/public
+          rm -rf /tmp/halo-vite-plugin/example/templates
+          rm -f /tmp/halo-vite-plugin/example/theme.yaml /tmp/halo-vite-plugin/example/vite.config.ts /tmp/halo-vite-plugin/example/vite.config.mjs
+          cp -R fixtures/minimal-vite/src /tmp/halo-vite-plugin/example/src
+          cp -R fixtures/minimal-vite/public /tmp/halo-vite-plugin/example/public
+          cp fixtures/minimal-vite/theme.yaml /tmp/halo-vite-plugin/example/theme.yaml
+          sed "s|__HALO_PLUGIN_ENTRY__|../dist/index.mjs|" \
+            fixtures/minimal-vite/vite.config.template.mjs \
+            > /tmp/halo-vite-plugin/example/vite.config.mjs
+          cd /tmp/halo-vite-plugin/example
+          ../node_modules/.bin/vp build
+          cd "$GITHUB_WORKSPACE"
+          node scripts/verify-minimal-vite-fixture.mjs /tmp/halo-vite-plugin/example
+
+      - name: Upload parser, round-trip and fixture reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joe-neo-parser-adapter-validation
+          path: |
+            artifacts/joe6-roundtrip/
+            /tmp/adapter-first.diff
+            /tmp/adapter-second.diff
+          if-no-files-found: warn
+          retention-days: 30
