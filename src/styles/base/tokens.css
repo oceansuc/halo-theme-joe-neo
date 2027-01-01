@@ -1,9 +1,9 @@
 /* 全局 CSS 变量。断点：500 / 768 / 992 / 1200 / 1360px（见 README「样式」）*/
 html {
   --font-default:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  /* --theme: #fb6c28; */
+    "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+  /* 默认主题色由 settings.yaml 提供，保持 Joe6 的蓝色视觉基准。 */
   --bg-inverse: #000;
   --bg-page: #fff;
   --bg-muted: #f5f5f5;
@@ -22,11 +22,11 @@ html {
   --dur-fast: 0.18s;
   --dur-base: 0.3s;
   --dur-slow: 0.5s;
-  --text-primary: #1f2329;
-  --text-regular: #474c54;
+  --text-primary: #303133;
+  --text-regular: #606266;
   --text-title: #333;
   --bg-hover: #f2f6fc;
-  --text-secondary: #6d7076; /* Joe3: #909399（调整至 WCAG AA 对比度）*/
+  --text-secondary: #909399;
   --text-placeholder: #c0c4cc;
   --border-base: #dcdfe6;
   --border-light: #e4e7ed;
@@ -46,9 +46,9 @@ html {
   /* 文章过期提示的文字：原来的 #db7c22 在浅黄底上对比度只有 2.8:1，加深到 4.5:1 以上 */
   --overdue-text: #a24d00;
   /* 卡片：6px 圆角、1px 细描边 + 几乎看不见的投影；悬停时描边与阴影染上主题色（参考 Heo） */
-  --radius-wrap: 6px;
-  --radius-inner: 6px;
-  --radius-img: 6px;
+  --radius-wrap: 8px;
+  --radius-inner: 4px;
+  --radius-img: 5px;
   --card-border: rgb(15 23 42 / 8%);
   --shadow:
     0 0 0 1px var(--card-border), 0 8px 16px -10px rgb(15 23 42 / 10%);
@@ -59,7 +59,7 @@ html {
   --background-tags: #fffaeb;
   --background-tag: #fdfdfd;
   --box-shadow-pager: 0 0 3px 0 #cacaca;
-  --notice: #fb6c28;
+  --notice: #1A73E8;
   --background-journal: #fff;
   --background-journal-block: #f5f5f5;
   --background-journal-gradient: linear-gradient(
@@ -70,27 +70,27 @@ html {
   background: var(--bg-page);
 
   &[data-mode="dark"] {
-    /* --theme: #9999ff; */
+    /* 暗色主题默认色由 settings.yaml 提供，沿用 Joe6 灰色基准。 */
     --bg-inverse: #fff;
-    --bg-page: #202124;
-    --bg-muted: #2a2b2f;
-    --bg-raised: #2a2b2f;
+    --bg-page: #232323;
+    --bg-muted: #303030;
+    --bg-raised: #303030;
     --bg-glass: rgba(0, 0, 0, 0.65);
     --glass-bg: rgb(32 33 36 / 84%);
     --glass-bg-strong: rgb(36 37 40 / 86%);
     --glass-shadow:
       inset 0 1px 1px rgb(255 255 255 / 8%), 0 0 0 1px rgb(255 255 255 / 7%),
       0 8px 30px -10px rgb(0 0 0 / 65%);
-    --text-primary: #e3e3e6;
-    --text-regular: #c2c2c8;
-    --text-title: #ececef;
+    --text-primary: #999;
+    --text-regular: #888;
+    --text-title: #ddd;
     --bg-hover: #34353a;
-    --text-secondary: #9a9aa2;
+    --text-secondary: #777;
     --text-placeholder: #666;
-    --border-base: #46474d;
-    --border-light: #3b3c41;
-    --border-lighter: #35363b;
-    --fill-base: #2a2b2f;
+    --border-base: #515253;
+    --border-light: #454545;
+    --border-lighter: #414243;
+    --fill-base: #303030;
     --border-muted: #585858;
     --text-icon: #bdbdbd;
     --border-faint: #303030;
@@ -112,7 +112,7 @@ html {
     --background-tags: #35353e;
     --background-tag: #2f2f2f;
     --box-shadow-pager: 0 0 3px 0 #1b1b1b;
-    --notice: #9999ff;
+    --notice: #6D6969;
     --background-journal: #383838;
     --background-journal-block: #232323;
     --background-journal-gradient: linear-gradient(
