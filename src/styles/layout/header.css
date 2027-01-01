@@ -535,9 +535,31 @@
 
 .joe_header__above-searchicon {
   display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   cursor: pointer;
-  font-size: 23px;
+  font-size: 20px;
   color: var(--text-regular);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--theme-text);
+    background: var(--tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-text);
+    outline-offset: 2px;
+  }
 }
 
 .joe_header__above-slideicon {
@@ -1048,7 +1070,7 @@
   }
 
   .joe_header__above-searchicon {
-    display: block;
+    display: flex;
     margin-left: 0;
   }
 
