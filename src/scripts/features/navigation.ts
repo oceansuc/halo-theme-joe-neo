@@ -99,7 +99,7 @@ export function closeOverlays(restoreScroll = true): void {
   root.style.removeProperty("--scroll-lock-top");
   const drawerWasOpen = !!$(".joe_header__slideout.active");
   $(".joe_header__mask")?.classList.remove("active", "slideout");
-  $(".joe_header__slideout, .joe_header__searchout, .joe_header__toc").forEach(
+  $$(".joe_header__slideout, .joe_header__searchout, .joe_header__toc").forEach(
     (el) => el.classList.remove("active"),
   );
   const drawerToggle = $<HTMLButtonElement>(".joe_header__above-slideicon");
@@ -152,7 +152,7 @@ function initDrawer(): void {
       if (body) body.style.display = open ? "block" : "none";
     });
   });
-  $(".joe_header__slideout-menu .panel[role=\"button\"]").forEach((panel) => {
+  $$(".joe_header__slideout-menu .panel[role=\"button\"]").forEach((panel) => {
     panel.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -160,7 +160,7 @@ function initDrawer(): void {
       }
     });
   });
-  $(".joe_header__slideout-menu .current").forEach((current) => {
+  $$(".joe_header__slideout-menu .current").forEach((current) => {
     let body = current.closest<HTMLElement>(".panel-body");
     while (body) {
       body.style.display = "block";
