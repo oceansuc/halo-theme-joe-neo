@@ -65,7 +65,8 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(actions, /function initFooterAvoidance/);
     assert.match(actions, /new IntersectionObserver/);
     assert.ok(actions.includes("entry.isIntersecting"));
-    assert.ok(styles.includes(".joe_action.joe_action--footer-visible"));\n    assert.ok(styles.includes("visibility: hidden;"));
+    assert.ok(styles.includes(".joe_action.joe_action--footer-visible"));
+    assert.ok(styles.includes("visibility: hidden;"));
   });
 
   it("keeps desktop dropdown and nested submenu geometry aligned with Joe6", () => {
