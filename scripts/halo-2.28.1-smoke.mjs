@@ -598,6 +598,10 @@ const lightDiagramSurface = await page.locator("[data-joe-article-diagram-fixtur
 await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
 const darkDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
 const darkCodeSurface = await page.locator(".joe_detail__article pre").first().evaluate((element) => getComputedStyle(element).backgroundColor);
+const darkCodeHost = await page.locator("shiki-code").first().evaluate((element) => ({
+  background: getComputedStyle(element).backgroundColor,
+  shadowMarkup: element.shadowRoot?.innerHTML.slice(0, 2400) ?? null,
+}));
 const darkCodeAncestors = await page.locator(".joe_detail__article pre").first().evaluate((element) => {
   const ancestors = [];
   let node = element;
@@ -644,7 +648,7 @@ await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, darkCodeSurface, darkCodeAncestors, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
