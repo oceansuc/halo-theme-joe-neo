@@ -102,3 +102,43 @@ node --experimental-strip-types --test tests/upstream-joe-next/*.test.ts
 此外，本轮只对 Astro 页面映射、settings 资源引用及配置依赖做了针对性静态检查，不等于对所有源码文件完成了逐字节或全量遗留品牌标识扫描。
 
 **结论：** Phase C 中发现的明确缺失构建依赖和脚本路径问题已修复；资源引用的静态存在性检查无缺失。模板语义完整性、完整构建和 Halo 运行时验收仍未完成。不得将本报告描述为完整构建或 Halo 兼容性通过。
+
+## 7. Phase C 后续源码边界与旧标识检查（2027-01-01）
+
+本轮继续读取当前分支文件树及关键源码文件，检查主题身份、Halo 模板边界、资源路径和辅助 QA 代码。没有执行构建、测试或 Halo 运行验证。
+
+### 7.1 关键模板边界复核
+
+- `src/pages/layout.astro` 保留 Halo 插件页面使用的 `th:fragment="html (head, content)"` 契约，并通过 `th:replace` 注入调用方 head/content；没有改成 Astro 编译期 slot 替代 Halo fragment。
+- `src/layouts/BaseLayout.astro` 保留 Halo 运行时 `th:lang`、`th:attr`、`th:with`、`th:if`、`th:classappend` 等属性。
+- `src/components/head/Head.astro` 保留站点图标、主题资源和条件属性的 Thymeleaf 表达式。
+- `src/components/head/ConfigScript.astro` 保留 `th:inline="javascript"` 与 SpEL 配置序列化表达式。
+- `integrations/thymeleaf-tags.ts` 的处理顺序仍为命名空间标签恢复、主题设置默认值处理、尾部脚本位置调整；此处为源码阅读结论，不是构建后模板无损证明。
+- `integrations/module-preload.ts` 仅在构建后处理模块预加载链接及入口脚本属性，不改写 Halo `th:*` 表达式。
+
+### 7.2 页面入口映射
+
+复核 `theme.yaml` 的四个自定义页面映射，`page_about.html`、`page_leaving.html`、`page_links.html`、`page_friends.html` 分别有对应的 `src/pages/page_about.astro`、`page_leaving.astro`、`page_links.astro`、`page_friends.astro`。同时确认首页、文章、普通页面和 404 的 Astro 源入口存在。输出文件名仍需通过构建确认。
+
+### 7.3 发现并修正的 Joe Next 运行时残留
+
+以下残留不属于应保留的上游来源声明，已改为 Joe Neo：
+
+| 文件 | 原残留 | 修正 |
+|---|---|---|
+| `src/config/setting-defaults.ts` | 三项默认资源路径指向 `/themes/theme-joe-next/` | 改为 `/themes/theme-joe-neo/` |
+| `src/config/theme-config.ts` | 配置解析警告前缀 `[joe-next]` | 改为 `[joe-neo]` |
+| `src/scripts/features/bookmarks-store.ts` | localStorage 键 `joe-next:bookmarks` | 改为 `joe-neo:bookmarks` |
+| `scripts/qa/shared.mjs` | QA 颜色模式 localStorage 键 `joe-next:color-mode` | 改为 `joe-neo:color-mode` |
+
+`settings.yaml` 中对应默认值已经使用 Joe Neo 资源路径；因此没有对该文件做无变化提交。设置默认值生成器仍以 `settings.yaml` 为来源。
+
+### 7.4 有意保留的上游名称
+
+`NOTICE`、`LICENSE.JOE-NEXT`、上游文档/测试归档目录，以及源码导入工作流中用于定位固定上游仓库和 commit 的 Joe Next 字样，属于来源、许可或导入用途，不是主题运行身份，不应机械替换。
+
+### 7.5 本轮检查边界
+
+本轮检查了当前分支完整 Git tree（493 个文件条目，tree 未截断）以及上述关键模板、配置、资源、集成、QA 和 UI 插件文件。由于 GitHub 文件读取接口没有提供针对该非默认分支的一次性全仓内容 grep，本轮**不宣称已经逐字扫描全部 493 个文件**；未读取的源码文件仍可能存在其他遗留字符串。Phase B 全仓身份审计和 Phase C 全量模板源码边界检查仍未完成。
+
+**结论：** 已修复本轮实际定位到的 4 处运行时身份残留；关键 Halo 模板契约在源文件中仍保留。完整全仓旧标识扫描、构建输出 round-trip 和 Halo 运行时验证仍未完成。
