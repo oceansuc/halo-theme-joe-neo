@@ -78,7 +78,7 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 
 ## 7. 当前阶段与执行顺序
 
-当前处于**阶段 3 工程基础设施与构建兼容性验证**。截至 2027-01-01，官方 Halo Vite 插件 parser adapter V2、最小 Vite fixture，以及 Joe Next 固定源码 commit 的完整 Astro 生产构建和可重复构建均已通过。Halo 2.28.1 运行时验收仍待完成。
+当前处于**阶段 3 工程基础设施与构建兼容性验证**。截至 2027-01-01，官方 Halo Vite 插件 parser adapter V2、最小 Vite fixture、Joe Next 固定源码 commit 的完整 Astro 生产构建/可重复构建，以及 Halo 2.28.1 临时实例的核心路由与三个官方插件运行时 fragment 验收均已通过。
 
 ### 已完成的隔离验证
 
@@ -94,9 +94,15 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 - Joe Next 固定 commit `5bf5f47084e261b5de438d124fb7f7a82641dddd` 的 Astro 检查、测试、完整生产构建和主题打包通过。
 - Joe Next 20/20 页面输出、20/20 parser round-trip、118/118 public 资源字节级复制、189 个构建资源和 Halo 主题资源路径检查通过。
 - 两次干净构建的 templates 文件及 ZIP 解包后完整文件清单 SHA-256 完全一致。
+- Halo 2.28.1 真实安装并启用 Joe Next 1.0.5 测试主题，主题 JSON 配置保存 API 原样写回/回读相等。
+- PluginLinks 2.6.0、PluginMoments 1.20.1、PluginPhotos 2.2.1 的 JAR SHA-256 校验、安装及 STARTED 状态通过。
+- 创建真实 Link、Moment、Photo 扩展数据，三个插件的五个页面路由均返回 200，页面内容断言通过。
+- 通过临时测试包移除五个主题同名覆盖模板，验证插件 JAR 自带模板真实调用 Joe Next layout.html fragment；五个页面均输出 id=Joe 和 joe_plugin_page 标记。
+- 核心页面、分类/标签/作者详情、自定义页面和 404 路由通过；主题资源失败、非预期同源 HTTP 失败、同源请求失败和 JavaScript pageerror 均为 0。
 - 证据报告：
   - [阶段 3 Parser 适配器固化与最小 Vite fixture 验证](./11-phase-3-parser-adapter-hardening.md)
   - [阶段 3 Joe Next 全量 Astro 生产构建与可重复构建验证](./12-joe-next-astro-full-build-validation.md)
+  - [阶段 3 Halo 2.28.1 实际运行与插件 Fragment 验收](./13-halo-2.28.1-runtime-and-plugin-fragment-validation.md)
 
 ### 阶段 3 任务状态
 
@@ -108,25 +114,22 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 | 4 | 验证 Thymeleaf fragment 独立输出 | 已完成 | layout.html fragment 保留；最小 fixture fragment 独立输出 |
 | 5 | 验证 public/assets、资源路径和产物完整性 | 已完成 | public 118/118 byte-identical；资源路径零缺失；包结构通过 |
 | 6 | 完整生产构建和可重复构建检查 | 已完成 | 两次 clean Astro build；模板与包解压内容 SHA-256 清单一致；Joe Next 模板 parser round-trip 20/20 |
-| 7 | Halo 2.28.1 实际安装、启用和页面渲染 | 待执行 | 下一项；需在独立临时 Halo 环境完成 |
-| 8 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | 必须等 Halo 运行验收和正式源码/许可审计通过 |
+| 7 | Halo 2.28.1 实际安装、启用、核心路由和插件 JAR fallback fragment | 已完成 | 临时 H2 实例；三个官方插件均 STARTED；五个 JAR 自带模板 fragment 页面真实渲染 |
+| 8 | Joe Next 自身插件覆盖模板、公开 RSS 朋友圈、设置修改效果及用户交互回归 | 待完成 | 不同于 JAR fallback fragment，尚未运行验收 |
+| 9 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | 仍需完成剩余插件覆盖分支、交互/缓存回归及正式源码/许可证审计 |
 
-### 下一项执行要求：Halo 2.28.1 实际运行验收
+### 下一项执行要求：补齐 Halo 插件覆盖分支与关键交互回归
 
-下一项进入**隔离 Halo 2.28.1 实际运行验收**。使用本轮生成的固定 Joe Next 主题包，不接入用户生产站点，也不把该主题包视为 Joe Neo 发布物。
+Halo 2.28.1 基础运行和第三方 JAR fallback fragment 已通过。下一项仍在隔离环境执行：
 
-验收至少包括：
+1. 使用未删除五个主题覆盖模板的标准 Joe Next ZIP，再跑 PluginLinks、PluginMoments、PluginPhotos 的真实数据路由，分别验证主题自己的 links/moments/moment/photos/photo 模板覆盖分支。
+2. 为 PluginLinks 配置公开 RSS 订阅并创建/抓取测试 feed，验证 page_friends.html 的真实 RSS 条目展示；若外部 feed 请求无法稳定控制，使用可复现本地测试源或明确记录阻塞。
+3. 修改主题一个明确设置字段，调用 Halo 保存 API，重读确认新值，并用前台 DOM/样式断言验证效果，测试后恢复原值。
+4. 补充 Halo 原生评论提交、搜索等关键交互；点赞/收藏仅在主题和 Halo 插件实际提供该能力时纳入。
+5. 开启 Thymeleaf 模板缓存后再次执行核心与插件路由 smoke test。
+6. 对所有测试保留固定插件版本、JAR 哈希、真实数据输入、路由、HTTP 状态、浏览器错误、截图和容器日志。
 
-1. 在临时容器和临时数据库启动 Halo 2.28.1。
-2. 通过 Halo Console API 安装并启用 Joe Next 主题包，确认主题设置定义可读取。
-3. 对首页、归档、分类、标签、文章、作者、自定义页面和 404 执行真实路由 smoke test。
-4. 用固定官方插件版本安装适合本主题的插件，验证 PluginLinks、PluginMoments、PluginPhotos 页面真实数据分支。
-5. 重点验证第三方插件实际调用 `layout.html` 的运行时 Thymeleaf fragment，不能只做静态模板文本检查。
-6. 验证资源 HTTP 状态、服务端 Thymeleaf/SpringEL 错误、Console 404 来源和 JavaScript pageerror。
-7. 继续补充主题设置读取/保存、Halo 原生评论、搜索等关键交互测试；未执行项目单独记录。
-8. 记录插件版本、JAR SHA-256、路由、HTTP 状态、浏览器错误、截图和 Halo 容器日志。
-
-在 Halo 2.28.1 实际安装、启用和运行验收通过前，不导入 Joe Next 正式主题源码、不修改 main、不移除旧构建链、不开始功能重写。
+只有剩余运行时回归和正式源码/许可证审计完成后，才制定 Joe Next 正式源码接入计划。在此之前不修改 main、不导入正式源码、不移除旧构建链。
 
 
 ## 8. 许可证与来源审查
