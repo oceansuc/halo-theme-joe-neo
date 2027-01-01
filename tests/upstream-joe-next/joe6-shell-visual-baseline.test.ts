@@ -67,6 +67,18 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(fallback, /assetUrl\("images\/default_thumbnail\.png"\)/);
   });
 
+  it("renders accessible pagination with a bounded page window and disabled edge states", () => {
+    const pagination = read("src/components/list/Pagination.astro");
+    const styles = read("src/styles/components/pagination.css");
+    assert.match(pagination, /<nav aria-label="分页"/);
+    assert.match(pagination, /th:each="n : \$\{#numbers\.sequence\(winStart, winEnd\)\}"/);
+    assert.match(pagination, /aria-current=\$\{n == .*?\? 'page' : null\}/);
+    assert.match(pagination, /hasPrevious\(\) \? '' : 'disabled'/);
+    assert.match(pagination, /hasNext\(\) \? '' : 'disabled'/);
+    assert.match(styles, /&\.active[\s\S]*?background: var\(--theme-solid\)/);
+    assert.match(styles, /&\.disabled[\s\S]*?pointer-events: none/);
+  });
+
   it("preserves Joe6 mobile drawer dimensions and card spacing", () => {
     const header = read("src/styles/layout/header.css");
     assert.match(header, /\.joe_header__slideout[\s\S]*?width: 78%;[\s\S]*?max-width: 480px;/);
