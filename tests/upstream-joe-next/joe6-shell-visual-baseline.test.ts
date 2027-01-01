@@ -59,6 +59,15 @@ describe("Joe6 global shell visual baseline", () => {
     assert.ok(styles.includes("gap: 12px 36px;"));
   });
 
+  it("hides floating actions while the footer is in view to prevent overlap", () => {
+    const actions = read("src/scripts/features/actions.ts");
+    const styles = read("src/styles/components/action.css");
+    assert.match(actions, /function initFooterAvoidance/);
+    assert.match(actions, /new IntersectionObserver/);
+    assert.match(actions, /entry\\.isIntersecting/);
+    assert.match(styles, /\\.joe_action\\.joe_action--footer-visible[\\s\\S]*?opacity: 0;[\\s\\S]*?visibility: hidden;[\\s\\S]*?pointer-events: none;/);
+  });
+
   it("keeps desktop dropdown and nested submenu geometry aligned with Joe6", () => {
     const header = read("src/styles/layout/header.css");
     assert.match(header, /\.joe_dropdown__menu[\s\S]*?min-width: 90px;[\s\S]*?max-width: 200px;/);
