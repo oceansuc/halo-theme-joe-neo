@@ -208,6 +208,8 @@ changedThemeConfig.post.toc_mobile = true;
 changedThemeConfig.post.related_cards = true;
 changedThemeConfig.post.progress = true;
 changedThemeConfig.post.copyable = true;
+changedThemeConfig.post.copy_notice = true;
+changedThemeConfig.post.copy_notice_text = "\n\n本文标题：{postTitle}\n作者：{postAuthor}\n链接：{postUrl}";
 // Enable representative footer content in the isolated Halo fixture so screenshots
 // cover the expanded information layer, not only the copyright bar.
 changedThemeConfig.footer ??= {};
@@ -582,6 +584,23 @@ await page.locator(".joe_detail__article #post-inner").evaluate((root) => {
   mermaid.textContent = "graph LR";
   root.append(iframe, video, mermaid);
 });
+const copyrightCopy = await page.locator(".joe_detail__article").evaluate((article) => {
+  const paragraph = article.querySelector("#post-inner p");
+  const range = document.createRange();
+  range.selectNodeContents(paragraph);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  const clipboardData = new DataTransfer();
+  const event = new ClipboardEvent("copy", { bubbles: true, cancelable: true, clipboardData });
+  article.dispatchEvent(event);
+  return { prevented: event.defaultPrevented, text: clipboardData.getData("text/plain") };
+});
+assert.equal(copyrightCopy.prevented, true, "Article copy should append the configured copyright notice");
+assert.ok(copyrightCopy.text.includes("Joe Neo Halo 2.28.1 Smoke Post"), "Copyright template should resolve the immersive article title");
+assert.ok(copyrightCopy.text.includes("Administrator"), "Copyright template should resolve the immersive article author");
+assert.ok(copyrightCopy.text.includes(postPath), "Copyright template should resolve the current article URL");
+
 const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
   const read = (selector) => {
     const element = article.querySelector(selector);
@@ -683,7 +702,7 @@ await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { copyrightCopy, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
