@@ -545,6 +545,8 @@ if (enableInteractionFixtures) {
   // Comment Widget: Halo replaces <halo-comment> with an extension-point host and the plugin mounts its widget there.
   const commentHost = page.locator("#comment-content-halo-run-Post-joe-neo-smoke-post");
   await commentHost.waitFor({ state: "attached", timeout: 30_000 });
+  // The Comment Widget mounts lazily on intersection; bring the host into the viewport first.
+  await commentHost.scrollIntoViewIfNeeded();
   const commentWidget = commentHost.locator("comment-widget");
   await commentWidget.waitFor({ state: "attached", timeout: 30_000 });
   const contentEditor = page.locator("comment-widget").locator("comment-form").locator("base-form").locator("comment-editor").locator('[contenteditable="true"]');
