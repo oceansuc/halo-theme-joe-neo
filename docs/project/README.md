@@ -7,7 +7,7 @@
 1. [项目立项书](./01-project-charter.md)
 2. [技术架构设计任务书](./02-architecture-design-task.md)
 3. [阶段验收标准](./03-stage-acceptance-criteria.md)
-4. [源码基础选择与继承策略（Joe Next 为主，Joe6 为辅）](./10-source-baseline-decision.md)
+4. [源码基础选择与继承策略（Joe Next 工程基础，Joe6 视觉基准）](./10-source-baseline-decision.md)
 
 ## 源码审计交付物
 
@@ -34,13 +34,19 @@
 
 ## 当前执行状态
 
-- 阶段 0：立项决策已确认；源码基础为 Joe Next 主线、Joe6 辅助参考。
+- 阶段 0：立项决策已确认；Joe Next 是工程源码基础，Joe6 是权威视觉设计参考。
 - 阶段 1：已有静态源码审计交付物；其原有 Joe6 基线结论不代表 Joe Next 已完成源码审计。
 - 阶段 2：架构设计已批准；Joe Next Astro/Vite 结构、Halo Thymeleaf 运行时边界和构建策略已形成独立决策。
 - 阶段 3：官方 Halo Vite 插件 v1.0.3 parser adapter V2、最小 Vite fixture、Joe Next 固定 commit 的完整 Astro 构建/可重复构建，以及 Halo 2.28.1 的插件模板、RSS、设置和交互回归均已有成功基线。点赞仍保留一条 `net::ERR_ABORTED` 诊断事件，详见阶段 3 报告。
 - 源码授权核实：项目所有者已明确表示相关来源与授权核实已自行完成，不再重复开展该项核实。第 15 号文件保留为当时的历史初审记录；后续接入按所有者已确认的授权结论落地必要声明。
-- 阶段 4：固定 Joe Next commit 的源码快照已导入；Joe Neo 身份隔离核心配置已修改。Phase C 模板/资源边界审计、Phase D 双次 clean build 与包内声明检查、Phase E Halo 2.28.1 Thymeleaf cache enabled 运行回归、Phase F 最终审计均已通过。未合并 main、未发布；详见第 16、19、20 号报告。
+- 阶段 4：固定 Joe Next commit 的源码快照已导入；Phase A–F 源码接入和发布包准备门禁通过。未合并 main、未发布；详见第 16、19、20 号报告。
+- 阶段 5：已创建 `phase-5/feature-development`；以 Joe6 视觉基准开展全局设计 token 对齐，首批修正默认主题色、字体、圆角、页面背景纹理，并将 Halo 主题版本统一为 1.0.0。后续功能按 Joe6 功能清单和回归标准逐项实现。
 
 **重要验收边界：** Phase 4 的构建和运行时验证已针对 Joe Neo 最终主题身份及安装包执行。Phase F 通过表示工程接入和发布包准备门禁完成，不代表已合并到 main 或正式发布；也不等同于针对全部第三方资产/依赖完成 SBOM 或逐项法律审查。
 
 源码基础选择以 [源码基础选择与继承策略](./10-source-baseline-decision.md) 为准；正式接入顺序以 [源码接入实施方案](./16-formal-source-integration-plan.md) 为准。
+
+
+## Phase 5 开发记录
+
+21. [Phase 5 功能开发与 Joe6 视觉基准](./21-phase-5-feature-development.md)
