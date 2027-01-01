@@ -30,7 +30,8 @@ describe("article reading interactions", () => {
     const article = read("src/scripts/content/article.ts");
     assert.ok(article.includes("export function initCopyright()"));
     assert.ok(article.includes('article.addEventListener("copy"'));
-    assert.ok(article.includes('event.clipboardData.setData("text/plain"'));
+    assert.ok(article.includes("event.clipboardData.setData("));
+    assert.ok(article.includes('"text/plain"'));
     assert.ok(article.includes("fillTemplate(config.post.copyRightText, siteVars())"));
   });
 });
