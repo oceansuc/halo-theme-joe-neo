@@ -27,7 +27,7 @@ function highlightCurrentMenu(): void {
     try {
       const url = new URL(href, location.origin);
       if (url.origin !== location.origin) return false;
-      const path = url.pathname.replace(/\\/$/, "") || "/";
+      const path = url.pathname.replace(/\/$/, "") || "/";
       return path === "/"
         ? pathname === "/"
         : pathname === path || pathname.startsWith(`${path}/`);
