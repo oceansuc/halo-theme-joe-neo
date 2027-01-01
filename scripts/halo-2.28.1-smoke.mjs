@@ -210,6 +210,29 @@ await installPlugin("PluginPhotos", "plugin-photos-2.2.1.jar", "2.2.1");
 await installPlugin("PluginSearchWidget", "plugin-search-widget-1.8.0.jar", "1.8.0");
 await installPlugin("PluginCommentWidget", "plugin-comment-widget-3.6.0.jar", "3.6.0");
 
+if (enableInteractionFixtures) {
+  // Halo's global comment setting must be enabled before the theme dialect exposes halo-comment.
+  const systemConfigApiBase = baseUrl + "/apis/console.api.halo.run/v1alpha1";
+  const systemCommentUrl = systemConfigApiBase + "/systemconfigs/comment";
+  const systemCommentHeaders = { Authorization: auth, Accept: "application/json", "Content-Type": "application/json" };
+  const commentSystemConfig = await request(systemCommentUrl, { headers: systemCommentHeaders });
+  const enabledCommentSystemConfig = { ...(commentSystemConfig.data ?? {}), enable: true, systemUserOnly: false };
+  await request(systemCommentUrl, {
+    method: "PUT",
+    headers: systemCommentHeaders,
+    body: JSON.stringify(enabledCommentSystemConfig),
+  });
+  let commentSystemReadback = null;
+  const commentSystemDeadline = Date.now() + 15_000;
+  while (Date.now() < commentSystemDeadline) {
+    commentSystemReadback = await request(systemCommentUrl, { headers: systemCommentHeaders });
+    if (commentSystemReadback.data?.enable === true) break;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  assert.equal(commentSystemReadback.data?.enable, true, "Halo global comment setting did not persist");
+  console.log("Halo global comment setting enabled for temporary runtime regression");
+}
+
 if (enableRssFixture) {
   assert.ok(rssFeedUrl, "RSS_FEED_URL is required when ENABLE_RSS_FIXTURE=true");
   const pluginLinksConfig = await adminRequest("/plugins/PluginLinks/json-config");
@@ -519,8 +542,10 @@ if (enableInteractionFixtures) {
   interactionReport.upvote = { requestAccepted: true, status: upvoteResponse.status(), target: "posts/joe-neo-smoke-post" };
   console.log("Bookmark toggle and Halo upvote interaction passed");
 
-  // Comment Widget: complete the anonymous form in its nested Shadow DOM and wait for the real API write.
-  const commentWidget = page.locator("comment-widget");
+  // Comment Widget: Halo replaces <halo-comment> with an extension-point host and the plugin mounts its widget there.
+  const commentHost = page.locator("#comment-content-halo-run-Post-joe-neo-smoke-post");
+  await commentHost.waitFor({ state: "attached", timeout: 30_000 });
+  const commentWidget = commentHost.locator("comment-widget");
   await commentWidget.waitFor({ state: "attached", timeout: 30_000 });
   const contentEditor = page.locator("comment-widget").locator("comment-form").locator("base-form").locator("comment-editor").locator('[contenteditable="true"]');
   await contentEditor.waitFor({ state: "visible", timeout: 30_000 });
