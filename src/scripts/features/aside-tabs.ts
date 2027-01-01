@@ -4,7 +4,7 @@
  */
 import { $$ } from "../core/dom";
 
-const KEY = "joe-next:aside-tab";
+const KEY = "joe-neo:aside-tab";
 
 export function initAsideTabs(): void {
   $$<HTMLElement>("[data-joe-aside-tabs]").forEach((box) => {
