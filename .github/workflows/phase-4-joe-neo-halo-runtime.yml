@@ -1,9 +1,9 @@
-name: Phase 4 - Joe Neo Halo 2.28.1 runtime regression
+name: Phase 5 - Joe Neo Halo 2.28.1 runtime regression
 
 on:
   push:
     branches:
-      - phase-4/source-integration-plan
+      - phase-5/feature-development
     paths:
       - ".github/workflows/phase-4-joe-neo-halo-runtime.yml"
       - "src/**"
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: phase-4/source-integration-plan
+          ref: phase-5/feature-development
       - uses: actions/setup-node@v5
         with:
           node-version: "22.23.4"
