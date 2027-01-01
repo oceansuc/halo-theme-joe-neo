@@ -4,7 +4,7 @@
 - 目标分支：`phase-4/source-integration-plan`
 - 源码基线：`acanyo/theme-joe-next@5bf5f47084e261b5de438d124fb7f7a82641dddd`
 - Halo 验收目标：`2.28.1`
-- 状态：**Phase A 完成；Phase B 核心身份配置已修改但全仓验收未完成；Phase C 已完成页面入口清单、四个自定义页面映射及关键 Halo fragment / inline script / Thymeleaf 结构源码核对，运行验证暂缓**
+- 状态：**Phase A 完成；Phase B 核心身份配置已修改但全仓验收未完成；Phase C 已完成页面入口、Halo 特殊结构、Astro 输入/输出及默认打包边界静态核对；发现并修复根 LICENSE 未进入默认主题包的问题，构建与运行验证暂缓**
 - 前置说明：项目所有者已明确表示源码来源及授权核实已自行完成，本方案不重复开展该项核实。实际接入时仍应按所有者确认的许可条件保留必要的 LICENSE、NOTICE、署名及修改说明。
 
 ## 1. 接入目标
@@ -149,6 +149,6 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 
 - Phase A：固定源码快照导入完成并复核。
 - Phase B：主题元数据、设置 ID、资源 base、Node 包名、UI 插件组件标识和作者天气本地存储命名空间已修改；本轮另修正 4 处运行时旧标识。全仓逐文件扫描及最终验收仍未完成。
-- Phase C：恢复 Astro 配置所需的 4 个 integration 文件、package scripts 引用的维护脚本，并修正测试脚本路径；复核关键 Thymeleaf 布局/Head/inline JavaScript 边界；修正 4 处运行时旧标识。57 个唯一 settings 资源路径及 4 个自定义页面源文件均找到对应文件。源码/样式 272 个文件的旧标识扫描已完成，命中的运行时身份残留已修复；20 个页面入口及四个自定义页面映射已完成源码级核对；输出模板无损验证仍未完成。
+- Phase C：恢复 Astro 配置所需的 4 个 integration 文件、package scripts 引用的维护脚本，并修正测试脚本路径；复核关键 Thymeleaf 布局/Head/inline JavaScript 边界；修正 4 处运行时旧标识。57 个唯一 settings 资源路径及 4 个自定义页面源文件均找到对应文件。源码/样式 272 个文件的旧标识扫描已完成，命中的运行时身份残留已修复；20 个页面入口及四个自定义页面映射已完成源码级核对；Astro 输出目录、public 资源和 UI plugin 输出边界已静态核对；已补齐默认主题 ZIP 会遗漏的根 LICENSE。输出模板无损、完整 UI plugin 产物及最终 ZIP 仍未验证。
 - 按用户要求，完整构建、自动化测试和 Halo 2.28.1 运行验证暂缓；未标记为通过。
-- 下一步：继续 Phase C 的资源路径与 Astro 构建输入边界静态交叉检查；运行验证可在用户决定恢复时再执行。
+- 下一步：用户允许恢复运行验证后，执行 clean install、Astro/UI 构建、ZIP 内容检查及 Halo 2.28.1 最终包回归；在此之前不将 Phase C 标记为最终通过。
