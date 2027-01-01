@@ -1,0 +1,66 @@
+name: Phase 4 - import pinned Joe Next source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: phase-4/source-integration-plan
+          fetch-depth: 0
+
+      - name: Import pinned source snapshot without overwriting project work
+        shell: bash
+        run: |
+          set -euo pipefail
+          UPSTREAM_SHA="5bf5f47084e261b5de438d124fb7f7a82641dddd"
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          curl -fsSL "https://github.com/acanyo/theme-joe-next/archive/${UPSTREAM_SHA}.tar.gz" -o "$TMP/source.tar.gz"
+          mkdir "$TMP/source"
+          tar -xzf "$TMP/source.tar.gz" --strip-components=1 -C "$TMP/source"
+
+          # Preserve existing project docs, tests, scripts and workflows.
+          mkdir -p docs/upstream-joe-next tests/upstream-joe-next
+          cp -a "$TMP/source/docs/." docs/upstream-joe-next/
+          cp -a "$TMP/source/tests/." tests/upstream-joe-next/
+          cp "$TMP/source/README.md" docs/upstream-joe-next/README.md
+          cp "$TMP/source/LICENSE" LICENSE.JOE-NEXT
+
+          # Import the actual theme source and build inputs. Refuse collisions
+          # rather than silently replacing files already owned by Joe Neo.
+          for path in src public templates ui-plugin; do
+            if [ -e "$path" ]; then
+              echo "::error::Refusing to overwrite existing path: $path"
+              exit 1
+            fi
+            if [ -e "$TMP/source/$path" ]; then
+              cp -a "$TMP/source/$path" "$path"
+            fi
+          done
+
+          for path in .gitignore .nvmrc .prettierignore astro.config.mjs annotation-setting.yaml package.json pnpm-lock.yaml settings.yaml theme.yaml tsconfig.json; do
+            if [ -e "$TMP/source/$path" ]; then
+              if [ -e "$path" ]; then
+                echo "::error::Root-file collision requires manual reconciliation: $path"
+                exit 1
+              fi
+              cp -a "$TMP/source/$path" "$path"
+            fi
+          done
+
+          echo "Pinned source: acanyo/theme-joe-next@${UPSTREAM_SHA}" > SOURCE-BASELINE.txt
+          echo "Upstream documentation and tests are preserved under docs/upstream-joe-next and tests/upstream-joe-next." >> SOURCE-BASELINE.txt
+          git status --short
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: import pinned Joe Next source baseline"
+          git push origin HEAD:phase-4/source-integration-plan
