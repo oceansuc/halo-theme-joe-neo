@@ -36,5 +36,7 @@ describe("article reading layout", () => {
     assert.ok(script.includes("export function initCodeTheme(): void"));
     assert.ok(script.includes('root.setAttribute("data-color-scheme", scheme)'));
     assert.ok(script.includes('attributeFilter: ["data-mode"]'));
+    const page = readFileSync("src/scripts/pages/post.ts", "utf8");
+    assert.ok(page.includes("initCodeTheme()"));
   });
 });
