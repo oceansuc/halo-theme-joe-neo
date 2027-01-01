@@ -5,8 +5,19 @@ on:
     branches:
       - phase-4/source-integration-plan
     paths:
-      - "scripts/halo-2.28.1-smoke.mjs"
       - ".github/workflows/phase-4-joe-neo-halo-runtime.yml"
+      - "src/**"
+      - "public/**"
+      - "integrations/**"
+      - "ui-plugin/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "astro.config.mjs"
+      - "theme.yaml"
+      - "settings.yaml"
+      - "annotation-setting.yaml"
   workflow_dispatch:
 
 permissions:
