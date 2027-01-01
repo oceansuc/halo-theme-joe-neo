@@ -10,7 +10,7 @@ import { $$ } from "../core/dom";
 import { getThemeConfig } from "../core/config";
 import type { ColorMode } from "../../config/theme-config";
 
-const STORAGE_KEY = "data-mode";
+const STORAGE_KEY = "joe-neo:color-mode";
 
 export function currentMode(): ColorMode {
   return document.documentElement.getAttribute("data-mode") === "dark"
