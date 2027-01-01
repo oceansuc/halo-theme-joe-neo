@@ -202,6 +202,33 @@ changedThemeConfig.appearance ??= {};
 changedThemeConfig.appearance.content_width = changedContentWidth;
 changedThemeConfig.post ??= {};
 changedThemeConfig.post.comments = true;
+// Enable representative footer content in the isolated Halo fixture so screenshots
+// cover the expanded information layer, not only the copyright bar.
+changedThemeConfig.footer ??= {};
+changedThemeConfig.footer.enabled = true;
+changedThemeConfig.footer.uptime = true;
+changedThemeConfig.footer.anniversary = true;
+changedThemeConfig.footer.anniversary_years = 10;
+changedThemeConfig.footer.anniversary_label = "十年之约";
+changedThemeConfig.footer.nav = true;
+changedThemeConfig.footer.nav_social = false;
+changedThemeConfig.footer.nav_groups = [
+  {
+    title: "站点导航",
+    links: [
+      { name: "文章归档", url: "/archives" },
+      { name: "全部分类", url: "/categories" },
+      { name: "全部标签", url: "/tags" },
+    ],
+  },
+  {
+    title: "相关项目",
+    links: [
+      { name: "Halo", url: "https://www.halo.run/" },
+      { name: "Joe Neo", url: "https://github.com/oceansuc/halo-theme-joe-neo" },
+    ],
+  },
+];
 await adminRequest(themeBase + "/json-config", {
   method: "PUT",
   headers: { "Content-Type": "application/json" },
@@ -634,6 +661,10 @@ assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Original theme con
 await page.setViewportSize({ width: 1440, height: 1000 });
 await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
 const desktopFooter = page.locator(".joe_footer");
+const desktopFooterShow = page.locator(".joe_footer__show");
+await desktopFooterShow.waitFor({ state: "visible", timeout: 15_000 });
+assert.ok(await desktopFooterShow.locator(".joe_footer__life").isVisible(), "Desktop footer uptime block should be visible");
+assert.ok(await desktopFooterShow.locator(".joe_footer__nav .groups").isVisible(), "Desktop footer link groups should be visible");
 await desktopFooter.waitFor({ state: "visible", timeout: 15_000 });
 await desktopFooter.scrollIntoViewIfNeeded();
 const desktopFooterLayout = await desktopFooter.evaluate((element) => ({
@@ -649,6 +680,10 @@ await desktopFooter.screenshot({ path: path.join(screenshotDir, "footer-desktop.
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
 const mobileFooter = page.locator(".joe_footer");
+const mobileFooterShow = page.locator(".joe_footer__show");
+await mobileFooterShow.waitFor({ state: "visible", timeout: 15_000 });
+assert.ok(await mobileFooterShow.locator(".joe_footer__life").isVisible(), "Mobile footer uptime block should be visible");
+assert.ok(await mobileFooterShow.locator(".joe_footer__nav .groups").isVisible(), "Mobile footer link groups should be visible");
 await mobileFooter.waitFor({ state: "visible", timeout: 15_000 });
 await mobileFooter.scrollIntoViewIfNeeded();
 const mobileFooterLayout = await mobileFooter.evaluate((element) => ({
@@ -708,7 +743,7 @@ const report = {
   failedRequests,
   pageErrors,
   consoleErrors,
-  footerLayout: { desktop: desktopFooterLayout, mobile: mobileFooterLayout },
+  footerLayout: { desktop: desktopFooterLayout, mobile: mobileFooterLayout, expandedContentVisible: true },
   screenshots: screenshotDir,
 };
 await mkdir(path.dirname(reportPath), { recursive: true });
