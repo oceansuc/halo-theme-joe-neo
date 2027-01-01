@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import postcss from "postcss";
-import cssLayers, { LAYER_ORDER, layerOf } from "../integrations/css-layers.ts";
+import cssLayers, { LAYER_ORDER, layerOf } from "../../integrations/css-layers.ts";
 
 const statement = `@layer ${LAYER_ORDER.join(", ")};`;
 
