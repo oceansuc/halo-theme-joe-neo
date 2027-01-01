@@ -7,10 +7,10 @@ Joe Neo is an independent Halo theme project based on the pinned Joe Next source
 - Theme identity: Joe Neo
 - Theme ID: `theme-joe-neo`
 - Target platform: Halo 2.28.1
-- Current development version: 1.7.0
+- Current development version: 1.0.0
 - Source baseline: `acanyo/theme-joe-next@5bf5f47084e261b5de438d124fb7f7a82641dddd`
 
-The project preserves the upstream Astro-based build and Halo Thymeleaf runtime fragments. The first integration stage focuses on independent theme identity and packaging; visual redesign and unrelated feature changes are out of scope.
+The project uses the pinned Joe Next source as its engineering base and preserves Halo Thymeleaf runtime fragments. Joe6 is the authoritative visual design reference: Joe Neo v1.0.0 must retain Joe6's visual language while implementing features within the Joe Next codebase. The two source trees are not merged.
 
 ## Build
 
