@@ -7,7 +7,7 @@
 import { $, throttle } from "../core/dom";
 import { listen, onCleanup } from "../core/lifecycle";
 
-const HISTORY_KEY = "joe-next:history";
+const HISTORY_KEY = "joe-neo:history";
 const HISTORY_MAX = 30;
 /** 评论组件（PluginCommentWidget）保存访客信息的键 */
 const COMMENT_ACCOUNT_KEY = "halo-comment-custom-account";
@@ -45,8 +45,8 @@ function writeHistory(list: HistoryItem[]): void {
 function resumePosition(): boolean {
   let target: { href?: string; progress?: number } = {};
   try {
-    target = JSON.parse(sessionStorage.getItem("joe-next:resume") ?? "{}");
-    sessionStorage.removeItem("joe-next:resume");
+    target = JSON.parse(sessionStorage.getItem("joe-neo:resume") ?? "{}");
+    sessionStorage.removeItem("joe-neo:resume");
   } catch {
     return false;
   }
