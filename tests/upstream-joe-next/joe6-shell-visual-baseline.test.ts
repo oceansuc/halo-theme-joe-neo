@@ -50,8 +50,8 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(header, /\.joe_dropdown__menu[\s\S]*?min-width: 90px;[\s\S]*?max-width: 200px;/);
     assert.match(header, /\.joe_dropdown__menu[\s\S]*?a[\s\S]*?height: 34px;[\s\S]*?line-height: 34px;[\s\S]*?padding: 0 15px;/);
     assert.match(header, /\.joe_nav_sub[\s\S]*?left: 100%;[\s\S]*?top: 0;[\s\S]*?padding-left: 7px;/);
-    assert.match(header, /\.joe_dropdown__menu[\s\S]*?box-shadow: 0 0 10px rgb\\(0 0 0 \/ 15%\\);/);
-    assert.match(header, /\.joe_nav_sub[\s\S]*?box-shadow: 7px 3px 8px 0 rgb\\(0 0 0 \/ 15%\\);/);
-    assert.match(header, /\.joe_header__above[\s\S]*?box-shadow: 0 2px 10px 0 rgb\\(0 0 0 \/ 20%\\);/);
+    assert.match(header, /\.joe_dropdown__menu[\s\S]*?box-shadow: 0 0 10px rgb\(0 0 0 \/ 15%\);/);
+    assert.match(header, /\.joe_nav_sub[\s\S]*?box-shadow: 7px 3px 8px 0 rgb\(0 0 0 \/ 15%\);/);
+    assert.match(header, /\.joe_header__above[\s\S]*?box-shadow: 0 2px 10px 0 rgb\(0 0 0 \/ 20%\);/);
   });
 });
