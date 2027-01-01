@@ -170,8 +170,14 @@ assert.equal(installed.data?.metadata?.name, "theme-joe-next", "Halo installed a
 console.log("Theme installed:", installed.data.metadata.name);
 
 await adminRequest("/themes/theme-joe-next/activation", { method: "PUT" });
-const active = await adminRequest("/themes/-/activation");
-assert.equal(active.data?.metadata?.name, "theme-joe-next", "Joe Next theme did not become active");
+let active = null;
+const activationDeadline = Date.now() + 30_000;
+while (Date.now() < activationDeadline) {
+  active = await adminRequest("/themes/-/activation");
+  if (active.data?.metadata?.name === "theme-joe-next") break;
+  await new Promise((resolve) => setTimeout(resolve, 750));
+}
+assert.equal(active?.data?.metadata?.name, "theme-joe-next", "Joe Next theme activation did not converge within 30 seconds");
 console.log("Theme activated:", active.data.metadata.name);
 
 const setting = await adminRequest("/themes/theme-joe-next/setting");
