@@ -22,4 +22,11 @@ describe("article reading layout", () => {
     assert.match(article, /\.joe_detail__title, \.joe_post_hero__title/);
     assert.match(article, /\.joe_detail__count \.author \.link, \.joe_post_hero__author a/);
   });
+  it("wraps long article hero titles and keeps narrow reading tables scrollable", () => {
+    const hero = readFileSync("src/styles/pages/post-hero.css", "utf8");
+    const article = readFileSync("src/styles/content/article.css", "utf8");
+    assert.ok(hero.includes("text-wrap: balance;"));
+    assert.ok(hero.includes("overflow-wrap: anywhere;"));
+    assert.match(article, /table\s*\{[\s\S]*?overflow-x: auto;/);
+  });
 });
