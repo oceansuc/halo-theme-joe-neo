@@ -11,6 +11,8 @@
 
 ## 1. Parser 适配方案
 
+- 适配脚本：`scripts/apply-plugin-parser-compat.mjs`
+
 采用隔离 CI 适配，不修改官方上游仓库，也不在 Joe Neo 根工程引入额外 patch 工具：
 
 1. CI checkout 官方插件固定 tag v1.0.3。
