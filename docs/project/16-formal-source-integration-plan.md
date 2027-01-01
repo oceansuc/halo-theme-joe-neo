@@ -4,7 +4,7 @@
 - 目标分支：`phase-4/source-integration-plan`
 - 源码基线：`acanyo/theme-joe-next@5bf5f47084e261b5de438d124fb7f7a82641dddd`
 - Halo 验收目标：`2.28.1`
-- 状态：**Phase A 完成；Phase B 核心身份配置已修改但全仓验收未完成；Phase C 已完成页面入口、Halo 特殊结构、Astro 输入/输出及默认打包边界静态核对；发现并修复根 LICENSE 未进入默认主题包的问题，构建与运行验证暂缓**
+- 状态：**Phase A 完成；Phase B 核心身份隔离已完成关键配置修改，源码身份扫描已覆盖 272 个文件；Phase C 静态边界核对完成；Phase D install/check/test/build/主题包检查通过；Phase E Halo 2.28.1 CI 运行回归通过。完整证据见 [Phase 4 Halo 回归报告](./19-phase-4-halo-2.28.1-runtime-regression.md)**
 - 前置说明：项目所有者已明确表示源码来源及授权核实已自行完成，本方案不重复开展该项核实。实际接入时仍应按所有者确认的许可条件保留必要的 LICENSE、NOTICE、署名及修改说明。
 
 ## 1. 接入目标
@@ -86,6 +86,8 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 
 ### Phase D — 构建、打包和 CI
 
+**状态：通过（2027-01-01，提交 `1876a6abd672f14cd4b1e72b588619d1fa29fa99`）。** Actions #53104960891 中 frozen-lockfile 安装、Astro/UI plugin 类型检查、单元测试、生产构建、生成包内容检查及证据上传全部通过。
+
 - 固定 Node/pnpm/Astro 依赖版本。
 - 执行 clean install、类型检查、单元测试、Astro build。
 - 运行两次独立 clean build，比较模板和安装包文件清单及 SHA-256。
@@ -95,6 +97,8 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 **验收：** 两次构建可重复；安装包结构正确；不存在缺失资源、错误路径或不必要的构建产物。
 
 ### Phase E — Halo 2.28.1 回归
+
+**状态：通过（2027-01-01，Actions #53104960901）。** Joe Neo 安装/激活、设置保存与恢复、18 个页面入口、四个自定义页面、插件模板/fallback、RSS、搜索、收藏/取消收藏、点赞及匿名评论均通过。诊断项（点赞请求生命周期中的一次 `net::ERR_ABORTED`、预期 missing-route 404）详见回归报告。
 
 以真实临时 Halo 实例为准，至少覆盖：
 
@@ -150,5 +154,7 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 - Phase A：固定源码快照导入完成并复核。
 - Phase B：主题元数据、设置 ID、资源 base、Node 包名、UI 插件组件标识和作者天气本地存储命名空间已修改；本轮另修正 4 处运行时旧标识。全仓逐文件扫描及最终验收仍未完成。
 - Phase C：恢复 Astro 配置所需的 4 个 integration 文件、package scripts 引用的维护脚本，并修正测试脚本路径；复核关键 Thymeleaf 布局/Head/inline JavaScript 边界；修正 4 处运行时旧标识。57 个唯一 settings 资源路径及 4 个自定义页面源文件均找到对应文件。源码/样式 272 个文件的旧标识扫描已完成，命中的运行时身份残留已修复；20 个页面入口及四个自定义页面映射已完成源码级核对；Astro 输出目录、public 资源和 UI plugin 输出边界已静态核对；已补齐默认主题 ZIP 会遗漏的根 LICENSE。输出模板无损、完整 UI plugin 产物及最终 ZIP 仍未验证。
-- 按用户要求，完整构建、自动化测试和 Halo 2.28.1 运行验证暂缓；未标记为通过。
-- 下一步：用户允许恢复运行验证后，执行 clean install、Astro/UI 构建、ZIP 内容检查及 Halo 2.28.1 最终包回归；在此之前不将 Phase C 标记为最终通过。
+- Phase D：frozen-lockfile 安装、类型检查、单元测试、Astro/UI plugin/主题包构建及生成包内容检查均已通过。
+- Phase E：Halo 2.28.1 临时实例实际安装与运行回归通过；证据和诊断边界见 [报告 19](./19-phase-4-halo-2.28.1-runtime-regression.md)。
+- Phase C 静态核对已完成；其模板 round-trip 的专项无损断言与构建产物细节仍以实际 build/运行验证结果为准，不扩大为对所有 Thymeleaf 语法组合的形式化证明。
+- 下一步进入 Phase F 发布准备前的最后审计：核对构建产物、打包清单、许可证/NOTICE 和分支状态；仍不修改 `main`、不 merge、不发布。
