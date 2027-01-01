@@ -8,7 +8,7 @@ import {
   metingUrl,
   nextIndex,
   parseLrc,
-} from "../src/scripts/features/music-core.ts";
+} from "../../src/scripts/features/music-core.ts";
 
 describe("parseLrc", () => {
   it("parses timestamps, multiple tags per line and sorts", () => {
