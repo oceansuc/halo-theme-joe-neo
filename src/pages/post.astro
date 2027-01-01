@@ -32,7 +32,7 @@ import "../styles/content/poster.css";
     rel="preload"
     as="image"
     fetchpriority="high"
-    th:if="${(theme.config.post.header_style ?: 'immersive') == 'immersive' and not #strings.isEmpty(post.spec.cover)}"
+    th:if="${(theme.config.post.header_style ?: 'classic') == 'immersive' and not #strings.isEmpty(post.spec.cover)}"
     th:href="${thumbnail.gen(post.spec.cover, 'l')}"
   />
   <PostHero slot="before" />
