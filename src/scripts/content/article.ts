@@ -23,12 +23,16 @@ function siteVars(): Record<string, string> {
     BlogTitle: config.siteTitle,
     BlogUrl: location.origin,
     postUrl: location.href,
-    postTitle: $(".joe_detail__title")?.textContent?.trim() ?? document.title,
+    postTitle:
+      $(".joe_detail")?.dataset.title?.trim() ||
+      $(".joe_detail__title, .joe_post_hero__title")?.textContent?.trim() ||
+      document.title,
     postDescription:
       document.querySelector<HTMLMetaElement>("meta[name=description]")
         ?.content ?? "",
     postAuthor:
-      $(".joe_detail__count .author .link")?.textContent?.trim() ?? "",
+      $(".joe_detail__count .author .link, .joe_post_hero__author a")
+        ?.textContent?.trim() ?? "",
   };
 }
 
