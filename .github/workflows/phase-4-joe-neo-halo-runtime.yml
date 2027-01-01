@@ -15,9 +15,12 @@ on:
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "astro.config.mjs"
-      - "theme.yaml"
-      - "settings.yaml"
-      - "annotation-setting.yaml"
+      - "README.md"
+      - "LICENSE"
+      - "LICENSE.JOE-NEXT"
+      - "NOTICE"
+      - "*.yaml"
+      - "*.yml"
   workflow_dispatch:
 
 permissions:
