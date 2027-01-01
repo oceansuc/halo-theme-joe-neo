@@ -44,4 +44,11 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.joe_footer__show[\s\S]*?flex-direction: column;/);
     assert.match(styles, /:focus-visible/);
   });
+
+  it("keeps desktop dropdown and nested submenu geometry aligned with Joe6", () => {
+    const header = read("src/styles/layout/header.css");
+    assert.match(header, /\.joe_dropdown__menu[\\s\\S]*?min-width: 90px;[\\s\\S]*?max-width: 200px;/);
+    assert.match(header, /\.joe_dropdown__menu[\\s\\S]*?a[\\s\\S]*?height: 34px;[\\s\\S]*?line-height: 34px;[\\s\\S]*?padding: 0 15px;/);
+    assert.match(header, /\.joe_nav_sub[\\s\\S]*?left: 100%;[\\s\\S]*?top: 0;[\\s\\S]*?padding-left: 7px;/);
+  });
 });
