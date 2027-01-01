@@ -7,6 +7,7 @@ on:
       - phase-3/parser-adapter-hardening
     paths:
       - "scripts/halo-2.28.1-smoke.mjs"
+      - "tests/fixtures/plugin-links-rss.xml"
       - ".github/workflows/phase-3-halo-runtime.yml"
 
 permissions:
@@ -75,22 +76,31 @@ jobs:
           curl -fL --retry 3 --connect-timeout 20 \
             https://github.com/halo-sigs/plugin-photos/releases/download/v2.2.1/plugin-photos-2.2.1.jar \
             -o plugin-photos-2.2.1.jar
+          curl -fL --retry 3 --connect-timeout 20 \
+            https://github.com/halo-dev/plugin-search-widget/releases/download/v1.8.0/plugin-search-widget-1.8.0.jar \
+            -o plugin-search-widget-1.8.0.jar
+          curl -fL --retry 3 --connect-timeout 20 \
+            https://github.com/halo-dev/plugin-comment-widget/releases/download/v3.6.0/plugin-comment-widget-3.6.0.jar \
+            -o plugin-comment-widget-3.6.0.jar
           printf '%s  %s\n' \
             b7e7fabae0df37601d8e4181dd380b585994b3d370b3d142b68b6c90bec13d6d plugin-links-2.6.0.jar \
             ac9d6412437d342cc048279361405c931efbeba6450e39088c8af4155ab791b2 plugin-moments-1.20.1.jar \
             a4050392321f170903c7a43bf52f9241579eb217f79c142b33306ef3c1980c plugin-photos-2.2.1.jar \
+            4ada3473c55a1428134f0373fc7069cb6a906ae44582fd5e7319687f7d27cc2d plugin-search-widget-1.8.0.jar \
+            84d231f973080782689a8686bba7540e3715173fac65853378980c12485e54bf plugin-comment-widget-3.6.0.jar \
             | sha256sum -c -
 
       - name: Prepare test package using plugin-owned route templates
         run: |
           mkdir -p /tmp/joe-next-plugin-fallback
           unzip -q artifacts/halo-2.28.1/packages/theme-joe-next-1.0.5.zip -d /tmp/joe-next-plugin-fallback
+          for template in links.html moment.html moments.html photos.html; do test -f "/tmp/joe-next-plugin-fallback/templates/$template"; done
+          test ! -f /tmp/joe-next-plugin-fallback/templates/photo.html
           rm -f \
             /tmp/joe-next-plugin-fallback/templates/links.html \
             /tmp/joe-next-plugin-fallback/templates/moment.html \
             /tmp/joe-next-plugin-fallback/templates/moments.html \
-            /tmp/joe-next-plugin-fallback/templates/photos.html \
-            /tmp/joe-next-plugin-fallback/templates/photo.html
+            /tmp/joe-next-plugin-fallback/templates/photos.html
           (cd /tmp/joe-next-plugin-fallback && zip -qr "$GITHUB_WORKSPACE/artifacts/halo-2.28.1/packages/theme-joe-next-plugin-fragment-test.zip" .)
           test -f /tmp/joe-next-plugin-fallback/templates/layout.html
 
@@ -115,6 +125,8 @@ jobs:
           HALO_REPORT: artifacts/halo-2.28.1/runtime-report.json
           HALO_SCREENSHOTS: artifacts/halo-2.28.1/screenshots
           EXPECT_PLUGIN_FRAGMENT_LAYOUT: "true"
+          ENABLE_RSS_FIXTURE: "false"
+          ENABLE_INTERACTION_FIXTURES: "false"
         run: node scripts/halo-2.28.1-smoke.mjs
 
       - name: Capture Halo container logs
@@ -125,6 +137,47 @@ jobs:
       - name: Stop isolated Halo
         if: always()
         run: docker rm -f halo-2-28-1 || true
+
+      - name: Capture fallback Halo container logs
+        if: always()
+        run: |
+          docker logs halo-2-28-1 > artifacts/halo-2.28.1/halo-fallback-container.log 2>&1 || true
+
+      - name: Stop fallback Halo
+        if: always()
+        run: docker rm -f halo-2-28-1 || true
+
+      - name: Start standard-package Halo 2.28.1 with Thymeleaf cache enabled
+        run: |
+          docker run -d --name halo-2-28-1-standard -p 8091:8090 \
+            -e SPRING_THYMELEAF_CACHE=true \
+            -e JVM_OPTS="-Xmx1g -Xms256m" \
+            halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36 \
+            --halo.security.basic-auth.disabled=false
+
+      - name: Verify standard Joe Next templates, RSS, settings and UI interactions
+        env:
+          HALO_URL: http://127.0.0.1:8091
+          HALO_ADMIN_USER: joe-neo-ci
+          HALO_ADMIN_PASSWORD: JoeNeoCI123!
+          THEME_ZIP: artifacts/halo-2.28.1/packages/theme-joe-next-1.0.5.zip
+          PLUGIN_DIR: artifacts/halo-2.28.1/plugins
+          HALO_REPORT: artifacts/halo-2.28.1/standard-package-report.json
+          HALO_SCREENSHOTS: artifacts/halo-2.28.1/standard-screenshots
+          EXPECT_PLUGIN_FRAGMENT_LAYOUT: "false"
+          ENABLE_RSS_FIXTURE: "true"
+          ENABLE_INTERACTION_FIXTURES: "true"
+          RSS_FEED_URL: https://raw.githubusercontent.com/oceansuc/halo-theme-joe-neo/phase-3/parser-adapter-hardening/tests/fixtures/plugin-links-rss.xml
+        run: node scripts/halo-2.28.1-smoke.mjs
+
+      - name: Capture standard Halo container logs
+        if: always()
+        run: |
+          docker logs halo-2-28-1-standard > artifacts/halo-2.28.1/halo-standard-container.log 2>&1 || true
+
+      - name: Stop standard Halo
+        if: always()
+        run: docker rm -f halo-2-28-1-standard || true
 
       - name: Upload Halo 2.28.1 runtime evidence
         if: always()
