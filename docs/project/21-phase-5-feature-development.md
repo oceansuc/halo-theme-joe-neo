@@ -5,7 +5,7 @@
 - 工程源码：`acanyo/theme-joe-next@5bf5f47084e261b5de438d124fb7f7a82641dddd`
 - 视觉设计基准：`oceansuc/oceansuc-halo-theme-joe6@b4ea360f8ef5cfb6ff9bf70679d330dd198d6d61`
 - 目标 Halo：2.28.1
-- 状态：Phase 5 已启动；首批全局视觉基础适配已提交，等待 CI 与运行回归。
+- 状态：Batch 1 已通过 CI 与 Halo 2.28.1 运行回归；Batch 2 首轮 Header、导航、移动端抽屉、侧栏和 Footer 改进已提交，等待新一轮 CI 验证。
 
 ## 1. 本阶段约束
 
@@ -36,7 +36,7 @@
 
 ### Batch 1 — 全局视觉基础
 
-**本批已修改，CI/运行回归待确认。**
+**本批已完成基础实现并通过 CI 与 Halo 2.28.1 运行回归。**
 
 - `src/styles/base/tokens.css`：字体栈、主要文本层级、圆角、暗色底色/文本/边框色和 notice 默认色向 Joe6 对齐。
 - `settings.yaml`：浅色默认主题色改为 `#1A73E8`，暗色默认主题色改为 `#6D6969`，设置页分组强调色统一为 Joe6 蓝色。
