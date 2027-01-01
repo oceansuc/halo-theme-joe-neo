@@ -564,10 +564,30 @@
 
 .joe_header__above-slideicon {
   display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
   cursor: pointer;
-  width: 20px;
-  height: 20px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--text-regular);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--theme-text);
+    background: var(--tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-text);
+    outline-offset: 2px;
+  }
 }
 
 .joe_header__above {
@@ -1075,7 +1095,7 @@
   }
 
   .joe_header__above-slideicon {
-    display: block;
+    display: flex;
   }
 
   .joe_header__searchout {
