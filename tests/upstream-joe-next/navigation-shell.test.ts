@@ -48,4 +48,10 @@ describe("global navigation shell", () => {
     assert.match(dropdown, /event\.key === "Escape"/);
     assert.match(dropdown, /dropdown\.addEventListener\("focusout"/);
   });
+  it("waits for the mobile drawer transition before capturing runtime screenshots", () => {
+    const smoke = read("scripts/halo-2.28.1-smoke.mjs");
+    assert.match(smoke, /waitForFunction\(\(\) =>[\s\S]*?Math\.abs\(rect\.left\) <= 1[\s\S]*?Math\.abs\(translateX\) <= 1/);
+    assert.match(smoke, /Mobile drawer width should match Joe6 baseline/);
+  });
+
 });
