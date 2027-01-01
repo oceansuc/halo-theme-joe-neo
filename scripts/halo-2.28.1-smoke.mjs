@@ -658,6 +658,10 @@ assert.ok(await desktopFooterShow.locator(".joe_footer__life").isVisible(), "Des
 assert.ok(await desktopFooterShow.locator(".joe_footer__nav .groups").isVisible(), "Desktop footer link groups should be visible");
 await desktopFooter.waitFor({ state: "visible", timeout: 15_000 });
 await desktopFooter.scrollIntoViewIfNeeded();
+await page.waitForFunction(() => {
+  const actions = document.querySelector(".joe_action");
+  return !actions || Number.parseFloat(getComputedStyle(actions).opacity) <= 0.02;
+}, { timeout: 5000 });
 const desktopFooterLayout = await desktopFooter.evaluate((element) => ({
   width: element.getBoundingClientRect().width,
   scrollWidth: element.scrollWidth,
@@ -677,6 +681,10 @@ assert.ok(await mobileFooterShow.locator(".joe_footer__life").isVisible(), "Mobi
 assert.ok(await mobileFooterShow.locator(".joe_footer__nav .groups").isVisible(), "Mobile footer link groups should be visible");
 await mobileFooter.waitFor({ state: "visible", timeout: 15_000 });
 await mobileFooter.scrollIntoViewIfNeeded();
+await page.waitForFunction(() => {
+  const actions = document.querySelector(".joe_action");
+  return !actions || Number.parseFloat(getComputedStyle(actions).opacity) <= 0.02;
+}, { timeout: 5000 });
 const mobileFooterLayout = await mobileFooter.evaluate((element) => ({
   width: element.getBoundingClientRect().width,
   scrollWidth: element.scrollWidth,
