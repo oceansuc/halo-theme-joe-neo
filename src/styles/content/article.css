@@ -408,7 +408,7 @@
   .mermaid {
     margin: 10px 0;
     padding: 10px;
-    background: #f9f9f9;
+    background: var(--fill-base);
     border-radius: var(--radius-inner);
 
     svg {
