@@ -647,6 +647,32 @@ if (enableInteractionFixtures) {
   console.log("Comment Widget submitted anonymous fixture comment");
 }
 
+// Capture deterministic desktop dropdown states using the production navigation structure.
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+const desktopNav = page.locator(".joe_header__above-nav");
+await desktopNav.waitFor({ state: "visible", timeout: 15_000 });
+await desktopNav.evaluate((nav) => {
+  const dropdown = document.createElement("div");
+  dropdown.className = "joe_dropdown active";
+  dropdown.dataset.joeVisualFixture = "true";
+  dropdown.innerHTML = '<div class="joe_dropdown__link"><a class="item" href="#">回归菜单</a><button class="joe_dropdown__toggle" type="button" aria-expanded="true" aria-label="回归菜单子菜单">⌄</button></div><ul class="joe_dropdown__menu"><li><a class="item" href="#">一级菜单项</a></li><li class="joe_nav_sub-li"><a class="item" href="#">二级菜单项　›</a><ol class="joe_nav_sub"><li><a class="item" href="#">三级菜单项</a></li></ol></li></ul>';
+  nav.append(dropdown);
+});
+const dropdownFixture = page.locator("[data-joe-visual-fixture]");
+await dropdownFixture.waitFor({ state: "visible", timeout: 5_000 });
+await page.waitForFunction(() => {
+  const menu = document.querySelector("[data-joe-visual-fixture] .joe_dropdown__menu");
+  return Boolean(menu && getComputedStyle(menu).visibility === "visible" && Number.parseFloat(getComputedStyle(menu).opacity) > 0.98);
+}, null, { timeout: 5_000 });
+await page.screenshot({ path: path.join(screenshotDir, "header-dropdown.png"), fullPage: false });
+await dropdownFixture.locator(".joe_nav_sub-li").hover();
+await page.waitForFunction(() => {
+  const menu = document.querySelector("[data-joe-visual-fixture] .joe_nav_sub");
+  return Boolean(menu && getComputedStyle(menu).visibility === "visible" && Number.parseFloat(getComputedStyle(menu).opacity) > 0.98);
+}, null, { timeout: 5_000 });
+await page.screenshot({ path: path.join(screenshotDir, "header-nested-dropdown.png"), fullPage: false });
+
 // Capture the complete desktop footer independently so its information density and wrapping
 // can be reviewed without scaling the full-page home screenshot.
 await page.setViewportSize({ width: 1440, height: 1000 });
@@ -661,7 +687,7 @@ await desktopFooter.scrollIntoViewIfNeeded();
 await page.waitForFunction(() => {
   const actions = document.querySelector(".joe_action");
   return !actions || Number.parseFloat(getComputedStyle(actions).opacity) <= 0.02;
-}, { timeout: 5000 });
+}, null, { timeout: 5000 });
 const desktopFooterLayout = await desktopFooter.evaluate((element) => ({
   width: element.getBoundingClientRect().width,
   scrollWidth: element.scrollWidth,
@@ -684,7 +710,7 @@ await mobileFooter.scrollIntoViewIfNeeded();
 await page.waitForFunction(() => {
   const actions = document.querySelector(".joe_action");
   return !actions || Number.parseFloat(getComputedStyle(actions).opacity) <= 0.02;
-}, { timeout: 5000 });
+}, null, { timeout: 5000 });
 const mobileFooterLayout = await mobileFooter.evaluate((element) => ({
   width: element.getBoundingClientRect().width,
   scrollWidth: element.scrollWidth,
