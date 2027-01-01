@@ -7,7 +7,7 @@ import modulePreload from "./integrations/module-preload.ts";
 
 // base 必须与 theme.yaml 的 metadata.name 一致（Halo 主题静态资源路径为 /themes/<name>/assets）
 export default defineConfig({
-  base: "/themes/theme-joe-next",
+  base: "/themes/theme-joe-neo",
   build: {
     assets: "assets",
     format: "file",
