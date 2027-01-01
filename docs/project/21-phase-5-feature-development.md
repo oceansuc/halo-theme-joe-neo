@@ -217,3 +217,10 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - 检查暗色截图时发现 Halo Shiki 代码块使用独立 Shadow DOM，直接覆盖文章 `pre` 样式不能改变实际渲染层。已新增 `initCodeTheme()`，把 Joe Neo 的 `data-mode` 同步为 Shiki 插件监听的 `data-color-scheme`，由插件切换其内置 light/dark theme；Runtime 改为测量实际显示的 Shiki `pre`，等待插件完成主题切换。最新 Runtime `#53159880935` 正在验证。
 - 文末交互继续补充：打赏按钮初始化时明确 `aria-expanded=false`，Enter/Space 可切换、Escape 可关闭；新增单元测试覆盖打赏键盘状态、上一篇/下一篇边界文案、相关文章不重复当前文章且最多 4 项、版权归属和许可协议 fallback。
 - Validation `#53158254461`（文章媒体/目录/明暗模式代码块断言）success；Validation `#53158267002`（文章交互、版权和相关文章测试）success；后续打赏可访问性修改的 Validation `#53158426130` 正在运行。
+#### Shiki 暗色模式集成与最终回归（2027-01-01）
+
+- Halo Shiki 插件的代码块使用 Shadow DOM，且只监听根节点 `data-color-scheme`/dark class，不识别 Joe Neo 的 `data-mode`。现由文章入口 `initCodeTheme()` 将 `data-mode` 同步为 `data-color-scheme`，让插件自身切换已配置的 light/dark Shiki theme；不直接改写 Shadow DOM 内部主题。
+- 首轮探测曾错误测量隐藏的 slotted fallback `pre`，现已改为测量实际显示的 `shiki-code-simple-variant pre`，确认代码块确实切换到 Shiki dark theme。
+- 最新 Validation `#53159894186` success；Halo Runtime `#53159880935` success；artifact `18410190772`。
+- 实测浅色代码背景 `rgb(255, 255, 255)`，暗色代码背景 `rgb(36, 41, 46)`；Shiki variant 的 color-scheme 为 dark。Mermaid 暗色背景为 `rgb(48, 48, 48)`。
+- 文章媒体、目录、移动端溢出和暗色代码块均通过；Runtime 全流程的 Halo 安装、页面路由、搜索、书签、点赞、评论回归也通过。已检查桌面、移动端和暗色文章截图，代码块暗色样式现已正常。
