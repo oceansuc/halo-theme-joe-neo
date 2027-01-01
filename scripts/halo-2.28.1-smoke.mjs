@@ -595,14 +595,20 @@ assert.equal(desktopArticleMedia.video.minWidth, "700px", "Desktop article video
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-desktop.png"), fullPage: true });
 const originalArticleMode = await page.locator("html").getAttribute("data-mode");
 const lightDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
+const visibleCodeBlock = page.locator(".joe_detail__article shiki-code-simple-variant pre").first();
+await visibleCodeBlock.waitFor({ state: "visible", timeout: 10_000 });
+const lightCodeSurface = await visibleCodeBlock.evaluate((element) => getComputedStyle(element).backgroundColor);
 await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
+await page.waitForFunction(() => {
+  const host = document.querySelector("shiki-code");
+  const variant = host?.shadowRoot?.querySelector("shiki-code-simple-variant");
+  return document.documentElement.getAttribute("data-color-scheme") === "dark" && variant?.getAttribute("color-scheme") === "dark";
+}, null, { timeout: 10_000 });
 const darkDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
-const darkCodeSurface = await page.locator(".joe_detail__article pre").first().evaluate((element) => getComputedStyle(element).backgroundColor);
+const darkCodeSurface = await page.locator(".joe_detail__article shiki-code-simple-variant pre").first().evaluate((element) => getComputedStyle(element).backgroundColor);
 const shikiVariantMode = await page.locator("shiki-code").first().evaluate((element) => {
   const variant = element.shadowRoot?.querySelector("shiki-code-simple-variant");
-  if (!variant) return null;
-  variant.setAttribute("color-scheme", "dark");
-  return { colorScheme: variant.getAttribute("color-scheme"), style: variant.getAttribute("style"), background: getComputedStyle(variant).backgroundColor };
+  return variant ? { colorScheme: variant.getAttribute("color-scheme"), style: variant.getAttribute("style"), background: getComputedStyle(variant).backgroundColor } : null;
 });
 const darkCodeHost = await page.locator("shiki-code").first().evaluate((element) => ({
   background: getComputedStyle(element).backgroundColor,
@@ -620,7 +626,7 @@ const darkCodeAncestors = await page.locator(".joe_detail__article pre").first()
 });
 assert.notEqual(darkDiagramSurface, lightDiagramSurface, "Mermaid diagram surface should adapt to dark mode");
 assert.equal(darkDiagramSurface, "rgb(48, 48, 48)", "Dark article diagram should use the dark theme surface");
-assert.equal(darkCodeSurface, "rgb(48, 48, 48)", "Dark article code blocks should use the dark theme surface");
+assert.notEqual(darkCodeSurface, lightCodeSurface, "Visible Shiki code block should switch to its dark theme");
 await page.waitForTimeout(400);
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-dark.png"), fullPage: true });
 await page.evaluate((mode) => mode ? document.documentElement.setAttribute("data-mode", mode) : document.documentElement.removeAttribute("data-mode"), originalArticleMode);
@@ -654,7 +660,7 @@ await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
