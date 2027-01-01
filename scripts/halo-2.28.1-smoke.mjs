@@ -614,7 +614,7 @@ await page.evaluate(() => {
     value: { writeText: async (value) => { window.__joeClipboardText = value; } },
   });
 });
-const shareLink = page.locator("[data-joe-share-link]");
+const shareLink = page.locator('button[data-joe-share-link]').first();
 await shareLink.waitFor({ state: "visible", timeout: 10_000 });
 await shareLink.click();
 await page.waitForFunction(() => typeof window.__joeClipboardText === "string" && window.__joeClipboardText.length > 0);
