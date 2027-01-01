@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { commentAvatar, commentText, commenterWebsite, toCommenters, type PublicComment } from "../src/scripts/features/commenters-core.ts";
+import { commentAvatar, commentText, commenterWebsite, toCommenters, type PublicComment } from "../../src/scripts/features/commenters-core.ts";
 
 describe("commenterWebsite", () => {
   it("supports normal sites and rejects executable or malformed links", () => {
