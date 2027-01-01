@@ -33,7 +33,7 @@ export async function newContext(browser, { mode = "light", width = 1440 } = {})
   });
   await ctx.addInitScript((m) => {
     try {
-      localStorage.setItem("joe-next:color-mode", m);
+      localStorage.setItem("joe-neo:color-mode", m);
     } catch {}
     Math.random = () => 0.5;
   }, mode);
