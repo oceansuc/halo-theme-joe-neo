@@ -62,7 +62,7 @@ export function initCategoryTabs(): void {
           data = { items, total: Number(button.dataset.count) || items.length };
           cache.set(href, data);
         } catch (error) {
-          console.error("[joe-next] 分类文章加载失败", error);
+          console.error("[joe-neo] 分类文章加载失败", error);
           location.href = href;
           return;
         }
