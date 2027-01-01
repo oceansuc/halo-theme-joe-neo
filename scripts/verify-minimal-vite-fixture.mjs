@@ -19,7 +19,7 @@ const requiredFiles = [
 for (const relativePath of requiredFiles) {
   assert.ok(
     existsSync(path.join(outputRoot, relativePath)),
-    `Expected build output is missing: templates/${relativePath}`,
+    "Expected build output is missing: templates/" + relativePath,
   );
 }
 
@@ -33,10 +33,13 @@ assert.ok(indexHtml.includes("/themes/joe-neo-fixture/assets/fixture.svg"), "pub
 assert.equal(sentinel, "joe-neo-public-assets-copy-check\n", "public/assets content must be copied byte-for-byte");
 
 const assetFiles = readdirSync(path.join(outputRoot, "assets"));
-assert.ok(assetFiles.some((file) => /\\.css$/.test(file)), "Expected bundled CSS asset");
-assert.ok(assetFiles.some((file) => /\\.js$/.test(file)), "Expected bundled JavaScript asset");
-assert.ok(/href="\\/themes\\/joe-neo-fixture\\/assets\\/[^"]+\\.css"/.test(indexHtml), "CSS URL must use the configured theme base path");
-assert.ok(/src="\\/themes\\/joe-neo-fixture\\/assets\\/[^"]+\\.js"/.test(indexHtml), "JavaScript URL must use the configured theme base path");
+assert.ok(assetFiles.some((file) => file.endsWith(".css")), "Expected bundled CSS asset");
+assert.ok(assetFiles.some((file) => file.endsWith(".js")), "Expected bundled JavaScript asset");
+
+const cssUrl = indexHtml.match(/href="([^"]+\.css)"/)?.[1];
+const jsUrl = indexHtml.match(/src="([^"]+\.js)"/)?.[1];
+assert.ok(cssUrl?.startsWith("/themes/joe-neo-fixture/assets/"), "CSS URL must use the configured theme base path");
+assert.ok(jsUrl?.startsWith("/themes/joe-neo-fixture/assets/"), "JavaScript URL must use the configured theme base path");
 
 console.log("PASS MPA entries: index.html and archives.html");
 console.log("PASS independent Thymeleaf fragment output: fragments/header.html");
