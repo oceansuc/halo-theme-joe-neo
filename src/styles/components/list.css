@@ -226,7 +226,7 @@
     margin-bottom: 10px;
     border: 1px solid var(--border-lighter);
     overflow: hidden;
-    border-radius: var(--radius-img);
+    border-radius: var(--radius-inner);
 
     .link {
       display: block;
