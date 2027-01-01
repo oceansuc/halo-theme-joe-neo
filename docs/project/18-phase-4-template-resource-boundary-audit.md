@@ -187,3 +187,47 @@ node --experimental-strip-types --test tests/upstream-joe-next/*.test.ts
 本轮只做静态 blob 扫描和文本修改，没有执行 pnpm、Astro build、单元测试、浏览器或 Halo 运行验证。存储键变更后的实际行为、模板构建输出以及 Halo 运行时效果尚未验证。
 
 **结论：** Phase C 要求的剩余源码文件旧标识扫描已覆盖 272 个源码/样式文件；本轮定位的运行时品牌、存储命名空间和样式注释残留均已修复。该结论不代表构建、测试或 Halo 运行验收通过。
+
+## 9. 模板入口与 Halo 特殊结构静态核对（2027-01-01）
+
+### 9.1 Astro 页面入口清单
+
+当前 `src/pages/` 下共有 20 个 Astro 页面入口：
+
+- 标准主题页面：`index`、`post`、`page`、`archives`、`category`、`tag`、`author`、`categories`、`tags`；
+- 插件/扩展相关页面：`links`、`moment`、`moments`、`photos`、`equipments`；
+- 自定义页面：`page_about`、`page_leaving`、`page_links`、`page_friends`；
+- 插件页面布局：`layout`；
+- 错误页：`error/404`。
+
+`theme.yaml` 中四个 `customTemplates.page[].file` 分别为 `page_about.html`、`page_leaving.html`、`page_links.html`、`page_friends.html`，与四个同名 Astro 页面入口对应。此处确认的是源码命名映射；最终输出目录及文件名仍须在构建后核对。
+
+### 9.2 Halo fragment 与组件插槽边界
+
+- `src/pages/layout.astro` 是 Halo 插件页面的运行时布局模板，保留 `th:fragment="html (head, content)"`，并通过 `th:replace` 注入调用方提供的 head/content。
+- `src/layouts/BaseLayout.astro` 是主题自身页面的 Astro 布局，使用 Astro 组件 slot 组合内容；它不替代 `src/pages/layout.astro` 的 Halo fragment。
+- 本轮读取的主题组件没有发现需要另行改写为 Astro include/slot 的 Halo fragment 定义；`th:replace` 仍留在 Halo 页面布局中。
+- `src/components/post/CommentSection.astro` 使用 `<halo-comment>` 作为源码占位标签；构建后由 `restoreNamespacedTags()` 还原为 Halo 可识别的 `<halo:comment>`。
+- `src/components/head/ConfigScript.astro` 使用 `<script is:inline th:inline="javascript" set:html={configScript} />`。它是需要重点检查的 inline JavaScript/Thymeleaf 交界点，不能被改为 Astro 会打包处理的普通脚本。
+- `src/components/post/ArticleBody.astro` 及自定义页面保留 `th:utext`，内容由 Halo 在运行时解析输出；不得在构建期预渲染或转义成普通文本。
+
+### 9.3 构建后处理的静态边界
+
+`integrations/thymeleaf-tags.ts` 的处理对象是构建输出目录中的 HTML 文件，且递归遍历时跳过 `assets/`。处理顺序为：
+
+1. 将源码占位标签 `th-block`、`halo-comment` 还原为命名空间标签；
+2. 在带双引号的 `th:*` 属性及 Thymeleaf inline expression 区域内，为设置引用补齐默认值；
+3. 将 Astro 输出在 `</html>` 后的尾部脚本移至 `</body>` 前。
+
+`integrations/module-preload.ts` 另行处理模块预加载链接和入口脚本的 async 属性；从源码逻辑看，它不主动改写 `th:*`、Halo fragment 或 inline script 内容。以上为静态源码阅读结论，尚未以实际构建产物验证。
+
+### 9.4 当前静态结论与待验证项
+
+- 源码中确认保留了 Halo fragment、Halo comment 扩展点、Thymeleaf inline JavaScript、`th:utext` 和动态 `th:*` 属性。
+- Astro 组件 slot 只用于主题自身组件组合；Halo 插件页面仍依赖独立的 `html(head, content)` fragment。
+- 4 个自定义页面映射与源码文件名对应。
+- 仍未验证 Astro 编译后自定义标签、命名空间属性、HTML 注释、inline script、fragment 表达式及 `error/404` 输出路径是否逐项保持预期。
+- 未执行 `pnpm build:templates`、`pnpm build`、模板 round-trip 或 Halo 2.28.1 页面验证。
+
+**结论：** 本轮完成了页面入口清单、四个自定义页面映射和关键 Halo 特殊结构的源码级核对。没有发现需要立即修改的 fragment/slot 结构替换问题；构建产物无损性仍未证明，Phase C 不得标记为最终通过。
+
