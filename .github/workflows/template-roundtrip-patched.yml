@@ -54,14 +54,19 @@ jobs:
         run: pnpm build
       - name: Build minimal Joe Neo Vite fixture
         run: |
-          cp -R fixtures/minimal-vite /tmp/joe-neo-minimal-vite-fixture
-          sed "s|__HALO_PLUGIN_ENTRY__|file:///tmp/halo-vite-plugin/dist/index.mjs|" \
-            /tmp/joe-neo-minimal-vite-fixture/vite.config.template.mjs \
-            > /tmp/joe-neo-minimal-vite-fixture/vite.config.mjs
-          cd /tmp/joe-neo-minimal-vite-fixture
-          /tmp/halo-vite-plugin/node_modules/.bin/vp build --config vite.config.mjs
+          rm -rf /tmp/halo-vite-plugin/example/src /tmp/halo-vite-plugin/example/public
+          rm -rf /tmp/halo-vite-plugin/example/templates
+          rm -f /tmp/halo-vite-plugin/example/theme.yaml /tmp/halo-vite-plugin/example/vite.config.ts
+          cp -R fixtures/minimal-vite/src /tmp/halo-vite-plugin/example/src
+          cp -R fixtures/minimal-vite/public /tmp/halo-vite-plugin/example/public
+          cp fixtures/minimal-vite/theme.yaml /tmp/halo-vite-plugin/example/theme.yaml
+          sed "s|__HALO_PLUGIN_ENTRY__|../dist/index.mjs|" \
+            fixtures/minimal-vite/vite.config.template.mjs \
+            > /tmp/halo-vite-plugin/example/vite.config.mjs
+          cd /tmp/halo-vite-plugin
+          node_modules/.bin/vp -C example build
           cd "$GITHUB_WORKSPACE"
-          node scripts/verify-minimal-vite-fixture.mjs /tmp/joe-neo-minimal-vite-fixture
+          node scripts/verify-minimal-vite-fixture.mjs /tmp/halo-vite-plugin/example
       - name: Upload patched report and diffs
         if: always()
         uses: actions/upload-artifact@v4
