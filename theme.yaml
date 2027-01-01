@@ -1,20 +1,20 @@
 apiVersion: theme.halo.run/v1alpha1
 kind: Theme
 metadata:
-  name: theme-joe-next
+  name: theme-joe-neo
 spec:
-  displayName: Joe Next
+  displayName: Joe Neo
   author:
-    name: Handsome&Jevon
-    website: https://www.xhhao.com
+    name: oceansuc
+    website: https://disue.com
   description: 一款轻快、功能完整的 Halo 博客主题，延续 Joe 的风格，页面无刷新切换，深浅色与手机端都细致适配。
-  logo: /themes/theme-joe-next/assets/logo/logo.png
-  homepage: https://www.xhhao.com
-  repo: https://github.com/acanyo/theme-joe-next
-  issues: https://github.com/acanyo/theme-joe-next/issues
-  settingName: theme-joe-next-setting
-  configMapName: theme-joe-next-configMap
-  version: 1.0.5
+  logo: /themes/theme-joe-neo/assets/logo/logo.png
+  homepage: https://github.com/oceansuc/halo-theme-joe-neo
+  repo: https://github.com/oceansuc/halo-theme-joe-neo
+  issues: https://github.com/oceansuc/halo-theme-joe-neo/issues
+  settingName: theme-joe-neo-setting
+  configMapName: theme-joe-neo-configMap
+  version: 1.7.0
   requires: ">=2.27.0"
   license:
     - name: CC BY-NC-SA 4.0
