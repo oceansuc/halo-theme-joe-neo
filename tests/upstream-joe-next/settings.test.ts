@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { BOOLEAN_DEFAULTS, LIST_DEFAULTS, VALUE_DEFAULTS } from "../src/config/setting-defaults.ts";
-import { collectDefaults } from "../scripts/settings-defaults.ts";
-import { findValueDefaultIssues } from "../scripts/check-value-defaults.ts";
-import { SERVER_CONFIG_FIELDS } from "../src/config/theme-config.ts";
+import { BOOLEAN_DEFAULTS, LIST_DEFAULTS, VALUE_DEFAULTS } from "../../src/config/setting-defaults.ts";
+import { collectDefaults } from "../../scripts/settings-defaults.ts";
+import { findValueDefaultIssues } from "../../scripts/check-value-defaults.ts";
+import { SERVER_CONFIG_FIELDS } from "../../src/config/theme-config.ts";
 
 interface Field {
   $formkit: string;
