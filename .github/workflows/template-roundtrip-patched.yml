@@ -8,6 +8,8 @@ on:
     paths:
       - "scripts/patch-plugin-parser-prototype.mjs"
       - "scripts/parser-compat.test.mts"
+      - "scripts/verify-minimal-vite-fixture.mjs"
+      - "fixtures/minimal-vite/**"
       - ".github/workflows/template-roundtrip-patched.yml"
 
 permissions:
@@ -25,6 +27,11 @@ jobs:
           node-version: "22"
       - name: Install TypeScript runner
         run: npm install --global tsx@4.20.6
+      - name: Set up pinned pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+          run_install: false
       - name: Checkout pinned Joe6 source baseline
         run: |
           git clone --no-checkout https://github.com/oceansuc/oceansuc-halo-theme-joe6.git /tmp/joe6-source
@@ -39,6 +46,22 @@ jobs:
         run: tsx scripts/parser-compat.test.mts /tmp/halo-vite-plugin
       - name: Run round-trip using patched parser
         run: tsx scripts/template-roundtrip.mts /tmp/joe6-source /tmp/halo-vite-plugin artifacts/template-roundtrip-patched
+      - name: Install pinned official plugin dependencies
+        working-directory: /tmp/halo-vite-plugin
+        run: pnpm install --frozen-lockfile
+      - name: Build patched official plugin package
+        working-directory: /tmp/halo-vite-plugin
+        run: pnpm build
+      - name: Build minimal Joe Neo Vite fixture
+        run: |
+          cp -R fixtures/minimal-vite /tmp/joe-neo-minimal-vite-fixture
+          sed "s|__HALO_PLUGIN_ENTRY__|file:///tmp/halo-vite-plugin/dist/index.mjs|" \
+            /tmp/joe-neo-minimal-vite-fixture/vite.config.template.mjs \
+            > /tmp/joe-neo-minimal-vite-fixture/vite.config.mjs
+          cd /tmp/joe-neo-minimal-vite-fixture
+          /tmp/halo-vite-plugin/node_modules/.bin/vite build --config vite.config.mjs
+          cd "$GITHUB_WORKSPACE"
+          node scripts/verify-minimal-vite-fixture.mjs /tmp/joe-neo-minimal-vite-fixture
       - name: Upload patched report and diffs
         if: always()
         uses: actions/upload-artifact@v4
