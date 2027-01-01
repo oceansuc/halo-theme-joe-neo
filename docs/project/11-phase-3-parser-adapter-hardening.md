@@ -6,8 +6,9 @@
 - 官方插件：@halo-dev/vite-plugin-halo-theme 1.0.3
 - 官方插件仓库：halo-sigs/vite-plugin-halo-theme
 - 固定 commit：9afd98119c2058a3e27b9162093b34cb5e9d24b7
-- CI：[run 53079350681](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53079350681)
-- Artifact：[joe-neo-parser-adapter-validation](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53079350681/artifacts/18377510779)
+- Adapter V2 CI：[run 53080129727](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53080129727)
+- 最新验证 CI：[run 53080139961](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53080139961)
+- 最新 Artifact：[joe-neo-parser-adapter-validation](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53080139961/artifacts/18377510779)
 
 ## 1. 本轮目标
 
@@ -21,7 +22,7 @@
 
 - scripts/halo-vite-plugin-parser-adapter.lock.json
 
-固定内容包括：
+固定内容包括（适配器 V2）：
 
 | 项目 | 固定值 |
 |---|---|
@@ -51,12 +52,14 @@
 7. 两个文件均完成内存校验后才写入临时文件；若第二个文件提交失败，会恢复第一个文件原内容。
 8. 不向 Joe Neo 根工程添加 patch-package、pnpm patchedDependencies 或官方插件运行依赖。
 
-### 修复范围
+### 修复范围（Adapter V2）
 
 | 修复 | 目的 |
 |---|---|
-| script raw-text 边界 | JavaScript 中的 <、标签样式字符串不再被当作 HTML 节点解析 |
-| style raw-text 边界 | CSS 中的 <tag> 等内容保持为原始文本 |
+| script/style raw-text 边界 | JavaScript/CSS 中的小于号和标签样式字符串不再被误解析 |
+| title/textarea RCDATA 边界 | 标题和文本区域中的标签样式内容保持为文本 |
+| iframe/xmp/noembed/noframes/noscript/plaintext | 保留这些 HTML 文本元素的内容边界 |
+| HTML5 14 个 void elements | area、base、br、col、embed、hr、img、input、link、meta、param、source、track、wbr 不再进入 open-element stack |
 | Thymeleaf 注释 <#-- ... --> | 保留 Halo/Thymeleaf 注释，不将其错误解析成普通标签 |
 | XML processing instruction <? ... ?> | 保留 XML PI，不将其错误解析成元素 |
 | EOF 未闭合元素 children | generator 不再丢弃未闭合元素已经解析的子节点 |
@@ -93,7 +96,7 @@ CI 将隔离副本的 package 版本改为 9.9.9 后执行适配器。脚本按�
 
 - scripts/halo-vite-plugin-parser-adapter.test.mts
 
-**12/12 PASS**
+**15/15 PASS**
 
 | 测试项 | 结果 |
 |---|---|
@@ -107,6 +110,9 @@ CI 将隔离副本的 package 版本改为 9.9.9 后执行适配器。脚本按�
 | EOF 未闭合 XML PI | PASS |
 | 多层未闭合元素 EOF children | PASS |
 | 空 script/style 元素 | PASS |
+| title/textarea RCDATA 内容 | PASS |
+| iframe/xmp/noembed/noframes/noscript raw-text 内容 | PASS |
+| 全部 14 个 HTML5 void elements 不捕获后续兄弟节点 | PASS |
 | 普通 HTML 注释、doctype、属性和自闭合标签 | PASS |
 | UTF-8 文本和 CRLF 换行 | PASS |
 
@@ -163,26 +169,24 @@ CI run 53079350681 的 adapter-validation Job 为 success。完成的门禁包�
 - 固定插件版本、commit 和源码指纹校验。
 - 适配器应用、只读校验和幂等性验证。
 - 不支持版本负向测试和无修改保证。
-- 12/12 parser 边界测试。
+- 15/15 parser V2 边界测试。
 - 60/60 辅助模板 round-trip。
 - 官方插件依赖安装和插件包构建。
 - 最小 Vite MPA/fragment/public-assets/resource-path fixture 5/5。
+- Joe Next 固定 commit 的 Astro 输出 20/20 parser round-trip 和两次 clean build 可重复性验证，见 [Joe Next 全量构建报告](./12-joe-next-astro-full-build-validation.md)。
 
 ## 6. 尚未通过或未覆盖的门禁
 
-本轮不能据此宣称阶段 3 已完成。以下工作仍未在本分支完成：
+本轮不能据此宣称阶段 3 已全部完成。Joe Next 固定 commit 的完整 Astro 生产构建、20/20 模板 round-trip 和双次 clean build 内容哈希比较已通过；以下工作仍未在本分支完成：
 
-1. Joe Next 主源码完整生产构建及双次干净构建产物哈希比较。
-2. Joe Next 的 Astro/Vite integration 与官方 Halo Vite 插件配置边界的最终架构确认。不能将官方插件 config hook 直接叠加到 Astro 配置中。
-3. Joe Next 主源码全部模板和资源的构建输出完整性验收；本轮 60 个文件是 Joe6 辅助语料，另有一个最小 Vite fixture。
-4. Halo 2.28.1 实际安装、启用、主题设置读取/保存和页面渲染。
-5. Halo 原生评论、搜索、交互、插件页面以及生产式 Thymeleaf 缓存回归。
-6. 正式主题源码导入、旧构建链移除和阶段 4 功能开发。
+1. Halo 2.28.1 实际安装、启用、主题设置读取/保存和页面渲染。
+2. Halo 原生评论、搜索、交互、插件页面以及生产式 Thymeleaf 缓存回归。
+3. 正式主题源码导入、旧构建链移除和阶段 4 功能开发。
 
-**当前结论：parser 适配器固化通过；官方插件的最小 Vite fixture 验证通过；完整生产构建和 Halo 运行时兼容性仍未验收。**
+**当前结论：parser adapter V2 固化、官方插件最小 Vite fixture、Joe Next 固定源码完整 Astro 生产构建、20/20 模板 round-trip 和两次 clean build 内容可重复性均已通过；Halo 2.28.1 运行时兼容性仍未验收。**
 
 ## 7. 下一项工作
 
-依据项目阶段顺序，下一项应进入**完整生产构建与可重复构建验证**，但必须先基于 Joe Next 的实际 Astro/Vite 结构确定可执行边界。不能为了套用官方插件而改变 Thymeleaf 运行时语义，也不能把最小 fixture 的成功等同于完整主题迁移成功。
+依据项目阶段顺序，下一项进入**Halo 2.28.1 隔离实际运行验收**。使用临时数据库和临时管理员，安装当前固定 Joe Next 构建包，验证主题安装、启用、设置定义读取、核心页面与第三方插件的真实路由、运行时 fragment、资源请求和浏览器错误。不能把 CI 页面 smoke test 或最小 fixture 等同生产运行兼容性。
 
 继续保持隔离分支；在完整构建和 Halo 实际运行验收通过前，不导入正式主题源码、不修改 main、不删除旧构建链。
