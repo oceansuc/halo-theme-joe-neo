@@ -28,17 +28,19 @@ const parserPath = path.join(pluginRoot, plugin.files.parser.path);
 const generatorPath = path.join(pluginRoot, plugin.files.generator.path);
 const packagePath = path.join(pluginRoot, "package.json");
 
-const PARSER_BEGIN = "    // JOE_NEO_PARSER_ADAPTER_V1_BEGIN";
-const PARSER_END = "    // JOE_NEO_PARSER_ADAPTER_V1_END";
-const GENERATOR_BEGIN = "  // JOE_NEO_GENERATOR_ADAPTER_V1_BEGIN";
-const GENERATOR_END = "  // JOE_NEO_GENERATOR_ADAPTER_V1_END";
+const PARSER_BEGIN = "    // JOE_NEO_PARSER_ADAPTER_V2_BEGIN";
+const PARSER_END = "    // JOE_NEO_PARSER_ADAPTER_V2_END";
+const VOID_BEGIN = "      // JOE_NEO_VOID_ELEMENTS_ADAPTER_V2_BEGIN";
+const VOID_END = "      // JOE_NEO_VOID_ELEMENTS_ADAPTER_V2_END";
+const GENERATOR_BEGIN = "  // JOE_NEO_GENERATOR_ADAPTER_V2_BEGIN";
+const GENERATOR_END = "  // JOE_NEO_GENERATOR_ADAPTER_V2_END";
 
 const parserPatch = [
   PARSER_BEGIN,
-  "    // Treat script/style contents as HTML raw text until their matching closing tag.",
+  "    // Preserve HTML raw-text and RCDATA elements without parsing their contents as markup.",
   "    const activeElement = stack[stack.length - 1];",
-  '    if (activeElement && (activeElement.tagName === "script" || activeElement.tagName === "style")) {',
-  '      const closePattern = new RegExp("</" + activeElement.tagName + "\\\\s*>", "i");',
+  '    if (activeElement && ["script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes", "noscript", "plaintext"].includes(activeElement.tagName)) {',
+  '      const closePattern = new RegExp("</\\\\s*" + activeElement.tagName + "\\\\s*>", "i");',
   "      const closeMatch = closePattern.exec(input.slice(cursor));",
   "      if (!closeMatch) {",
   "        pushNode({",
@@ -87,6 +89,15 @@ const parserPatch = [
   "      continue;",
   "    }",
   PARSER_END,
+].join("\n");
+
+const voidPatch = [
+  VOID_BEGIN,
+  "      if (parsedTag.selfClosing || [",
+  '        "area", "base", "br", "col", "embed", "hr", "img",',
+  '        "input", "link", "meta", "param", "source", "track", "wbr",',
+  "      ].includes(parsedTag.tagName)) {",
+  VOID_END,
 ].join("\n");
 
 const generatorPatch = [
@@ -147,19 +158,26 @@ const [parserSource, generatorSource] = await Promise.all([
   readFile(generatorPath, "utf8"),
 ]);
 
-const markerTotal =
-  count(parserSource, PARSER_BEGIN) + count(parserSource, PARSER_END) +
-  count(generatorSource, GENERATOR_BEGIN) + count(generatorSource, GENERATOR_END);
+const markerPairs = [
+  [parserSource, PARSER_BEGIN, PARSER_END],
+  [parserSource, VOID_BEGIN, VOID_END],
+  [generatorSource, GENERATOR_BEGIN, GENERATOR_END],
+];
+const markerTotal = markerPairs.reduce(
+  (sum, [source, begin, end]) => sum + count(source, begin) + count(source, end),
+  0,
+);
 
 if (markerTotal > 0) {
-  verifyExactPatch(parserSource, PARSER_BEGIN, PARSER_END, parserPatch, "Parser");
+  verifyExactPatch(parserSource, PARSER_BEGIN, PARSER_END, parserPatch, "Parser raw-text");
+  verifyExactPatch(parserSource, VOID_BEGIN, VOID_END, voidPatch, "Parser void-element");
   verifyExactPatch(generatorSource, GENERATOR_BEGIN, GENERATOR_END, generatorPatch, "Generator");
-  console.log("Verified the exact Joe Neo parser adapter is already applied; no files changed.");
+  console.log("Verified the exact Joe Neo parser adapter V2 is already applied; no files changed.");
   process.exit(0);
 }
 
 if (checkOnly) {
-  throw new Error("Adapter check failed: the pinned parser adapter has not been applied.");
+  throw new Error("Adapter check failed: the pinned parser adapter V2 has not been applied.");
 }
 
 const actualParserBlob = gitBlobSha1(parserSource);
@@ -178,6 +196,7 @@ if (actualGeneratorBlob !== plugin.files.generator.gitBlobSha1) {
 }
 
 const parserAnchor = "  while (cursor < input.length) {\n";
+const voidAnchor = "      if (parsedTag.selfClosing) {";
 const generatorAnchor = [
   "  if (node.selfClosing || node.rawCloseTag === null) {",
   "    return node.rawOpenTag;",
@@ -187,20 +206,20 @@ const generatorAnchor = [
 if (count(parserSource, parserAnchor) !== 1) {
   throw new Error("Parser main-loop anchor is not unique. No files changed.");
 }
+if (count(parserSource, voidAnchor) !== 1) {
+  throw new Error("Parser open-tag branch anchor is not unique. No files changed.");
+}
 if (count(generatorSource, generatorAnchor) !== 1) {
   throw new Error("Generator EOF anchor is not unique. No files changed.");
 }
 
-const patchedParser = parserSource.replace(
-  parserAnchor,
-  parserAnchor + parserPatch + "\n",
-);
-const patchedGenerator = generatorSource.replace(
-  generatorAnchor,
-  generatorPatch,
-);
+const patchedParser = parserSource
+  .replace(parserAnchor, parserAnchor + parserPatch + "\n")
+  .replace(voidAnchor, voidPatch + "\n      if (parsedTag.selfClosing || [\n        \"area\", \"base\", \"br\", \"col\", \"embed\", \"hr\", \"img\",\n        \"input\", \"link\", \"meta\", \"param\", \"source\", \"track\", \"wbr\",\n      ].includes(parsedTag.tagName)) {");
+const patchedGenerator = generatorSource.replace(generatorAnchor, generatorPatch);
 
-verifyExactPatch(patchedParser, PARSER_BEGIN, PARSER_END, parserPatch, "Parser");
+verifyExactPatch(patchedParser, PARSER_BEGIN, PARSER_END, parserPatch, "Parser raw-text");
+verifyExactPatch(patchedParser, VOID_BEGIN, VOID_END, voidPatch, "Parser void-element");
 verifyExactPatch(patchedGenerator, GENERATOR_BEGIN, GENERATOR_END, generatorPatch, "Generator");
 
 const suffix = ".joe-neo-adapter-" + process.pid + ".tmp";
