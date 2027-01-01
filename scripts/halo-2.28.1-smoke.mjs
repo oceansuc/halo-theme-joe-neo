@@ -605,13 +605,14 @@ assert.ok(mobileArticleMedia.video.width <= mobileArticleMedia.articleWidth + 1,
 assert.ok(mobileArticleMedia.articleScrollWidth <= mobileArticleMedia.articleClientWidth + 1, "Embedded media causes article horizontal overflow: " + JSON.stringify(mobileArticleMedia));
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-mobile.png"), fullPage: true });
 await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
-await page.locator("#js-toc-mobile .toc-link").first().waitFor({ state: "visible", timeout: 10_000 });
+await page.locator("#js-toc-mobile .toc-link").first().waitFor({ state: "attached", timeout: 10_000 });
 const mobileTocButton = page.locator(".joe_action .toc");
 await mobileTocButton.waitFor({ state: "visible", timeout: 10_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 await mobileTocButton.click();
 const mobileTocDrawer = page.locator("#joe-mobile-toc-drawer.active");
 await mobileTocDrawer.waitFor({ state: "visible", timeout: 5_000 });
+await page.locator("#js-toc-mobile .toc-link").first().waitFor({ state: "visible", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "true");
 await page.keyboard.press("Escape");
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
