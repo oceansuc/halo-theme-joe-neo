@@ -560,11 +560,11 @@ if (enableInteractionFixtures) {
   await bookmarkButton.waitFor({ state: "visible", timeout: 15_000 });
   await bookmarkButton.click();
   assert.equal(await bookmarkButton.getAttribute("aria-pressed"), "true", "Bookmark button did not enter the saved state");
-  const savedBookmark = await page.evaluate(() => JSON.parse(localStorage.getItem("joe-neo:bookmarks") || "[]"));
+  const savedBookmark = await page.evaluate(() => JSON.parse(localStorage.getItem("joe-next:bookmarks") || "[]"));
   assert.ok(savedBookmark.some((item) => item.id === "joe-neo-smoke-post"), "Bookmark was not persisted to the theme's bookmark store");
   await bookmarkButton.click();
   assert.equal(await bookmarkButton.getAttribute("aria-pressed"), "false", "Bookmark button did not clear the saved state");
-  const clearedBookmarks = await page.evaluate(() => JSON.parse(localStorage.getItem("joe-neo:bookmarks") || "[]"));
+  const clearedBookmarks = await page.evaluate(() => JSON.parse(localStorage.getItem("joe-next:bookmarks") || "[]"));
   assert.ok(!clearedBookmarks.some((item) => item.id === "joe-neo-smoke-post"), "Bookmark removal did not clear the theme's bookmark store");
 
   // Upvote: exercise the theme button and Halo's public tracker endpoint.
@@ -585,7 +585,7 @@ if (enableInteractionFixtures) {
   // Keep the separately emitted requestfailed event for diagnosis. It is not counted as a
   // second outgoing request unless the request event itself confirms that fact.
   interactionReport.upvoteNetwork = upvoteNetwork;
-  interactionReport.bookmark = { savedAndRemoved: true, storageKey: "joe-neo:bookmarks" };
+  interactionReport.bookmark = { savedAndRemoved: true, storageKey: "joe-next:bookmarks" };
   interactionReport.upvote = { requestAccepted: true, status: upvoteResponse.status(), target: "posts/joe-neo-smoke-post" };
   console.log("Bookmark toggle and Halo upvote interaction passed");
 
