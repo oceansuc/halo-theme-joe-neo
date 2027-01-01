@@ -124,7 +124,7 @@ export function iconSvg(name: IconName): string {
   const [prefix, icon] = ICONS[name].split(":") as [string, string];
   const set = SETS[prefix];
   const data = set && getIconData(set, icon);
-  if (!data) throw new Error(`[joe-next] 未找到图标 ${ICONS[name]}（${name}）`);
+  if (!data) throw new Error(`[joe-neo] 未找到图标 ${ICONS[name]}（${name}）`);
   const { attributes, body } = iconToSVG(data, { height: "1em" });
   const svg = iconToHTML(replaceIDs(body), {
     ...attributes,
