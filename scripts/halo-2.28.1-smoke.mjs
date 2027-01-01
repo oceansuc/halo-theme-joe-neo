@@ -92,6 +92,7 @@ console.log("Theme activated:", active.data.metadata.name);
 const setting = await adminRequest("/themes/theme-joe-next/setting");
 assert.ok(setting.data, "Halo did not return the installed theme setting definition");
 
+// Halo console list endpoints wrap resources in post/page fields.
 const createContent = async ({ kind, name, title, slug, text }) => {
   const isPost = kind === "Post";
   const collection = isPost ? "posts" : "singlepages";
