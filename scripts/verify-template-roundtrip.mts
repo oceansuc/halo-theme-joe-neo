@@ -22,7 +22,7 @@ async function walk(directory: string) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const fullPath = path.join(directory, entry.name);
     if (entry.isDirectory()) await walk(fullPath);
-    else if (entry.isFile() && /\\.html?$/i.test(entry.name)) files.push(fullPath);
+    else if (entry.isFile() && (entry.name.endsWith(".html") || entry.name.endsWith(".htm"))) files.push(fullPath);
   }
 }
 
