@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readingStats } from "../src/scripts/content/reading-stats.ts";
+import { readingStats } from "../../src/scripts/content/reading-stats.ts";
 
 describe("readingStats", () => {
   it("counts CJK characters and latin words", () => {
