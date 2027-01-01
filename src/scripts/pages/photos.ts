@@ -54,7 +54,7 @@ function initInfiniteScroll(grid: HTMLElement): void {
       applyFilter(grid);
       initReveal(grid);
     } catch (error) {
-      console.error("[joe-next] 加载图库下一页失败", error);
+      console.error("[joe-neo] 加载图库下一页失败", error);
       observer.disconnect();
     } finally {
       busy = false;
