@@ -1079,8 +1079,14 @@
   .joe_header__above-logo {
     height: 55px;
     margin-right: 0;
+    min-width: 0;
+    max-width: calc(100% - 120px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
     img {
+      max-width: 100%;
       max-height: 45px;
     }
   }
