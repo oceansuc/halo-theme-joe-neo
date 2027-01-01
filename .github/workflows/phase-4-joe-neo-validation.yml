@@ -6,6 +6,17 @@ on:
       - phase-4/source-integration-plan
     paths:
       - ".github/workflows/phase-4-joe-neo-validation.yml"
+      - "src/**"
+      - "integrations/**"
+      - "scripts/**"
+      - "tests/**"
+      - "ui-plugin/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "astro.config.mjs"
+      - "*.yaml"
+      - "*.yml"
   workflow_dispatch:
 
 permissions:
@@ -16,20 +27,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Joe Neo integration branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: phase-4/source-integration-plan
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22.23.4"
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.26.0
-          run_install: false
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.26.0 --activate
 
       - name: Verify toolchain
         run: |
@@ -69,7 +79,7 @@ jobs:
 
       - name: Upload Joe Neo build evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: joe-neo-phase-4-build
           path: |
