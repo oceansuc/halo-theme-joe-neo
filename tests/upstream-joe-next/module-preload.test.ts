@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { addModulePreloads, pageChunk, staticGraph } from "../integrations/module-preload.ts";
+import { addModulePreloads, pageChunk, staticGraph } from "../../integrations/module-preload.ts";
 
 const FILES: Record<string, string> = {
   "entry.js": 'import"./app.js";',
