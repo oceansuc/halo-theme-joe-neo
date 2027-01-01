@@ -365,7 +365,7 @@ const postPath = await createContent({
   title: "Joe Neo Halo 2.28.1 Smoke Post",
   slug: "joe-neo-smoke-post",
   text: "Joe Neo article template smoke test.",
-  contentHtml: `<h2>阅读体验回归</h2><p>用于验证文章目录、正文排版与媒体响应式行为。</p><h3>嵌入内容</h3><p>长链接测试：https://example.test/this-is-a-long-article-link-that-should-wrap-within-the-reading-column/without-causing-horizontal-overflow</p><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody><tr><td>文章</td><td>Halo 原生内容</td></tr></tbody></table><pre><code class="language-text">A very long code line used to verify horizontal scrolling inside a code block without expanding the page viewport.</code></pre>`,
+  contentHtml: `<h2>阅读体验回归</h2><p>用于验证文章目录、正文排版与媒体响应式行为。</p><h3>嵌入内容</h3><p>长链接测试：https://example.test/this-is-a-long-article-link-that-should-wrap-within-the-reading-column/without-causing-horizontal-overflow</p><table><thead><tr><th>字段</th><th>说明</th><th>来源</th><th>状态</th><th>标记</th><th>附注</th></tr></thead><tbody><tr><td style="white-space:nowrap">文章正文内容</td><td style="white-space:nowrap">Halo 原生内容渲染</td><td style="white-space:nowrap">Runtime Fixture</td><td style="white-space:nowrap">正常</td><td style="white-space:nowrap">Responsive</td><td style="white-space:nowrap">横向滚动测试</td></tr></tbody></table><pre><code class="language-text">A very long code line used to verify horizontal scrolling inside a code block without expanding the page viewport.</code></pre>`,
   categories: [category.metadata.name],
   tags: [tag.metadata.name],
 });
@@ -593,6 +593,13 @@ const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate(
 assert.equal(desktopArticleMedia.iframe.minWidth, "700px", "Desktop article iframe should retain the 700px minimum width");
 assert.equal(desktopArticleMedia.video.minWidth, "700px", "Desktop article video should retain the 700px minimum width");
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-desktop.png"), fullPage: true });
+const heroTitle = page.locator(".joe_post_hero__title");
+const originalHeroTitle = await heroTitle.innerText();
+await heroTitle.evaluate((element) => { element.textContent = "Joe Neo 文章页超长标题响应式测试 ".repeat(8); });
+const longTitleLayout = await heroTitle.evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth, height: element.getBoundingClientRect().height }));
+assert.ok(longTitleLayout.scrollWidth <= longTitleLayout.width + 1, "Long article title exceeds its hero container: " + JSON.stringify(longTitleLayout));
+await page.screenshot({ path: path.join(screenshotDir, "post-reading-long-title.png"), fullPage: true });
+await heroTitle.evaluate((element, title) => { element.textContent = title; }, originalHeroTitle);
 const originalArticleMode = await page.locator("html").getAttribute("data-mode");
 const lightDiagramSurface = await page.locator("[data-joe-article-diagram-fixture]").evaluate((element) => getComputedStyle(element).backgroundColor);
 const visibleCodeBlock = page.locator(".joe_detail__article shiki-code-simple-variant pre").first();
@@ -644,6 +651,11 @@ assert.equal(mobileArticleMedia.video.minWidth, "0px", "Mobile article video mus
 assert.ok(mobileArticleMedia.iframe.width <= mobileArticleMedia.articleWidth + 1, "Mobile iframe exceeds the article width: " + JSON.stringify(mobileArticleMedia));
 assert.ok(mobileArticleMedia.video.width <= mobileArticleMedia.articleWidth + 1, "Mobile video exceeds the article width: " + JSON.stringify(mobileArticleMedia));
 assert.ok(mobileArticleMedia.articleScrollWidth <= mobileArticleMedia.articleClientWidth + 1, "Embedded media causes article horizontal overflow: " + JSON.stringify(mobileArticleMedia));
+const mobileTableLayout = await page.locator(".joe_detail__article table").evaluate((table) => ({ scrollWidth: table.scrollWidth, clientWidth: table.clientWidth, overflowX: getComputedStyle(table).overflowX }));
+assert.equal(mobileTableLayout.overflowX, "auto", "Article table should expose horizontal scrolling on mobile");
+assert.ok(mobileTableLayout.scrollWidth > mobileTableLayout.clientWidth, "Wide article table fixture should require horizontal scrolling");
+const mobileDocumentWidth = await page.locator("html").evaluate((element) => element.scrollWidth);
+assert.ok(mobileDocumentWidth <= 390, "Scrollable article table expands the mobile page: " + mobileDocumentWidth);
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-mobile.png"), fullPage: true });
 await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
 await page.locator("#js-toc-mobile .toc-link").first().waitFor({ state: "attached", timeout: 10_000 });
@@ -660,7 +672,7 @@ await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
+const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 let interactionReport = null;
