@@ -86,5 +86,5 @@ jobs:
             dist/*.zip
             templates/
             ui-plugin/dist/
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 30
