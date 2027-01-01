@@ -13,7 +13,7 @@ import { toast } from "../core/toast";
 import { fillEmptyImages } from "./image-fallback";
 import { refreshConsoleContent, renderConsoleContent } from "./console-content";
 
-const PREFS_KEY = "joe-next:console";
+const PREFS_KEY = "joe-neo:console";
 
 interface Prefs {
   /** 隐藏侧边栏 */
