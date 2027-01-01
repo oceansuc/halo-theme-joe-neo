@@ -68,4 +68,13 @@ describe("article reading interactions", () => {
     assert.ok(styles.includes("max-width: calc(100vw - 32px);"));
     assert.ok(styles.includes("width: min(160px, calc((100vw - 80px) / 2));"));
   });
+  it("keeps share-link templates and Shiki copy controls wired to clipboard", () => {
+    const share = read("src/components/post/ShareLinks.astro");
+    const article = read("src/scripts/content/article.ts");
+    assert.ok(share.includes("data-joe-share-link"));
+    assert.ok(share.includes("data-template"));
+    assert.ok(article.includes('$$("[data-joe-share-link]")'));
+    assert.ok(article.includes('void copyText(text, "文章链接已复制")'));
+    assert.ok(article.includes("export function initCodeTheme(): void"));
+  });
 });
