@@ -23,13 +23,14 @@
 11. [阶段 2 目标技术架构设计（已批准）](./09-phase-2-architecture-design.md)
 12. [阶段 3 Parser 兼容适配与最小 Vite fixture 验证](./11-phase-3-parser-compatibility-and-vite-fixture.md)
 13. [阶段 3 Joe Next 全量 Astro 构建验证](./12-joe-next-astro-full-build-validation.md)
+14. [阶段 3 Halo 2.28.1 实际安装与页面渲染验证](./13-halo-2.28.1-integration-validation.md)
 
 ## 当前执行状态
 
 - 阶段 0：立项决策已确认。
 - 阶段 1：静态源码审计已验收通过。
 - 阶段 2：技术架构设计已于 2027-01-01 评审批准；设计交付完成。
-- 阶段 3：隔离试验已通过 parser 适配、60 文件字节级 round-trip、最小 Vite fixture，以及 Joe Next 固定源码基线的完整 Astro 构建与主题打包；Halo 2.28.1 实际安装和页面渲染验收尚未完成。
+- 阶段 3：隔离试验已通过 parser 适配、60 文件字节级 round-trip、最小 Vite fixture，以及 Joe Next 固定源码基线的完整 Astro 构建与主题打包；Halo 2.28.1 隔离安装、主题激活及首页/归档/分类/标签/文章/独立页面/404 核心路由渲染已通过；两条通用 Console 404 和插件/自定义模板路由仍待跟进。
 - 构建架构注意：Joe Next 使用 Astro，不能直接将会覆盖 Vite root/entry 配置的 Halo Vite 插件叠加到 Astro；正式迁移前需修订阶段 2 构建方案。
 - 阶段 4：功能完善，尚未开始。
 - Halo 2.28.1 实际运行兼容性：尚未验证。
