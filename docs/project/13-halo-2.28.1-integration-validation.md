@@ -6,8 +6,8 @@
 - 镜像 digest：`sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36`
 - Joe Next 源码 commit：`5bf5f47084e261b5de438d124fb7f7a82641dddd`
 - 安装主题包：`theme-joe-next-1.0.5.zip`（4,139,976 bytes）
-- CI：[run #5](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53066977459)
-- 测试 artifact：[halo-2.28.1-integration](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53066977459/artifacts/18371604520)
+- CI：[run #8](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53067698051)
+- 测试 artifact：[halo-2.28.1-integration](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53067698051/artifacts/18371599028)
 
 ## 1. 测试环境
 
@@ -52,6 +52,10 @@ Halo 返回的实际永久链接：
 | 标签列表 `/tags` | 200 | PASS |
 | 测试文章 | 200 | PASS |
 | 测试独立页面 | 200 | PASS |
+| 自定义页面「关于我」(`page_about.html`) | 200 | PASS |
+| 自定义页面「留言板」(`page_leaving.html`) | 200 | PASS |
+| 自定义页面「友链」(`page_links.html`) | 200 | PASS（无 PluginLinks 时的降级分支） |
+| 自定义页面「朋友圈」(`page_friends.html`) | 200 | PASS（无 PluginLinks 时的降级分支） |
 | 不存在的路由 | 404 | PASS，使用主题 404 页面 |
 
 所有测试页面均未发现 Thymeleaf `TemplateInputException`、SpringEL 解析错误、模板解析错误或 HTTP 500。
@@ -71,15 +75,15 @@ Halo 返回的实际永久链接：
 
 ## 6. 当前覆盖边界
 
-本轮真实 Halo 渲染覆盖首页、归档、分类列表、标签列表、文章、独立页面和 404。以下尚未通过真实页面调用验收：
+本轮真实 Halo 渲染覆盖首页、归档、分类列表、标签列表、文章、默认独立页面、4 个自定义页面模板和 404。以下尚未通过真实页面调用验收：
 - `author.html`、`category.html`、`tag.html` 的真实数据路由。
-- 自定义页面模板 `page_about`、`page_friends`、`page_leaving`、`page_links`。
+- 自定义页面模板已逐个调用并返回 HTTP 200；其中友链/朋友圈是在未安装 PluginLinks 的情况下验证了模板降级分支，插件数据展示仍未测试。
 - 插件专用页面 `moment`、`moments`、`photos`、`links`、`equipments`。
 - `layout.html` 作为第三方插件页面 fragment 被实际调用的场景。
 - 主题设置保存/修改后的页面行为。
 - 评论提交、搜索、点赞、收藏等交互的端到端回归。
 
-本次测试验证了 `layout.html` 在构建输出中存在且保留 `th:fragment` / `th:replace`，但并没有安装一个使用该 fragment 的第三方页面插件，因此不能将 fragment 运行时调用标记为已通过。
+本次测试验证了 `layout.html` 在构建输出中存在且保留 `th:fragment` / `th:replace`，但没有安装使用该 fragment 的第三方页面插件，因此不能将 fragment 运行时调用标记为已通过。
 
 ## 7. 阶段结论
 
@@ -87,4 +91,4 @@ Halo 返回的实际永久链接：
 
 这仍然只是隔离集成 smoke test，不代表所有模板路由、所有插件页面和所有交互都完成验收。
 
-下一步应定位两条浏览器 Console 404，然后扩展真实路由数据覆盖、自定义页面模板和插件 fragment 调用；之后再决定阶段 2 构建架构修订和 Joe Neo 正式源码迁移。
+下一步应定位两条浏览器 Console 404，再扩展 category/tag/author 数据路由和插件专用页面、fragment 调用；之后再决定阶段 2 构建架构修订和 Joe Neo 正式源码迁移。
