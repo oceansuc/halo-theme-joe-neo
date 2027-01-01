@@ -1,0 +1,116 @@
+name: Phase 3 - Joe Next full Astro production build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - phase-3/parser-adapter-hardening
+    paths:
+      - "scripts/verify-joe-next-full-build.mjs"
+      - "scripts/verify-template-roundtrip.mts"
+      - "scripts/halo-vite-plugin-parser-adapter.lock.json"
+      - "scripts/apply-halo-vite-plugin-parser-adapter.mjs"
+      - ".github/workflows/phase-3-joe-next-full-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  full-production-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Joe Neo validation harness
+        uses: actions/checkout@v4
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+
+      - name: Set up pinned pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.0
+          run_install: false
+
+      - name: Install TypeScript runner for independent parser check
+        run: npm install --global tsx@4.20.6
+
+      - name: Checkout fixed Joe Next source baseline
+        run: |
+          git clone --no-checkout https://github.com/acanyo/theme-joe-next.git /tmp/joe-next
+          git -C /tmp/joe-next checkout --detach 5bf5f47084e261b5de438d124fb7f7a82641dddd
+          test "$(git -C /tmp/joe-next rev-parse HEAD)" = "5bf5f47084e261b5de438d124fb7f7a82641dddd"
+
+      - name: Install Joe Next dependencies from lockfile
+        working-directory: /tmp/joe-next
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Joe Next checks and unit tests
+        working-directory: /tmp/joe-next
+        run: |
+          pnpm check
+          pnpm test
+
+      - name: Checkout fixed official Halo Vite parser source
+        run: |
+          git clone --depth 1 --branch v1.0.3 https://github.com/halo-sigs/vite-plugin-halo-theme.git /tmp/halo-vite-plugin
+          test "$(git -C /tmp/halo-vite-plugin rev-parse HEAD)" = "9afd98119c2058a3e27b9162093b34cb5e9d24b7"
+          node scripts/apply-halo-vite-plugin-parser-adapter.mjs /tmp/halo-vite-plugin
+          node scripts/apply-halo-vite-plugin-parser-adapter.mjs /tmp/halo-vite-plugin --check
+
+      - name: First clean production build
+        working-directory: /tmp/joe-next
+        run: |
+          rm -rf templates dist
+          pnpm build
+          pnpm qa:size
+
+      - name: Verify all pages, fragments, public assets and package contents
+        run: |
+          node scripts/verify-joe-next-full-build.mjs /tmp/joe-next artifacts/joe-next-full-build/run-1-report.json
+          cp /tmp/joe-next/dist/*.zip /tmp/joe-next-run-1.zip
+          mkdir -p /tmp/joe-next-package-run-1
+          unzip -q /tmp/joe-next-run-1.zip -d /tmp/joe-next-package-run-1
+          find /tmp/joe-next/templates -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/templates-run-1.sha256
+          find /tmp/joe-next-package-run-1 -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/package-run-1.sha256
+
+      - name: Run independent parser round-trip against Joe Next output
+        run: |
+          tsx scripts/verify-template-roundtrip.mts /tmp/joe-next /tmp/halo-vite-plugin artifacts/joe-next-full-build/parser-roundtrip
+
+      - name: Second clean production build
+        working-directory: /tmp/joe-next
+        run: |
+          rm -rf templates dist
+          pnpm build
+          pnpm qa:size
+
+      - name: Verify repeatability of templates and package contents
+        run: |
+          node scripts/verify-joe-next-full-build.mjs /tmp/joe-next artifacts/joe-next-full-build/run-2-report.json
+          mkdir -p /tmp/joe-next-package-run-2
+          unzip -q /tmp/joe-next/dist/*.zip -d /tmp/joe-next-package-run-2
+          find /tmp/joe-next/templates -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/templates-run-2.sha256
+          find /tmp/joe-next-package-run-2 -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/package-run-2.sha256
+          diff -u /tmp/templates-run-1.sha256 /tmp/templates-run-2.sha256
+          diff -u /tmp/package-run-1.sha256 /tmp/package-run-2.sha256
+          cp /tmp/joe-next/dist/*.zip artifacts/joe-next-full-build/
+
+      - name: Stage reproducibility manifests and build metadata
+        if: always()
+        run: |
+          mkdir -p artifacts/joe-next-full-build/reproducibility
+          cp /tmp/templates-run-1.sha256 artifacts/joe-next-full-build/reproducibility/ 2>/dev/null || true
+          cp /tmp/templates-run-2.sha256 artifacts/joe-next-full-build/reproducibility/ 2>/dev/null || true
+          cp /tmp/package-run-1.sha256 artifacts/joe-next-full-build/reproducibility/ 2>/dev/null || true
+          cp /tmp/package-run-2.sha256 artifacts/joe-next-full-build/reproducibility/ 2>/dev/null || true
+
+      - name: Upload full-build verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joe-next-full-production-build
+          path: artifacts/joe-next-full-build/**
+          if-no-files-found: warn
+          retention-days: 30
