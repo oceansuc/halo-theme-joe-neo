@@ -4,7 +4,7 @@ import {
   moveTrailingScripts,
   normalizeBooleanSettings,
   restoreNamespacedTags,
-} from "../integrations/thymeleaf-tags.ts";
+} from "../../integrations/thymeleaf-tags.ts";
 
 describe("restoreNamespacedTags", () => {
   it("restores th:block and halo:* tags", () => {
