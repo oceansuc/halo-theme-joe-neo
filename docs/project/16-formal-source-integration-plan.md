@@ -73,7 +73,7 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 
 ### Phase C — 模板与资源边界检查
 
-**当前进度：静态边界检查已推进，详见 [Phase C 静态审计记录](./18-phase-4-template-resource-boundary-audit.md)。** 除恢复 Astro 配置缺失的四个 integrations、补齐维护脚本和修正测试脚本目录外，本轮复核了关键 Halo Thymeleaf 模板契约，并修正 4 处 Joe Next 运行时身份残留（默认资源路径、配置警告前缀、收藏存储键、QA 颜色模式键）。57 个唯一 settings 资源路径和 4 个自定义页面源文件均已找到对应文件。全仓旧标识逐字扫描、构建、模板 round-trip 和 Halo 运行验证仍暂缓，Phase C 尚未最终验收。
+**当前进度：静态边界检查已推进，详见 [Phase C 静态审计记录](./18-phase-4-template-resource-boundary-audit.md)。** 除恢复 Astro 配置缺失的四个 integrations、补齐维护脚本和修正测试脚本目录外，本轮复核了关键 Halo Thymeleaf 模板契约，并修正 4 处 Joe Next 运行时身份残留（默认资源路径、配置警告前缀、收藏存储键、QA 颜色模式键）。57 个唯一 settings 资源路径和 4 个自定义页面源文件均已找到对应文件。源码/样式逐字扫描已覆盖 272 个文件，本轮命中的运行时身份残留已修复；构建、模板 round-trip 和 Halo 运行验证仍暂缓，Phase C 尚未最终验收。
 
 - 保留所有 Halo Thymeleaf 运行时 fragment 的独立文件和引用关系。
 - 检查 Astro 页面入口与模板输出映射。
@@ -149,6 +149,6 @@ Joe Next 源码以主题工程根目录为目标，不长期嵌套在 `vendor/th
 
 - Phase A：固定源码快照导入完成并复核。
 - Phase B：主题元数据、设置 ID、资源 base、Node 包名、UI 插件组件标识和作者天气本地存储命名空间已修改；本轮另修正 4 处运行时旧标识。全仓逐文件扫描及最终验收仍未完成。
-- Phase C：恢复 Astro 配置所需的 4 个 integration 文件、package scripts 引用的维护脚本，并修正测试脚本路径；复核关键 Thymeleaf 布局/Head/inline JavaScript 边界；修正 4 处运行时旧标识。57 个唯一 settings 资源路径及 4 个自定义页面源文件均找到对应文件。完整源码逐字扫描和输出模板无损验证仍未完成。
+- Phase C：恢复 Astro 配置所需的 4 个 integration 文件、package scripts 引用的维护脚本，并修正测试脚本路径；复核关键 Thymeleaf 布局/Head/inline JavaScript 边界；修正 4 处运行时旧标识。57 个唯一 settings 资源路径及 4 个自定义页面源文件均找到对应文件。源码/样式 272 个文件的旧标识扫描已完成，命中的运行时身份残留已修复；输出模板无损验证仍未完成。
 - 按用户要求，完整构建、自动化测试和 Halo 2.28.1 运行验证暂缓；未标记为通过。
 - 下一步：继续 Phase C 的源码边界核对和身份残留检查；运行验证可在用户决定恢复时再执行。
