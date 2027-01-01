@@ -85,6 +85,10 @@ function openOverlay(target: HTMLElement | null): void {
   root.classList.add("disable-scroll");
   $(".joe_header__mask")?.classList.add("active", "slideout");
   target.classList.add("active");
+  if (target.matches(".joe_header__slideout")) {
+    $<HTMLButtonElement>(".joe_header__above-slideicon")?.setAttribute("aria-expanded", "true");
+    target.focus({ preventScroll: true });
+  }
 }
 
 /** 关闭抽屉与遮罩；restoreScroll 为 false 时不恢复打开前的滚动位置（切页场景） */
@@ -97,6 +101,10 @@ export function closeOverlays(restoreScroll = true): void {
   $$(".joe_header__slideout, .joe_header__searchout, .joe_header__toc").forEach(
     (el) => el.classList.remove("active"),
   );
+  const drawerWasOpen = !!$(".joe_header__slideout.active");
+  const drawerToggle = $<HTMLButtonElement>(".joe_header__above-slideicon");
+  drawerToggle?.setAttribute("aria-expanded", "false");
+  if (restoreScroll && drawerWasOpen) drawerToggle?.focus({ preventScroll: true });
   // 立即回到原位置（不走平滑滚动），之后的目录跳转再平滑滚动到目标标题
   if (restoreScroll && wasLocked)
     window.scrollTo({ top: savedScroll, behavior: "instant" });
@@ -117,6 +125,13 @@ function initDrawer(): void {
   $(".joe_header__mask")?.addEventListener("click", (event) => {
     event.stopPropagation();
     closeOverlays();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $(".joe_header__slideout.active")) {
+      event.preventDefault();
+      closeOverlays();
+    }
   });
 
   // 侧栏菜单手风琴：点击带子菜单的项的箭头区域展开/收起，点击其中的真实链接正常跳转
