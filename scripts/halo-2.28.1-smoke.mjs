@@ -866,9 +866,11 @@ const homeFixture = await page.evaluate(() => {
       </article>
     </div>
     <ul class="joe_list" data-joe-empty-fixture="true"></ul>
-    <img data-joe-fallback-fixture="true" data-fallback="thumbnail" alt="回退封面测试" src="data:image/png;base64,invalid">
+    <img data-joe-fallback-fixture="true" data-fallback="thumbnail" alt="回退封面测试">
   `;
   document.body.append(root);
+  const fallbackImage = root.querySelector("[data-joe-fallback-fixture]");
+  fallbackImage.src = "data:image/png;base64,invalid";
   return true;
 });
 assert.equal(homeFixture, true, "Homepage regression fixture should mount");
