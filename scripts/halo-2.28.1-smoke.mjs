@@ -558,6 +558,48 @@ for (const route of routes) {
   console.log("Rendered", route.name, route.path, status);
 }
 
+// Exercise article embeds inside Halo's actual #post-inner content wrapper.
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
+await page.locator(".joe_detail__article #post-inner").evaluate((root) => {
+  const iframe = document.createElement("iframe");
+  iframe.title = "Responsive article embed fixture";
+  iframe.src = "about:blank";
+  iframe.dataset.joeArticleEmbedFixture = "iframe";
+  const video = document.createElement("video");
+  video.controls = true;
+  video.dataset.joeArticleEmbedFixture = "video";
+  root.append(iframe, video);
+});
+const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
+  const read = (selector) => {
+    const element = article.querySelector(selector);
+    const style = getComputedStyle(element);
+    return { width: element.getBoundingClientRect().width, minWidth: style.minWidth, maxWidth: style.maxWidth };
+  };
+  return { iframe: read('[data-joe-article-embed-fixture="iframe"]'), video: read('[data-joe-article-embed-fixture="video"]'), articleWidth: article.getBoundingClientRect().width };
+});
+assert.equal(desktopArticleMedia.iframe.minWidth, "700px", "Desktop article iframe should retain the 700px minimum width");
+assert.equal(desktopArticleMedia.video.minWidth, "700px", "Desktop article video should retain the 700px minimum width");
+await page.screenshot({ path: path.join(screenshotDir, "post-reading-desktop.png"), fullPage: true });
+await page.setViewportSize({ width: 390, height: 844 });
+const mobileArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
+  const read = (selector) => {
+    const element = article.querySelector(selector);
+    const style = getComputedStyle(element);
+    return { width: element.getBoundingClientRect().width, minWidth: style.minWidth, maxWidth: style.maxWidth };
+  };
+  return { iframe: read('[data-joe-article-embed-fixture="iframe"]'), video: read('[data-joe-article-embed-fixture="video"]'), articleWidth: article.getBoundingClientRect().width, articleScrollWidth: article.scrollWidth, articleClientWidth: article.clientWidth };
+});
+assert.equal(mobileArticleMedia.iframe.minWidth, "0px", "Mobile article iframe must release its desktop minimum width");
+assert.equal(mobileArticleMedia.video.minWidth, "0px", "Mobile article video must release its desktop minimum width");
+assert.ok(mobileArticleMedia.iframe.width <= mobileArticleMedia.articleWidth + 1, "Mobile iframe exceeds the article width: " + JSON.stringify(mobileArticleMedia));
+assert.ok(mobileArticleMedia.video.width <= mobileArticleMedia.articleWidth + 1, "Mobile video exceeds the article width: " + JSON.stringify(mobileArticleMedia));
+assert.ok(mobileArticleMedia.articleScrollWidth <= mobileArticleMedia.articleClientWidth + 1, "Embedded media causes article horizontal overflow: " + JSON.stringify(mobileArticleMedia));
+await page.screenshot({ path: path.join(screenshotDir, "post-reading-mobile.png"), fullPage: true });
+const articleLayout = { desktop: desktopArticleMedia, mobile: mobileArticleMedia };
+console.log("Article media regression passed:", JSON.stringify(articleLayout));
+
 let interactionReport = null;
 if (enableInteractionFixtures) {
   await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
@@ -850,6 +892,7 @@ const report = {
   consoleErrors,
   asideLayout,
   footerLayout: { desktop: desktopFooterLayout, mobile: mobileFooterLayout, expandedContentVisible: true },
+  articleLayout,
   screenshots: screenshotDir,
 };
 await mkdir(path.dirname(reportPath), { recursive: true });
