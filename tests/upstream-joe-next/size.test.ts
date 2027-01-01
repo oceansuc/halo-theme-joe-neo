@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { inlineCssSize } from "../scripts/qa/size.ts";
+import { inlineCssSize } from "../../scripts/qa/size.ts";
 
 describe("inline CSS size budget", () => {
   it("counts all inline style blocks in the HTML transfer", () => {
