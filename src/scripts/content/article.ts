@@ -59,6 +59,7 @@ export function initDonate(): void {
   icon.setAttribute("role", "button");
   icon.setAttribute("tabindex", "0");
   icon.setAttribute("aria-label", "打赏");
+  icon.setAttribute("aria-expanded", "false");
   icon.removeAttribute("aria-hidden");
   const toggle = (open = !donate.classList.contains("is-open")) => {
     donate.classList.toggle("is-open", open);
