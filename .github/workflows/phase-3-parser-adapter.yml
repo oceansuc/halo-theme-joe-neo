@@ -80,6 +80,10 @@ jobs:
       - name: Verify the fixed Joe6 auxiliary template corpus byte-for-byte
         run: tsx scripts/verify-template-roundtrip.mts /tmp/joe6-source /tmp/halo-vite-plugin artifacts/joe6-roundtrip
 
+      - name: Assert the auxiliary template corpus is complete
+        run: |
+          node -e 'const r=require("./artifacts/joe6-roundtrip/roundtrip-report.json"); if(r.tested!==60 || r.identical!==60 || r.changed!==0) throw new Error(JSON.stringify({tested:r.tested,identical:r.identical,changed:r.changed}));'
+
       - name: Install official plugin dependencies from its lockfile
         working-directory: /tmp/halo-vite-plugin
         run: pnpm install --frozen-lockfile
@@ -104,6 +108,13 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           node scripts/verify-minimal-vite-fixture.mjs /tmp/halo-vite-plugin/example
 
+      - name: Stage adapter patch evidence
+        if: always()
+        run: |
+          mkdir -p artifacts/adapter-evidence
+          cp /tmp/adapter-first.diff artifacts/adapter-evidence/ 2>/dev/null || true
+          cp /tmp/adapter-second.diff artifacts/adapter-evidence/ 2>/dev/null || true
+
       - name: Upload parser, round-trip and fixture reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -111,7 +122,6 @@ jobs:
           name: joe-neo-parser-adapter-validation
           path: |
             artifacts/joe6-roundtrip/
-            /tmp/adapter-first.diff
-            /tmp/adapter-second.diff
+            artifacts/adapter-evidence/
           if-no-files-found: warn
           retention-days: 30
