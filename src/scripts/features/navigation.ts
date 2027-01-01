@@ -148,14 +148,25 @@ function initDrawer(): void {
       );
       const open = !panel.classList.contains("in");
       panel.classList.toggle("in", open);
+      panel.setAttribute("aria-expanded", String(open));
       if (body) body.style.display = open ? "block" : "none";
     });
   });
-  $$(".joe_header__slideout-menu .current").forEach((current) => {
+  $(".joe_header__slideout-menu .panel[role=\"button\"]").forEach((panel) => {
+    panel.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        panel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      }
+    });
+  });
+  $(".joe_header__slideout-menu .current").forEach((current) => {
     let body = current.closest<HTMLElement>(".panel-body");
     while (body) {
       body.style.display = "block";
-      body.parentElement?.querySelector(":scope > .panel")?.classList.add("in");
+      const trigger = body.parentElement?.querySelector<HTMLElement>(":scope > .panel");
+      trigger?.classList.add("in");
+      trigger?.setAttribute("aria-expanded", "true");
       body = body.parentElement?.closest<HTMLElement>(".panel-body") ?? null;
     }
   });
