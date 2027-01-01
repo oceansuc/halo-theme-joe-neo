@@ -83,6 +83,62 @@ roundTrip(
 );
 
 roundTrip(
+  "title and textarea RCDATA contents",
+  "<title>Joe < Themes &amp; docs</title><textarea><strong>literal text</textarea>",
+  (ast) => {
+    const title = firstElement(ast, "title");
+    const textarea = ast.children[1];
+    assert.equal(title.children.length, 1);
+    assert.equal(title.children[0]?.type, "text");
+    assert.equal(textarea?.type, "element");
+    if (textarea?.type === "element") {
+      assert.equal(textarea.tagName, "textarea");
+      assert.equal(textarea.children.length, 1);
+      assert.equal(textarea.children[0]?.type, "text");
+    }
+  },
+);
+
+roundTrip(
+  "legacy raw-text elements",
+  "<iframe><b>fallback markup</b></iframe><xmp><i>literal</i></xmp><noembed><em>literal</em></noembed><noframes><b>literal</b></noframes><noscript><b>literal</b></noscript>",
+  (ast) => {
+    assert.equal(ast.children.length, 5);
+    for (const node of ast.children) {
+      assert.equal(node.type, "element");
+      if (node.type === "element") {
+        assert.equal(node.children.length, 1);
+        assert.equal(node.children[0]?.type, "text");
+      }
+    }
+  },
+);
+
+roundTrip(
+  "all HTML5 void elements do not capture following siblings",
+  '<div><area alt="a"><base href="/"><br><col><embed src="x"><hr><img src="x"><input><link href="x"><meta charset="utf-8"><param name="x"><source src="x"><track src="x"><wbr><p>after</p></div>',
+  (ast) => {
+    const container = firstElement(ast, "div");
+    const expected = [
+      "area", "base", "br", "col", "embed", "hr", "img",
+      "input", "link", "meta", "param", "source", "track", "wbr", "p",
+    ];
+    assert.equal(container.children.length, expected.length);
+    assert.deepEqual(
+      container.children.map((node) => node.type === "element" ? node.tagName : node.type),
+      expected,
+    );
+    for (const node of container.children.slice(0, 14)) {
+      assert.equal(node.type, "element");
+      if (node.type === "element") {
+        assert.equal(node.rawCloseTag, null);
+        assert.equal(node.children.length, 0);
+      }
+    }
+  },
+);
+
+roundTrip(
   "unterminated Thymeleaf comment at EOF",
   '<#-- comment reaches EOF with <tag> and ${expression}',
   (ast) => {
@@ -144,4 +200,4 @@ roundTrip(
   "<!doctype html>\r\n<div>中文内容</div>\r\n",
 );
 
-console.log("Parser adapter compatibility tests passed: " + passed + "/12");
+console.log("Parser adapter compatibility tests passed: " + passed + "/15");
