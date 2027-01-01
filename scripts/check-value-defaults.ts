@@ -42,11 +42,11 @@ export function findValueDefaultIssues(root = "src"): Finding[] {
         const fallback = match[2]?.trim();
         if (!fallback) continue;
         const literal =
-          /^'([^']*)'|^(-?\\d+(?:\\.\\d+)?)/.exec(fallback)?.slice(1).find((value) => value !== undefined) ??
+          /^'([^']*)'|^(-?\d+(?:\.\d+)?)/.exec(fallback)?.slice(1).find((value) => value !== undefined) ??
           fallback;
         if (
           literal !== String(defaultValue) &&
-          !/^theme\\.config|^\\(|^#/.test(fallback)
+          !/^theme\.config|^\(|^#/.test(fallback)
         ) {
           issues.push({ file, key, issue: "mismatch", found: fallback });
         }
