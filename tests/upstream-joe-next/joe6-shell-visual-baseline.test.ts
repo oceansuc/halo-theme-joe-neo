@@ -23,6 +23,7 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(aside, /--aside-width: 280px;/);
     assert.match(aside, /font-size: 16px;[\s\S]*?height: 45px;[\s\S]*?line-height: 45px;[\s\S]*?padding: 0 15px;/);
     assert.match(aside, /\.joe_aside__item-contain[\s\S]*?padding: 15px;/);
+    assert.match(aside, /\.joe_aside__item-title[\s\S]*?border-bottom: 1px solid var\(--border-base\);/);
   });
 
   it("preserves Joe6 mobile drawer dimensions and card spacing", () => {
