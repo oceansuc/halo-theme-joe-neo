@@ -382,3 +382,5 @@ await mkdir(path.dirname(reportPath), { recursive: true });
 await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 console.log("Halo 2.28.1 theme install and page-render smoke tests passed.");
+
+// CI test harness revision.
