@@ -241,6 +241,20 @@ const postPath = await createContent({
   tags: [tag.metadata.name],
 });
 console.log("Published smoke post:", postPath);
+
+const linkGroup = { apiVersion: "core.halo.run/v1alpha1", kind: "LinkGroup", metadata: { name: "joe-neo-ci-link-group" }, spec: { displayName: "Joe Neo CI Links", priority: 0 } };
+const link = { apiVersion: "core.halo.run/v1alpha1", kind: "Link", metadata: { name: "joe-neo-ci-link" }, spec: { url: "https://example.test/", displayName: "Joe Neo CI Link", description: "PluginLinks Finder runtime fixture.", groupName: linkGroup.metadata.name, priority: 0 } };
+await createResource("core.halo.run", "v1alpha1", "linkgroups", linkGroup);
+await createResource("core.halo.run", "v1alpha1", "links", link);
+
+const moment = { apiVersion: "moment.halo.run/v1alpha1", kind: "Moment", metadata: { name: "joe-neo-ci-moment" }, spec: { content: { raw: "Joe Neo moment detail runtime fragment fixture.", html: "<p>Joe Neo moment detail runtime fragment fixture.</p>", medium: [] }, releaseTime: new Date().toISOString(), visible: "PUBLIC", owner: admin, tags: [], approved: true, approvedTime: new Date().toISOString() } };
+await createResource("moment.halo.run", "v1alpha1", "moments", moment);
+
+const photoGroup = { apiVersion: "core.halo.run/v1alpha1", kind: "PhotoGroup", metadata: { name: "joe-neo-ci-photo-group" }, spec: { displayName: "Joe Neo CI Photos", priority: 0 } };
+const photo = { apiVersion: "core.halo.run/v1alpha1", kind: "Photo", metadata: { name: "joe-neo-ci-photo" }, spec: { displayName: "Joe Neo CI Photo", description: "PluginPhotos detail runtime fragment fixture.", url: "https://example.test/joe-neo-ci-photo.svg", cover: "", priority: 0, groupName: photoGroup.metadata.name, tags: [] } };
+await createResource("core.halo.run", "v1alpha1", "photogroups", photoGroup);
+await createResource("core.halo.run", "v1alpha1", "photos", photo);
+console.log("Created plugin fixtures: Link, Moment, Photo");
 const pagePath = await createContent({
   kind: "SinglePage",
   name: "joe-neo-smoke-page",
