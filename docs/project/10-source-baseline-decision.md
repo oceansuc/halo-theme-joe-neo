@@ -78,49 +78,56 @@ Joe Next 当前技术体系包含 Astro 和 Vite。不能把 Astro 项目简单�
 
 ## 7. 当前阶段与执行顺序
 
-当前处于**阶段 3 工程基础设施与构建兼容性验证**。2027-01-01 已完成官方 Halo Vite 插件 parser 适配器固化和最小 Vite fixture 验证；这不代表 Joe Next 完整主题生产构建或 Halo 2.28.1 运行时验收完成。
+当前处于**阶段 3 工程基础设施与构建兼容性验证**。截至 2027-01-01，官方 Halo Vite 插件 parser adapter V2、最小 Vite fixture，以及 Joe Next 固定源码 commit 的完整 Astro 生产构建和可重复构建均已通过。Halo 2.28.1 运行时验收仍待完成。
 
 ### 已完成的隔离验证
 
 固定官方插件：`@halo-dev/vite-plugin-halo-theme@1.0.3`，commit `9afd98119c2058a3e27b9162093b34cb5e9d24b7`。
 
-- parser/generator 适配器已有独立 lock 文件，固定包版本、commit 和源文件指纹。
+- parser/generator 适配器 lock 固定包版本、commit 和源文件指纹。
+- adapter V2 增加 HTML5 void elements、title/textarea RCDATA、legacy raw-text、Thymeleaf 注释、XML processing instruction 和 EOF children 保留。
 - 适配器具备源文件校验、重复执行保护、`--check` 只读检查、部分补丁拒绝和错误版本拒绝。
-- parser 边界测试 12/12 通过。
+- parser 边界测试 15/15 通过。
 - Joe6 辅助语料 60 个 HTML 文件 round-trip 60/60 字节级一致。
 - 官方插件依照 lockfile 安装依赖并通过自身构建。
-- 最小 Vite fixture 验证 MPA 两个页面入口、一个 Thymeleaf fragment 独立输出、Thymeleaf 调用关系、public/assets 复制、CSS/JS bundle 和 Halo 资源路径，5/5 通过。
-- 证据报告：[阶段 3 Parser 适配器固化与最小 Vite fixture 验证](./11-phase-3-parser-adapter-hardening.md)。
+- 最小 Vite fixture 验证 MPA 页面入口、独立 fragment 输出、Thymeleaf 调用关系、public/assets 复制、CSS/JS bundle 和 Halo 资源路径，5/5 通过。
+- Joe Next 固定 commit `5bf5f47084e261b5de438d124fb7f7a82641dddd` 的 Astro 检查、测试、完整生产构建和主题打包通过。
+- Joe Next 20/20 页面输出、20/20 parser round-trip、118/118 public 资源字节级复制、189 个构建资源和 Halo 主题资源路径检查通过。
+- 两次干净构建的 templates 文件及 ZIP 解包后完整文件清单 SHA-256 完全一致。
+- 证据报告：
+  - [阶段 3 Parser 适配器固化与最小 Vite fixture 验证](./11-phase-3-parser-adapter-hardening.md)
+  - [阶段 3 Joe Next 全量 Astro 生产构建与可重复构建验证](./12-joe-next-astro-full-build-validation.md)
 
 ### 阶段 3 任务状态
 
 | 顺序 | 任务 | 当前状态 | 证据边界 |
 |---|---|---|---|
 | 1 | 将 parser 修复整理为正式、可维护的插件适配方案 | 已完成 | 固定版本、指纹、幂等和负向测试通过 |
-| 2 | 建立隔离的最小 Vite + Halo 插件环境 | 已完成 | 仅是最小 fixture，不是完整主题 |
-| 3 | 验证 MPA 页面入口和 templates 输出 | 最小 fixture 通过 | 尚未证明 Joe Next 全部页面模板输出 |
-| 4 | 验证 Thymeleaf fragment 独立输出 | 最小 fixture 通过 | 尚未逐一验证 Joe Next 主源码的全部 fragment |
-| 5 | 验证 public/assets、资源路径和产物完整性 | 最小 fixture 通过 | 尚未对 Joe Next 完整资源树执行门禁 |
-| 6 | 完整生产构建和可重复构建检查 | 待完成 | 必须以 Joe Next 固定源码 commit 为主基线 |
-| 7 | Halo 2.28.1 实际安装、启用和页面渲染 | 待完成 | 不得以静态或最小 fixture 代替 |
-| 8 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | 必须等完整构建与 Halo 运行验收通过 |
+| 2 | 建立隔离的最小 Vite + Halo 插件环境 | 已完成 | 仅验证官方插件的最小 fixture；不把插件 config hook 叠加到 Astro |
+| 3 | 验证 MPA 页面入口和 templates 输出 | 已完成 | Joe Next 固定 commit 20/20 页面模板输出 |
+| 4 | 验证 Thymeleaf fragment 独立输出 | 已完成 | layout.html fragment 保留；最小 fixture fragment 独立输出 |
+| 5 | 验证 public/assets、资源路径和产物完整性 | 已完成 | public 118/118 byte-identical；资源路径零缺失；包结构通过 |
+| 6 | 完整生产构建和可重复构建检查 | 已完成 | 两次 clean Astro build；模板与包解压内容 SHA-256 清单一致；Joe Next 模板 parser round-trip 20/20 |
+| 7 | Halo 2.28.1 实际安装、启用和页面渲染 | 待执行 | 下一项；需在独立临时 Halo 环境完成 |
+| 8 | 确定 Joe Next 正式源码接入和后续迁移 | 阻断中 | 必须等 Halo 运行验收和正式源码/许可审计通过 |
 
-### 下一项执行要求
+### 下一项执行要求：Halo 2.28.1 实际运行验收
 
-下一项进入**Joe Next 主源码的完整生产构建与可重复构建验证**。Joe Next 当前使用 Astro 和 Astro integrations，不能将 Astro 工程简单等同于纯 Vite MPA，也不能未经验证把官方 Halo Vite 插件的 config hook 直接叠加到 Astro 配置。
+下一项进入**隔离 Halo 2.28.1 实际运行验收**。使用本轮生成的固定 Joe Next 主题包，不接入用户生产站点，也不把该主题包视为 Joe Neo 发布物。
 
-后续构建验证必须：
+验收至少包括：
 
-1. 固定 Joe Next 的仓库 commit、Node.js、pnpm、Astro 和 lockfile。
-2. 在干净环境运行其检查、测试、完整生产构建和主题打包。
-3. 对全部 Astro 页面入口、生成的 Halo templates、Thymeleaf 运行时 fragment 和 public 资源建立完整清单。
-4. 对构建输出执行资源引用、路径、缺失文件、fragment 独立输出和 SHA-256 检查。
-5. 执行至少两次干净构建，并比较模板、资源清单和哈希，确认构建可重复。
-6. 对生成的 Halo 模板额外运行本文件定义的独立 parser round-trip 检查；这只用于模板保真验证，不等于将官方插件直接接入 Astro。
-7. 若需要复用官方插件 parser，只复用经过固定版本和指纹校验的 parser 适配层，不加载或叠加会接管 Astro root/entries/outDir 的插件配置钩子。
-8. 完整构建门禁通过后，再进行 Halo 2.28.1 安装、启用、主题设置和真实页面渲染验收。
+1. 在临时容器和临时数据库启动 Halo 2.28.1。
+2. 通过 Halo Console API 安装并启用 Joe Next 主题包，确认主题设置定义可读取。
+3. 对首页、归档、分类、标签、文章、作者、自定义页面和 404 执行真实路由 smoke test。
+4. 用固定官方插件版本安装适合本主题的插件，验证 PluginLinks、PluginMoments、PluginPhotos 页面真实数据分支。
+5. 重点验证第三方插件实际调用 `layout.html` 的运行时 Thymeleaf fragment，不能只做静态模板文本检查。
+6. 验证资源 HTTP 状态、服务端 Thymeleaf/SpringEL 错误、Console 404 来源和 JavaScript pageerror。
+7. 继续补充主题设置读取/保存、Halo 原生评论、搜索等关键交互测试；未执行项目单独记录。
+8. 记录插件版本、JAR SHA-256、路由、HTTP 状态、浏览器错误、截图和 Halo 容器日志。
 
-在完整生产构建和 Halo 实际运行验收通过前，不导入 Joe Next 正式主题源码、不修改 main、不移除旧构建链、不开始功能重写，也不将最小 fixture 结果描述为完整构建通过。
+在 Halo 2.28.1 实际安装、启用和运行验收通过前，不导入 Joe Next 正式主题源码、不修改 main、不移除旧构建链、不开始功能重写。
+
 
 ## 8. 许可证与来源审查
 
