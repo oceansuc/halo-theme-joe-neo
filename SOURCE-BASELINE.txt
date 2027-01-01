@@ -1,0 +1,2 @@
+Pinned source: acanyo/theme-joe-next@5bf5f47084e261b5de438d124fb7f7a82641dddd
+Upstream documentation and tests are preserved under docs/upstream-joe-next and tests/upstream-joe-next.

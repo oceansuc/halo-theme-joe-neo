@@ -1,0 +1,284 @@
+/* Joe Next 的文章封面：左侧叙述，底部信息横栏与正文卡片衔接。 */
+.joe_post_hero {
+  --hero-fg: #fff;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(500px, 65svh, 760px);
+  margin-top: -72px;
+  padding: 160px 0 88px;
+  color: var(--hero-fg);
+  background:
+    radial-gradient(100% 140% at 100% 0%, color-mix(in srgb, var(--theme) 28%, #273638) 0%, transparent 65%),
+    linear-gradient(120deg, #172024, #253337);
+
+  &.is-plain {
+    min-height: 440px;
+  }
+}
+
+.joe_post_hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(7 14 18 / 84%), rgb(7 14 18 / 42%) 58%, rgb(7 14 18 / 12%)),
+      linear-gradient(to bottom, rgb(7 14 18 / 12%) 35%, rgb(7 14 18 / 85%));
+  }
+}
+
+.joe_post_hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 36px;
+  max-width: var(--content-max-width, 1320px);
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.joe_post_hero__body {
+  width: min(76%, 820px);
+  min-width: 0;
+}
+
+.joe_post_hero__cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+
+  .item {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgb(255 255 255 / 75%);
+    text-underline-offset: 4px;
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+}
+
+.joe_post_hero__title {
+  margin: 0;
+  font-size: clamp(32px, 3vw + 8px, 52px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  &.txt-shadow {
+    text-shadow: 0 2px 16px rgb(0 0 0 / 35%);
+  }
+}
+
+.joe_post_hero__excerpt {
+  max-width: 660px;
+  margin: 18px 0 0;
+  color: rgb(255 255 255 / 72%);
+  font-size: 14px;
+  line-height: 1.9;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.joe_post_hero__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+}
+
+.joe_post_hero__byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  img {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 2px solid rgb(255 255 255 / 30%);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+.joe_post_hero__author {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+
+  a {
+    width: fit-content;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    color: rgb(255 255 255 / 58%);
+    font-size: 11px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.joe_post_hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    color: rgb(255 255 255 / 75%);
+    font-size: 12px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+
+    .joe-font {
+      flex-shrink: 0;
+      font-size: 15px;
+      opacity: 0.7;
+    }
+  }
+
+  .joe_post_hero__share button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 11px;
+    color: #fff;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+
+    &:hover {
+      border-color: rgb(255 255 255 / 50%);
+      background: rgb(255 255 255 / 10%);
+    }
+  }
+}
+
+.joe_post_hero :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* 正文卡片轻叠在封面下沿，沿用主题已有的阅读层次。 */
+html:has(.joe_post_hero) {
+  .joe_bread {
+    display: none;
+  }
+
+  .page-post.joe_main_container {
+    position: relative;
+    z-index: 1;
+    margin-top: -32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .joe_post_hero {
+    min-height: min(68svh, 680px);
+    margin-top: -64px;
+    padding: 132px 0 60px;
+
+    &.is-plain {
+      min-height: 400px;
+    }
+  }
+
+  .joe_post_hero__inner {
+    gap: 28px;
+  }
+
+  .joe_post_hero__body {
+    width: 100%;
+  }
+
+  .joe_post_hero__title {
+    font-size: clamp(28px, 4vw + 10px, 38px);
+  }
+
+  .joe_post_hero__cats {
+    margin-bottom: 14px;
+  }
+
+  .joe_post_hero__excerpt {
+    margin-top: 14px;
+    font-size: 13px;
+    -webkit-line-clamp: 2;
+  }
+
+  .joe_post_hero__footer {
+    gap: 18px;
+    padding-top: 18px;
+  }
+
+  .joe_post_hero__byline {
+    flex-basis: 100%;
+  }
+
+  .joe_post_hero__meta {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+
+    li {
+      gap: 5px;
+      font-size: 11px;
+
+      .joe-font {
+        font-size: 13px;
+      }
+    }
+
+    .joe_post_hero__share button {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+  }
+
+  html:has(.joe_post_hero) .page-post.joe_main_container {
+    margin-top: -20px;
+  }
+}

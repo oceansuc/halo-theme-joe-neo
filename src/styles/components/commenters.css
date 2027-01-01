@@ -1,0 +1,59 @@
+/*
+ * 文章卡片的评论者头像排列（components/list/PostItem.astro、features/commenters.ts）。
+ * 共用的按钮与资料卡样式见 commenter-card.css。
+ * 只有文章列表页需要，由 PostItem 引入，不放进全局样式。
+ */
+/* 文章卡片的评论者头像（设置 home.card_commenters）：叠放，后一个压住前一个的边。
+   头像由脚本按需加载：先占好一个头像的高度不跳动，加载后淡入 */
+.joe_list__item .meta .commenters {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 22px;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+
+  &.is-loaded {
+    opacity: 1;
+  }
+  /* 紧跟统计数字，把分类推到最右 */
+  margin-right: auto;
+  margin-left: 12px;
+
+  img {
+    width: 22px;
+    height: 22px;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--bg-page);
+  }
+
+  .joe_commenter_trigger + .joe_commenter_trigger {
+    margin-left: -7px;
+  }
+}
+
+/* 双列卡片：分类在封面角标上，头像放到右侧 */
+.joe_list.joe_list--cards .meta .commenters {
+  margin-right: 0;
+  margin-left: auto;
+}
+
+/* 头像悬停：轻微上浮放大，叠在其他头像之上 */
+.joe_list__item .meta .commenters .joe_commenter_trigger {
+  position: relative;
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    z-index: 1;
+    outline: none;
+    transform: translateY(-3px) scale(1.15);
+    box-shadow:
+      0 0 0 2px var(--bg-page),
+      0 0 0 4px color-mix(in srgb, var(--theme) 55%, transparent);
+  }
+}

@@ -1,0 +1,256 @@
+---
+/**
+ * 顶部导航。菜单来源：设置中选择的菜单，未选择时使用 Halo 主菜单。
+ * 桌面端最多渲染三级菜单，移动端侧栏同样三级。
+ *
+ * 样式由设置 navbar.style 决定：
+ * - islands（默认，「阅读条」）：大图顶部完全透明；滚动后跟随明暗模式显示玻璃条，
+ *   Logo · 菜单 · 工具三段，底边是阅读进度线（styles/layout/islands.css）
+ * - classic：Joe 原来的通栏
+ * 文章页向下阅读时，中间一段由菜单换成「当前章节」，点击展开迷你目录（features/nav-chapter.ts）。
+ */
+import MenuLink from "./MenuLink.astro";
+import { COLOR_MODE } from "../../config/expressions";
+import MobileDrawer from "./MobileDrawer.astro";
+import ConsolePanel from "./ConsolePanel.astro";
+import MusicPlayer from "./MusicPlayer.astro";
+import Icon from "../common/Icon.astro";
+
+const MENU =
+  "#strings.isEmpty(theme.config.navbar.menu) ? menuFinder.getPrimary() : menuFinder.getByName(theme.config.navbar.menu)";
+---
+
+<header
+  class="joe_header"
+  th:classappend="${(theme.config.navbar.style ?: 'islands') == 'islands' ? 'joe_header--islands' : ''}"
+  th:with={`navMenu = \${${MENU}}`}
+>
+  <div
+    class="joe_header__above"
+    th:classappend="|${theme.config.effects.reveal ? 'topInDown' : ''} ${theme.config.navbar.sticky ? 'fixed' : ''} ${theme.config.navbar.sticky and theme.config.navbar.glass ? 'glass' : ''}|"
+  >
+    <div
+      class="joe_container joe_header_container"
+      th:classappend="${theme.config.navbar.full_width ? 'full' : ''}"
+    >
+      <button
+        type="button"
+        class="joe_header__above-slideicon"
+        aria-label="打开菜单"
+      >
+        <Icon name="menu" />
+      </button>
+
+      <!-- Logo：Halo 站点设置里有 Logo 时显示图片，否则显示站点标题；都链接到首页 -->
+      <a
+        th:if="${not #strings.isEmpty(site.logo)}"
+        class="joe_header__above-logo"
+        th:title="${site.title}"
+        th:href="@{/}"
+      >
+        <img
+          th:src="${site.logo}"
+          sizes="64px"
+          th:alt="${site.title}"
+          th:style="|border-radius: ${#strings.replace(theme.config.navbar.logo_radius ?: 4, 'px', '')}px|"
+          data-fallback="avatar"
+        />
+      </a>
+      <a
+        th:if="${#strings.isEmpty(site.logo)}"
+        class="joe_header__above-logo joe_header__above-logo--text"
+        th:href="@{/}"
+        th:title="${site.title}"
+        th:text="${site.title}"
+      ></a>
+
+      <nav
+        class="joe_header__above-nav"
+        aria-label="主导航"
+        th:classappend="|${theme.config.navbar.active_glow ? 'active-shadow' : ''} ${theme.config.navbar.icon_animation ? 'active-animate' : ''}|"
+      >
+        <th-block
+          th:if="${navMenu != null}"
+          th:each="menuItem : ${navMenu.menuItems}"
+        >
+          <MenuLink
+            item="menuItem"
+            withIcon
+            th:if="${#lists.isEmpty(menuItem.children)}"
+          />
+          <div
+            class="joe_dropdown"
+            th:unless="${#lists.isEmpty(menuItem.children)}"
+          >
+            <div class="joe_dropdown__link">
+              <MenuLink item="menuItem" withIcon />
+              <button
+                type="button"
+                class="joe_dropdown__toggle"
+                th:attr="aria-label=|展开 ${menuItem.status.displayName} 子菜单|"
+                aria-expanded="false"
+              >
+                <Icon name="chevron-down" class="joe_dropdown__link-icon" />
+              </button>
+            </div>
+            <ul class="joe_dropdown__menu">
+              <li
+                th:each="childMenu : ${menuItem.children}"
+                th:classappend="${#lists.isEmpty(childMenu.children)} ? '' : 'joe_nav_sub-li'"
+              >
+                <MenuLink item="childMenu" withIcon />
+                <ol
+                  class="joe_nav_sub"
+                  th:unless="${#lists.isEmpty(childMenu.children)}"
+                >
+                  <li th:each="subMenu : ${childMenu.children}">
+                    <MenuLink item="subMenu" withIcon />
+                  </li>
+                </ol>
+              </li>
+            </ul>
+          </div>
+        </th-block>
+        <!-- 阅读条：当前章节（文章页向下阅读时替换菜单），点击展开迷你目录 -->
+        <div class="joe_header__chapter" hidden>
+          <button
+            type="button"
+            class="joe_header__chapter-current"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <span class="label">正在阅读</span>
+            <span class="name"></span>
+            <span class="steps" aria-hidden="true"></span>
+            <Icon name="chevron-down" />
+          </button>
+          <ol class="joe_header__chapter-list" role="menu"></ol>
+        </div>
+      </nav>
+
+      <div class="joe_header__above-search">
+        <button
+          type="button"
+          class="submit"
+          aria-label="搜索"
+          aria-keyshortcuts="Control+K Meta+K"
+          data-joe-search
+          th:if="${pluginFinder.available('PluginSearchWidget')}"
+        >
+          <Icon name="search" />
+          <kbd class="joe_header__kbd" aria-hidden="true">⌘K</kbd>
+        </button>
+        <!-- 阅读条样式：明暗切换（太阳 / 月亮变形），仅「访客切换」模式显示 -->
+        <button
+          type="button"
+          class="joe_header__mode"
+          aria-label="切换明暗模式"
+          th:if={`\${(${COLOR_MODE}) == 'user'}`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <mask id="joe-mode-mask">
+              <rect width="24" height="24" fill="#fff"></rect>
+              <circle class="mode-cut" cx="24" cy="4" r="9" fill="#000"></circle>
+            </mask>
+            <circle class="mode-core" cx="12" cy="12" r="5" mask="url(#joe-mode-mask)"></circle>
+            <g class="mode-rays">
+              <line x1="12" y1="1.5" x2="12" y2="3.5"></line>
+              <line x1="12" y1="20.5" x2="12" y2="22.5"></line>
+              <line x1="1.5" y1="12" x2="3.5" y2="12"></line>
+              <line x1="20.5" y1="12" x2="22.5" y2="12"></line>
+              <line x1="4.6" y1="4.6" x2="6" y2="6"></line>
+              <line x1="18" y1="18" x2="19.4" y2="19.4"></line>
+              <line x1="4.6" y1="19.4" x2="6" y2="18"></line>
+              <line x1="18" y1="6" x2="19.4" y2="4.6"></line>
+            </g>
+          </svg>
+        </button>
+        <MusicPlayer />
+        <button
+          type="button"
+          class="joe_header__console"
+          aria-label="打开控制中心"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          th:if="${theme.config.navbar.console}"
+          data-joe-console
+        >
+          <Icon name="console" />
+        </button>
+        <div class="nav_login" th:if="${theme.config.navbar.login}">
+          <a
+            class="login_before"
+            sec:authorize="isAnonymous()"
+            th:href="@{/login}"
+            title="登录"
+          >
+            <Icon name="user" />
+          </a>
+          <a
+            class="login_after"
+            sec:authorize="isAuthenticated()"
+            th:href="@{/uc}"
+            th:with="me = ${contributorFinder.getContributor(#authentication.name)}"
+            th:title="${me?.displayName}"
+          >
+            <img
+              th:src="${me?.avatar}"
+              sizes="40px"
+              th:alt="${me?.displayName}"
+              th:attr="data-text-avatar=${me?.displayName}"
+              data-fallback="avatar"
+            />
+          </a>
+        </div>
+      </div>
+
+      <!-- 手机端：右侧按钮组隐藏时，音乐按钮单独放在搜索图标旁边（与上面的按钮控制同一个播放器） -->
+      <button
+        type="button"
+        class="joe_header__music joe_header__music--mobile"
+        th:if="${theme.config.navbar.music}"
+        aria-label="音乐播放器"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        data-joe-music-toggle
+      >
+        <Icon name="music" />
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <button
+        type="button"
+        class="joe_header__above-searchicon"
+        aria-label="搜索"
+        data-joe-search
+        th:if="${pluginFinder.available('PluginSearchWidget')}"
+      >
+        <Icon name="search" />
+      </button>
+      <!-- 阅读条底边的阅读进度线（宽度由 --read 驱动） -->
+      <span class="joe_header__read" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <MobileDrawer />
+  <ConsolePanel />
+
+  <div class="joe_header__toc" aria-label="文章目录">
+    <div class="joe_header__toc-wrap">
+      <div class="toc_top">
+        <h3>目录</h3>
+        <img
+          width="100%"
+          height="150"
+          th:src="${theme.config.blogger.cover ?: #theme.assets('/images/context_bg.png')}"
+          th:srcset="${theme.config.blogger.cover ?: #theme.assets('/images/context_bg.png')}"
+          sizes="(max-width: 768px) 80vw, 400px"
+          alt=""
+          data-fallback="image"
+        />
+      </div>
+      <div id="js-toc-mobile" class="toc"></div>
+    </div>
+  </div>
+
+  <div class="joe_header__mask"></div>
+</header>

@@ -1,0 +1,56 @@
+---
+/** 链接插件提供的 /links 路由 */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Actions from "../components/layout/Actions.astro";
+import Aside from "../components/aside/Aside.astro";
+import LinkGroups from "../components/links/LinkGroups.astro";
+import LinkApply from "../components/links/LinkApply.astro";
+import { COMMENT_ENABLED, el } from "../config/expressions";
+import "../styles/pages/journals.css";
+---
+
+<BaseLayout seo="links"
+  pageScript="links"
+  bigBanner="normal"
+  heading="(theme.config.pages.links_title ?: '友情链接')"
+  title="(theme.config.pages.links_title ?: '友情链接')"
+  pageClass="page-journals page-links"
+>
+  <div class="joe_main">
+    <div class="joe_detail">
+      <h1
+        class="joe_detail__title txt-shadow"
+        th:text="${theme.config.pages.links_title ?: '友情链接'}"
+      ></h1>
+      <LinkApply enabled="linkApplicationEnabled == true" />
+      <article class="joe_detail__article animated fadeIn">
+        <LinkGroups groups="groups" />
+        <div
+          class="links-article"
+          th:if="${not #strings.isEmpty(theme.config.pages.links_footer_html)}"
+          th:utext="${theme.config.pages.links_footer_html}"
+        ></div>
+      </article>
+    </div>
+    <div
+      class="joe_comment"
+      th:if={`\${theme.config.pages.links_comments and !theme.config.footer.clean_mode and (${COMMENT_ENABLED})}`}
+    >
+      <div class="joe_comment_box">
+        <div class="box_title">
+          <h2>评论区</h2>
+        </div>
+        <halo-comment
+          th:if={el(COMMENT_ENABLED)}
+          group="plugin.halo.run"
+          kind="Plugin"
+          name="PluginLinks"
+        ></halo-comment>
+      </div>
+    </div>
+  </div>
+  <th-block th:if="${theme.config.aside.on_links}">
+    <Aside />
+  </th-block>
+  <Actions slot="actions" randomLink />
+</BaseLayout>

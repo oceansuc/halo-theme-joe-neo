@@ -1,0 +1,109 @@
+---
+/**
+ * 单条瞬间。依赖循环变量 `moment`（与可选的 `iter`）。
+ * 评论使用 Halo 评论扩展点，按需展开。
+ */
+import Icon from "../common/Icon.astro";
+import { COMMENT_ENABLED, el } from "../../config/expressions";
+---
+
+<li
+  class="joe_journal__item"
+  th:classappend="${theme.config.effects.list_animation ? 'joe-reveal' : ''}"
+  th:attr="data-reveal=${theme.config.effects.list_animation_name}, data-cid=${moment.metadata.name}"
+  th:with="content = ${moment.spec.content}"
+>
+  <p class="joe_journal_date">
+    <Icon name="feather" />
+    <time
+      class="joe_journal-posttime"
+      th:datetime="${#dates.format(moment.spec.releaseTime, 'yyyy-MM-dd''T''HH:mm:ss')}"
+      th:text="${#dates.format(moment.spec.releaseTime, 'yyyy/MM/dd HH:mm')}"
+    ></time>
+  </p>
+  <div class="joe_journal_block">
+    <div
+      class="joe_journal_body"
+      th:style="|--moment-max-height: ${theme.config.pages.moments_max_height ?: 300}px|"
+    >
+      <div class="content-wrp">
+        <th-block th:utext="${content.html}"></th-block>
+        <th-block th:each="media : ${content.medium}">
+          <img
+            th:if="${media.type.name == 'PHOTO'}"
+            th:src="${media.url}"
+            alt=""
+            loading="lazy"
+            data-fallback="image"
+          />
+          <video
+            th:if="${media.type.name == 'VIDEO'}"
+            th:src="${media.url}"
+            controls
+            preload="metadata"
+          ></video>
+          <audio
+            th:if="${media.type.name == 'AUDIO'}"
+            th:src="${media.url}"
+            controls
+            preload="none"
+          ></audio>
+        </th-block>
+      </div>
+      <button
+        type="button"
+        class="joe_journal_operate_item journal_content_expander"
+        aria-label="展开全文"
+        aria-expanded="false"
+        hidden
+      >
+        <span>展开全文</span>
+        <Icon name="chevron-down" />
+      </button>
+    </div>
+    <div
+      class="joe_journal_footer"
+      th:if="${theme.config.pages.moments_like or theme.config.pages.moments_comments}"
+    >
+      <div class="footer-wrap">
+        <button
+          type="button"
+          class="joe_journal_operate_item like"
+          th:if="${theme.config.pages.moments_like}"
+          data-joe-moment-like
+          aria-label="点赞"
+        >
+          <Icon name="heart" class="icon-like journal-like" />
+          <Icon name="heart-fill" class="icon-unlike journal-unlike" />
+          <em class="nums journal-likes-num" th:text="${moment.stats.upvote}">
+            0
+          </em>
+        </button>
+        <th-block th:if="${theme.config.pages.moments_comments and !theme.config.footer.clean_mode}">
+          <button
+            type="button"
+            class="joe_journal_operate_item comment"
+            data-joe-moment-comment
+            aria-label="评论"
+          >
+            <Icon name="comment" class="journal-comment" />
+            <em
+              th:if={el(COMMENT_ENABLED)}
+              th:text="${moment.stats.totalComment}"
+            >
+              0
+            </em>
+          </button>
+          <div class="joe_journal_comment">
+            <halo-comment
+              th:if={el(COMMENT_ENABLED)}
+              group="moment.halo.run"
+              kind="Moment"
+              th:attr="name=${moment.metadata.name}"
+            ></halo-comment>
+          </div>
+        </th-block>
+      </div>
+    </div>
+  </div>
+</li>

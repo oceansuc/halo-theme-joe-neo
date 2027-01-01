@@ -1,0 +1,203 @@
+---
+/**
+ * 侧栏简单组件集合：公告、打赏、图片、人生倒计时、最新回复、广告、自定义 HTML。
+ * 根据 `type` 渲染其一；数据来自当前侧栏配置项变量 `widget`。
+ */
+import AsideCard from "./AsideCard.astro";
+import { COMMENT_ENABLED, COMMENT_LINK, el, COMMENT_TEXT } from "../../config/expressions";
+
+interface Props {
+  type:
+    | "notice"
+    | "reward"
+    | "picture"
+    | "lifetime"
+    | "newreply"
+    | "ads"
+    | "custom";
+}
+
+const { type } = Astro.props;
+
+/** 评论的访问地址：评论自带的 permalink（见 COMMENT_LINK） */
+const SUBJECT_LINK = COMMENT_LINK;
+---
+
+{type === "notice" && (
+  <AsideCard
+    variant="notice"
+    icon="notice"
+    titleExpr="widget.notice?.title ?: '网站公告'"
+  >
+    <div class="joe_aside__item-contain">
+      <div
+        class="notice_content"
+        th:utext="${widget.notice?.html}"
+      />
+    </div>
+  </AsideCard>
+)}
+
+{type === "reward" && (
+  <AsideCard
+    variant="reward"
+    icon="coffee"
+    title="请作者喝杯咖啡"
+    th:unless="${theme.config.footer.clean_mode}"
+  >
+    <div class="pay-tab-content">
+      <ul>
+        <li th:each="reward, stat : ${widget.donate?.items}">
+          <input
+            type="radio"
+            name="joe-reward"
+            th:id="|joe-reward-${stat.index}|"
+            th:checked="${stat.first}"
+          />
+          <label
+            th:for="|joe-reward-${stat.index}|"
+            th:text="${reward.label}"
+          />
+          <div th:if="${reward.kind == 'image'}">
+            <img
+              class="reward-image"
+              th:src="${reward.image}"
+              sizes="280px"
+              alt="打赏"
+              loading="lazy"
+            />
+          </div>
+          <div
+            th:if="${reward.kind == 'custom'}"
+            th:utext="${reward.html}"
+          />
+        </li>
+      </ul>
+    </div>
+  </AsideCard>
+)}
+
+{type === "picture" && (
+  <AsideCard
+    variant="qrcode"
+    icon="qrcode"
+    titleExpr="widget.image?.title"
+  >
+    <div class="joe_aside__item-contain">
+      <img
+        class="qrcode_img"
+        loading="lazy"
+        th:src="${widget.image?.url}"
+        sizes="280px"
+        th:alt="${widget.image?.title}"
+        data-fallback="image"
+      />
+      <p
+        class="qrcode_description"
+        th:if="${not #strings.isEmpty(widget.image?.description)}"
+        th:text="${widget.image.description}"
+      />
+    </div>
+  </AsideCard>
+)}
+
+{type === "lifetime" && (
+  <AsideCard variant="timelife" icon="hourglass" title="人生倒计时">
+    <div class="joe_aside__item-contain" data-joe-lifetime />
+  </AsideCard>
+)}
+
+{type === "newreply" && (
+  <AsideCard
+    variant="newreply"
+    icon="comment"
+    title="最新回复"
+    th:if={`\${!theme.config.footer.clean_mode and (${COMMENT_ENABLED})}`}
+  >
+    <ul
+      class="joe_aside__item-contain"
+      th:with="replies = ${commentFinder.list(null, 1, #conversions.convert(widget.comments?.count ?: 3, 'java.lang.Integer'))}"
+    >
+      <li class="item" th:each="comment : ${replies.items}">
+        <div class="user">
+          <button
+            type="button"
+            class="joe_commenter_trigger"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            th:attr={`aria-label=|查看 \${comment.owner.displayName} 的资料|, data-name=\${comment.owner.displayName}, data-kind=\${comment.owner.kind}, data-site=\${comment.spec.owner.annotations?.get('website')}, data-text=\${${COMMENT_TEXT}}, data-time=\${comment.spec.creationTime}`}
+          >
+            <img
+              width="35"
+              height="35"
+              class="avatar"
+              loading="lazy"
+              th:src="${#strings.isEmpty(comment.owner.avatar) ? null : comment.owner.avatar}"
+              sizes="35px"
+              alt="头像"
+              th:attr="data-text-avatar=${comment.owner.displayName}, data-owner-kind=${comment.owner.kind}, data-email-hash=${comment.spec.owner.annotations?.get('email-hash')}"
+              data-comment-avatar
+              data-fallback="avatar"
+            />
+          </button>
+          <div class="info">
+            <div class="author" th:text="${comment.owner.displayName}" />
+            <time
+              class="date"
+              th:text="${#temporals.format(comment.spec.creationTime, 'yyyy-MM-dd HH:mm')}"
+            />
+          </div>
+        </div>
+        <div class="reply">
+          <!-- 原始 HTML 通过转义后的属性传给摘要脚本；只展示文字与表情，保留两行限制。 -->
+          <a class="link aside-reply-content" th:href={el(SUBJECT_LINK)}>
+            <span
+              th:attr="data-comment-preview=${comment.spec.content ?: ''}"
+              th:text={el(COMMENT_TEXT)}
+            ></span>
+          </a>
+        </div>
+      </li>
+    </ul>
+  </AsideCard>
+)}
+
+{type === "ads" && (
+  <th-block th:with="ads = ${widget.ad}">
+    <section
+      class="joe_aside__item advert"
+      th:if="${ads?.kind == 'img' and not #strings.isEmpty(ads?.image)}"
+    >
+      <a
+        class="joe_advert"
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        th:href="${ads.url}"
+        title="广告"
+      >
+        <img
+          class="omit"
+          width="100%"
+          loading="lazy"
+          th:src="${ads.image}"
+          sizes="280px"
+          alt="广告"
+          data-fallback="image"
+        />
+        <span class="icon">广告</span>
+      </a>
+    </section>
+    <section
+      class="joe_aside__item advert"
+      th:if="${ads?.kind == 'code'}"
+      th:utext="${ads.html}"
+    />
+  </th-block>
+)}
+
+{type === "custom" && (
+  <section
+    class="joe_aside__item aside_custom"
+    th:utext="${widget.custom?.html}"
+  />
+)}

@@ -1,0 +1,149 @@
+/* 全局 CSS 变量。断点：500 / 768 / 992 / 1200 / 1360px（见 README「样式」）*/
+html {
+  --font-default:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  /* --theme: #fb6c28; */
+  --bg-inverse: #000;
+  --bg-page: #fff;
+  --bg-muted: #f5f5f5;
+  --bg-raised: #fff;
+  --bg-glass: rgba(255, 255, 255, 0.65);
+  /* 液态玻璃：半透明底 + 背景模糊增饱和 + 顶部 1px 内高光 + 大而淡的投影（导航浮岛、下拉、浮层按钮）*/
+  --glass-bg: rgb(255 255 255 / 86%);
+  --glass-bg-strong: rgb(255 255 255 / 84%);
+  --glass-blur: blur(20px) saturate(180%);
+  --glass-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 70%), 0 0 0 1px rgb(15 23 42 / 6%),
+    0 6px 28px -10px rgb(15 23 42 / 22%);
+  /* 动效：全站统一的缓动与时长。悬停、颜色等用 --ease-out；出现、展开、按压回弹用 --ease-spring */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.18s;
+  --dur-base: 0.3s;
+  --dur-slow: 0.5s;
+  --text-primary: #1f2329;
+  --text-regular: #474c54;
+  --text-title: #333;
+  --bg-hover: #f2f6fc;
+  --text-secondary: #6d7076; /* Joe3: #909399（调整至 WCAG AA 对比度）*/
+  --text-placeholder: #c0c4cc;
+  --border-base: #dcdfe6;
+  --border-light: #e4e7ed;
+  --border-lighter: #ebeef5;
+  --fill-base: #f2f6fc;
+  --border-muted: #dcdcdc;
+  --text-icon: #333;
+  --border-faint: #dcdcdc;
+  --fill-accent: #e9f2ff;
+  --toc-active: #e4e7ed;
+  --icon-shadow: #666;
+  --quote: #50bfff;
+  --code: #1767c2; /* Joe3: #409eff（行内代码对比度）*/
+  --code-background: #e8f3ff;
+  --overdue-border: #ffbb76;
+  --overdue-background: #fffcef;
+  /* 文章过期提示的文字：原来的 #db7c22 在浅黄底上对比度只有 2.8:1，加深到 4.5:1 以上 */
+  --overdue-text: #a24d00;
+  /* 卡片：6px 圆角、1px 细描边 + 几乎看不见的投影；悬停时描边与阴影染上主题色（参考 Heo） */
+  --radius-wrap: 6px;
+  --radius-inner: 6px;
+  --radius-img: 6px;
+  --card-border: rgb(15 23 42 / 8%);
+  --shadow:
+    0 0 0 1px var(--card-border), 0 8px 16px -10px rgb(15 23 42 / 10%);
+
+  --text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-block: 1px 2px 10px 0 #afafaf;
+  --box-shadow-tags: 2px 2px 3px 0px #c2c0b3;
+  --background-tags: #fffaeb;
+  --background-tag: #fdfdfd;
+  --box-shadow-pager: 0 0 3px 0 #cacaca;
+  --notice: #fb6c28;
+  --background-journal: #fff;
+  --background-journal-block: #f5f5f5;
+  --background-journal-gradient: linear-gradient(
+    0deg,
+    #d4d4d4,
+    transparent 80%
+  );
+  background: var(--bg-page);
+
+  &[data-mode="dark"] {
+    /* --theme: #9999ff; */
+    --bg-inverse: #fff;
+    --bg-page: #202124;
+    --bg-muted: #2a2b2f;
+    --bg-raised: #2a2b2f;
+    --bg-glass: rgba(0, 0, 0, 0.65);
+    --glass-bg: rgb(32 33 36 / 84%);
+    --glass-bg-strong: rgb(36 37 40 / 86%);
+    --glass-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 8%), 0 0 0 1px rgb(255 255 255 / 7%),
+      0 8px 30px -10px rgb(0 0 0 / 65%);
+    --text-primary: #e3e3e6;
+    --text-regular: #c2c2c8;
+    --text-title: #ececef;
+    --bg-hover: #34353a;
+    --text-secondary: #9a9aa2;
+    --text-placeholder: #666;
+    --border-base: #46474d;
+    --border-light: #3b3c41;
+    --border-lighter: #35363b;
+    --fill-base: #2a2b2f;
+    --border-muted: #585858;
+    --text-icon: #bdbdbd;
+    --border-faint: #303030;
+    --fill-accent: #454545;
+    --toc-active: #eee;
+    --icon-shadow: #333;
+    --quote: #276b92;
+    --code: #efa141;
+    --code-background: #353246;
+    --overdue-border: #6f553b;
+    --overdue-background: #2b2715;
+    --overdue-text: #f0a35c;
+    --card-border: rgb(255 255 255 / 7%);
+    --shadow:
+      0 0 0 1px var(--card-border), 0 8px 18px -10px rgb(0 0 0 / 55%);
+    --text-shadow: none;
+    --shadow-block: 2px 4px 10px 0 #0a0a0a;
+    --box-shadow-tags: 2px 2px 3px 0px #111;
+    --background-tags: #35353e;
+    --background-tag: #2f2f2f;
+    --box-shadow-pager: 0 0 3px 0 #1b1b1b;
+    --notice: #9999ff;
+    --background-journal: #383838;
+    --background-journal-block: #232323;
+    --background-journal-gradient: linear-gradient(
+      0deg,
+      #151515,
+      transparent 80%
+    );
+    background: var(--bg-page);
+  }
+}
+
+/* 依赖主题色的派生变量：--theme 由 DynamicStyle 写在 body 上，必须在 body（或更深层）定义才能取到 */
+body {
+  --tint: color-mix(in srgb, var(--theme) 12%, transparent);
+  /*
+   * 主题色可由用户任意设置，用于文字或白字底色时需保证 WCAG AA 4.5:1 对比度：
+   * --theme-text   主题色用作文字：浅色模式限制明度上限，暗黑模式限制明度下限
+   * --theme-solid  白色文字的主题色底：限制明度上限
+   * 本身已足够深 / 浅的主题色保持原样。不支持相对颜色语法的浏览器按固定比例混色。
+   * 背景、边框、图标等非文字用途仍使用 --theme。
+   */
+  --theme-text: color-mix(in oklab, var(--theme) 68%, #000);
+  --theme-text: oklch(from var(--theme) min(l, 0.52) c h);
+  --theme-solid: color-mix(in oklab, var(--theme) 68%, #000);
+  --theme-solid: oklch(from var(--theme) min(l, 0.5) c h);
+  --shadow-hover:
+    0 0 0 1px var(--theme),
+    0 10px 20px -10px color-mix(in srgb, var(--theme) 40%, transparent);
+}
+
+html[data-mode="dark"] body {
+  --theme-text: color-mix(in oklab, var(--theme) 70%, #fff);
+  --theme-text: oklch(from var(--theme) max(l, 0.76) c h);
+}

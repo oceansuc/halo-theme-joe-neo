@@ -1,0 +1,273 @@
+body {
+  overflow: overlay;
+  overflow: auto;
+  transition: background var(--dur-base) var(--ease-out);
+
+  &:after {
+    background-color: #f3f4f6;
+    background-image: radial-gradient(rgb(15 23 42 / 7%) 1px, transparent 0);
+    background-size: 22px 22px;
+    background-position: 50%;
+    background-repeat: repeat;
+  }
+}
+
+#Joe {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  min-height: 100vh;
+
+  .joe_main_container {
+    flex: 1;
+    margin-top: 20px;
+  }
+
+  .page-links {
+    .totals {
+      position: relative;
+      top: -1px;
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 5px;
+      height: 18px;
+      line-height: 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      border-radius: 3px;
+    }
+  }
+
+  .page-leaving {
+    .joe_comment {
+      > h2 {
+        display: none;
+      }
+    }
+  }
+}
+
+.joe_container {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  margin: 0 auto 30px;
+  padding: 0 15px;
+
+  &.revert {
+    flex-direction: row-reverse;
+
+    .joe_aside {
+      margin-left: 0;
+      margin-right: 15px;
+    }
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  /* 行内代码；代码块的外观与交互由高亮插件负责。 */
+  :not(pre) > code:not([class]) {
+    display: inline-block;
+    font-size: 13px;
+    color: var(--code);
+    margin: 2px 5px;
+    padding: 0 8px;
+    white-space: normal;
+    text-indent: 0;
+    user-select: auto;
+    vertical-align: baseline;
+    word-break: break-word;
+    background: var(--code-background);
+    border-radius: var(--radius-inner);
+  }
+}
+
+.joe_main {
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 15px;
+}
+
+@media (min-width: 576px) {
+  #Joe > .joe_container {
+    max-width: 540px;
+  }
+}
+
+@media (min-width: 768px) {
+  #Joe > .joe_container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  #Joe > .joe_container {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  #Joe > .joe_container {
+    max-width: 1140px;
+  }
+}
+
+/* 内容最大宽度由主题设置 basic.content_max_width 控制（见 DynamicStyle.astro）*/
+@media (min-width: 1361px) {
+  #Joe .joe_container {
+    max-width: var(--content-max-width, 1320px);
+  }
+}
+
+/* 背景图层（是否显示由 DynamicStyle.astro 按主题设置写入 background-image）*/
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-position: top center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* 404 页面*/
+.joe_page_404 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-regular);
+  background: var(--bg-page);
+  border-radius: var(--radius-wrap);
+  box-shadow: var(--shadow);
+
+  img {
+    width: min(360px, 80%);
+    height: auto;
+  }
+
+  h1 {
+    font-size: 20px;
+    color: var(--text-primary);
+  }
+}
+.joe_page_404 {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .recent {
+    width: min(460px, 100%);
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border-lighter);
+    text-align: left;
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 7px 10px;
+      border-radius: var(--radius-inner);
+      font-size: 14px;
+      color: var(--text-regular);
+
+      span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      time {
+        flex: none;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      &:hover {
+        color: var(--theme-text);
+        background: var(--fill-base);
+      }
+    }
+  }
+}
+
+.joe_page_404__home,
+.joe_page_404__search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 19px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.joe_page_404__home {
+  color: #fff;
+  background: var(--theme-solid);
+}
+
+.joe_page_404__search {
+  color: var(--text-regular);
+  background: var(--fill-base);
+
+  &:hover {
+    color: var(--theme-text);
+  }
+}
+
+/* 响应式 */
+@media (max-width: 500px) {
+  .joe_main {
+    padding-bottom: 0;
+  }
+
+  #Joe .joe_main_container {
+    padding: 0;
+    margin: 15px auto 20px;
+  }
+
+  #Joe .page-index {
+    margin-top: 0;
+
+    .joe_main {
+      padding-top: 0;
+    }
+  }
+}
+
+/* 暗黑模式：背景底色、图片降低亮度 */
+html[data-mode="dark"] {
+  body::after {
+    background: #141517;
+    z-index: -200;
+  }
+
+  img {
+    filter: brightness(0.9);
+  }
+}

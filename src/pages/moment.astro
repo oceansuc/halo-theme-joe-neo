@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Aside from "../components/aside/Aside.astro";
+import MomentHeader from "../components/moment/MomentHeader.astro";
+import MomentItem from "../components/moment/MomentItem.astro";
+import "../styles/pages/journals.css";
+---
+
+<BaseLayout seo="moment"
+  pageScript="moments"
+  title="(theme.config.pages.moments_title ?: '我的动态')"
+  pageClass="page-journals"
+>
+  <div class="joe_main">
+    <div class="joe_detail">
+      <MomentHeader author="owner" />
+      <ul class="joe_journals__list">
+        <MomentItem />
+      </ul>
+    </div>
+  </div>
+  <th-block th:if="${theme.config.aside.on_moments}">
+    <Aside />
+  </th-block>
+</BaseLayout>

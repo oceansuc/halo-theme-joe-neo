@@ -1,0 +1,4300 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: theme-joe-next-setting
+spec:
+  forms:
+    - group: appearance
+      label: 外观
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 显示
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 明暗模式与内容宽度
+        - $formkit: select
+          name: color_mode
+          id: color_mode
+          key: color_mode
+          label: 颜色模式
+          value: user
+          help: 用户模式：访客可在页面上切换明暗；自动模式：按下方时间段切换；浅色 / 暗黑：固定不变
+          options:
+            - value: user
+              label: 访客切换
+            - value: auto
+              label: 按时段自动
+            - value: light
+              label: 始终浅色
+            - value: dark
+              label: 始终暗黑
+        - $formkit: text
+          name: light_hours
+          id: light_hours
+          key: light_hours
+          if: $get(color_mode).value === 'auto'
+          label: 浅色时段
+          value: 5:00~19:00
+          help: 格式 5:00~19:00，时段外为暗黑模式
+        - $formkit: number
+          name: content_width
+          id: content_width
+          key: content_width
+          label: 内容最大宽度
+          value: 1320
+          help: 单位 px，默认 1320
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 颜色
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 主题色与滚动条
+        - $formkit: color
+          name: accent_light
+          id: accent_light
+          key: accent_light
+          label: 主题色（浅色）
+          value: "#fb6c28"
+          help: "默认 #fb6c28"
+        - $formkit: color
+          name: accent_dark
+          id: accent_dark
+          key: accent_dark
+          label: 主题色（暗黑）
+          value: "#9999ff"
+          help: "默认 #9999ff"
+        - $formkit: color
+          name: scrollbar_color
+          id: scrollbar_color
+          key: scrollbar_color
+          label: 滚动条颜色
+          value: ""
+          help: "留空时浅色模式为 #c0c4cc、暗黑模式为 #666"
+        - $formkit: number
+          name: scrollbar_width
+          id: scrollbar_width
+          key: scrollbar_width
+          label: 滚动条宽度
+          value: 8
+          help: 单位 px，填 0 隐藏滚动条
+          min: 0
+          max: 20
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 背景
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 浅色 / 暗黑模式的背景图
+        - $formkit: attachment
+          name: background_light
+          id: background_light
+          key: background_light
+          label: 浅色背景图
+          help: 填写后浅色模式使用这张背景图，留空使用默认背景色；建议 webp 格式
+          value: ""
+        - $formkit: attachment
+          name: background_dark
+          id: background_dark
+          key: background_dark
+          label: 暗黑背景图
+          help: 填写后暗黑模式使用这张背景图，留空使用默认背景色
+          value: ""
+    - group: navbar
+      label: 导航
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 通用
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 导航样式、菜单与 Logo
+        - $formkit: toggle
+          name: style
+          id: style
+          key: style
+          label: 导航样式
+          value: islands
+          help: 阅读条：大图顶部完全透明，滚动后跟随明暗模式显示玻璃条，底边显示阅读进度；文章页向下阅读时中间显示当前章节，点击可展开目录跳转。经典：Joe 原来的通栏导航
+          options:
+            - value: islands
+              label: 阅读条
+              render: /themes/theme-joe-next/assets/previews/navbar-islands.svg
+            - value: classic
+              label: 经典
+              render: /themes/theme-joe-next/assets/previews/navbar-classic.svg
+          render-type: image
+          size: 80
+          gap: 8
+        - $formkit: menuSelect
+          name: menu
+          id: menu
+          key: menu
+          label: 导航菜单
+          value: ""
+          help: 留空使用 Halo 的主菜单
+        - $formkit: number
+          name: logo_radius
+          id: logo_radius
+          key: logo_radius
+          label: Logo 圆角
+          value: 4
+          help: 单位 px；在 Halo「系统设置 → 基本设置」里设置了 Logo 时显示 Logo，否则显示站点标题
+          min: 0
+          max: 40
+        - $formkit: switch
+          name: icons
+          id: icons
+          key: icons
+          label: 菜单图标
+          help: 显示菜单项在后台选择的 Iconify 图标；未选择时只显示文字
+          value: false
+        - $formkit: switch
+          name: login
+          id: login
+          key: login
+          label: 登录入口
+          value: false
+          help: 未登录显示登录按钮，已登录显示头像
+        - $formkit: switch
+          name: console
+          id: console
+          key: console
+          label: 中控台
+          value: true
+          help: 导航右侧的按钮打开一整块面板：博主与站点数据、最近 / 热门 / 置顶文章、最近评论、热门标签，以及明暗模式、侧边栏、动画等访客快捷开关
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 音乐播放器
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 导航右侧的音符按钮，点开是播放面板；开启无刷新切页（swup）时换页不中断
+        - $formkit: switch
+          name: music
+          id: music
+          key: music
+          label: 音乐播放器
+          value: false
+        - $formkit: toggle
+          if: $get(music).value === true
+          name: music_source
+          id: music_source
+          key: music_source
+          label: 歌曲来源
+          value: list
+          options:
+            - value: list
+              label: 自己填写
+            - value: meting
+              label: 在线音乐（Meting）
+        - $formkit: array
+          if: $get(music).value === true && $get(music_source).value === 'list'
+          name: music_list
+          id: music_list
+          key: music_list
+          label: 歌单
+          value: []
+          itemLabels:
+            - type: image
+              label: $value.cover
+            - type: text
+              label: $value.title
+            - type: text
+              label: $value.artist
+          children:
+            - $formkit: text
+              name: title
+              id: title
+              key: title
+              label: 歌名
+              validation: required
+            - $formkit: text
+              name: artist
+              id: artist
+              key: artist
+              label: 歌手
+            - $formkit: attachment
+              name: url
+              id: url
+              key: url
+              label: 音频文件
+              validation: required
+              help: 上传到附件或填写直链（mp3 / m4a / ogg）
+            - $formkit: attachment
+              name: cover
+              id: cover
+              key: cover
+              label: 封面
+            - $formkit: attachment
+              name: lrc
+              id: lrc
+              key: lrc
+              label: 歌词文件
+              help: 可选，LRC 格式
+        - $formkit: text
+          if: $get(music).value === true && $get(music_source).value === 'meting'
+          name: music_playlist
+          id: music_playlist
+          key: music_playlist
+          label: 资源 ID / 搜索关键词
+          value: ""
+          help: 对应接口的 id 参数；歌单、单曲或歌手填写资源 ID，搜索填写关键词。原网易云歌单 ID 可继续使用
+        - $formkit: select
+          if: $get(music).value === true && $get(music_source).value === 'meting'
+          name: music_server
+          id: music_server
+          key: music_server
+          label: 音乐平台（server）
+          value: netease
+          options:
+            - value: netease
+              label: 网易云音乐
+            - value: tencent
+              label: QQ 音乐
+            - value: kugou
+              label: 酷狗音乐
+            - value: kuwo
+              label: 酷我音乐
+        - $formkit: select
+          if: $get(music).value === true && $get(music_source).value === 'meting'
+          name: music_type
+          id: music_type
+          key: music_type
+          label: 资源类型（type）
+          value: playlist
+          help: 接口需返回包含歌曲地址的 JSON 列表；url、lrc、pic 为单独的音频、歌词、封面接口，不作为歌单来源
+          options:
+            - value: playlist
+              label: 歌单
+            - value: song
+              label: 单曲
+            - value: artist
+              label: 歌手
+            - value: search
+              label: 搜索
+        - $formkit: text
+          if: $get(music).value === true && $get(music_source).value === 'meting'
+          name: music_api
+          id: music_api
+          key: music_api
+          label: Meting 接口地址
+          value: https://api.injahow.cn/meting/
+          help: 可填写自建接口（如 https://example.com/api/meting），支持地址自带查询参数；可用平台和资源类型以该接口为准
+        - $formkit: textarea
+          if: $get(music).value === true && $get(music_source).value === 'meting'
+          name: music_params
+          id: music_params
+          key: music_params
+          label: 额外查询参数
+          value: ""
+          help: 自由填写接口需要的查询参数，格式为 key=value&key2=value2，例如 limit=30；平台、类型、资源 ID 以上方独立设置为准
+        - $formkit: number
+          if: $get(music).value === true
+          name: music_volume
+          id: music_volume
+          key: music_volume
+          label: 默认音量
+          value: 60
+          help: 0–100；访客调过音量后按访客的来
+          min: 0
+          max: 100
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 经典样式
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 仅在导航样式选择「经典」时生效
+        - $formkit: switch
+          name: sticky
+          id: sticky
+          key: sticky
+          label: 吸顶
+          help: 向上滚动时显示导航栏；移动端始终吸顶
+          value: false
+          if: $get(style).value === 'classic'
+        - $formkit: switch
+          name: glass
+          id: glass
+          key: glass
+          label: 毛玻璃背景
+          help: 仅吸顶时生效
+          value: false
+          if: $get(style).value === 'classic' && $get(sticky).value === true
+        - $formkit: switch
+          name: full_width
+          id: full_width
+          key: full_width
+          label: 通栏宽度
+          help: 关闭时与内容区同宽
+          value: false
+          if: $get(style).value === 'classic'
+        - $formkit: switch
+          name: icon_animation
+          id: icon_animation
+          key: icon_animation
+          label: 菜单图标悬停动画
+          value: false
+          if: $get(style).value === 'classic'
+        - $formkit: switch
+          name: active_glow
+          id: active_glow
+          key: active_glow
+          label: 当前项发光
+          help: 当前菜单项文字加主题色光晕
+          value: false
+          if: $get(style).value === 'classic'
+    - group: effects
+      label: 动效与特效
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 页面与滚动
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 切页方式、入场动画、加载条与返回顶部
+        - $formkit: switch
+          name: swup
+          id: swup
+          key: swup
+          label: 无刷新切换（swup）
+          value: true
+          help: 只替换内容区域，导航与页脚不重新加载，切换更快、不闪白；关闭后为整页加载（支持的浏览器仍有淡入淡出）。如遇插件兼容问题可关闭
+        - $formkit: select
+          name: page_animation
+          id: page_animation
+          key: page_animation
+          label: 切换动画
+          value: slide
+          help: 切换页面时内容区域的动画；系统开启「减少动态效果」时不做动画
+          options:
+            - value: slide
+              label: 淡入并上移
+            - value: fade
+              label: 淡入淡出
+            - value: none
+              label: 关闭
+        - $formkit: switch
+          name: swup_preload
+          id: swup_preload
+          key: swup_preload
+          label: 预加载链接
+          value: true
+          if: $get(swup).value === true
+          help: 鼠标悬停或触摸链接时提前请求页面，点击后几乎立即切换
+        - $formkit: switch
+          name: reveal
+          id: reveal
+          key: reveal
+          label: 模块缓入动画
+          help: 页面载入时模块依次淡入
+          value: false
+        - $formkit: switch
+          value: false
+          name: list_animation
+          id: list_animation
+          key: list_animation
+          label: 列表入场动画
+          help: 首页文章、瞬间、朋友圈、图库的列表项进入视口时播放动画
+        - $formkit: select
+          name: list_animation_name
+          id: list_animation_name
+          key: list_animation_name
+          label: 入场动画效果
+          value: fadeInUp
+          help: 四处列表共用
+          options:
+            - value: fadeInUp
+              label: 上浮淡入
+            - value: fadeIn
+              label: 淡入
+            - value: fadeInDown
+              label: 下落淡入
+            - value: fadeInLeft
+              label: 左侧滑入
+            - value: fadeInRight
+              label: 右侧滑入
+            - value: zoomIn
+              label: 缩放淡入
+            - value: blurIn
+              label: 模糊渐显
+            - value: flipInX
+              label: 翻转
+            - value: bounceIn
+              label: 弹出
+          if: $get(list_animation).value === true
+        - $formkit: switch
+          value: false
+          name: loading_bar
+          id: loading_bar
+          key: loading_bar
+          label: 页面加载条
+          help: 页面顶部的加载进度条
+        - $formkit: number
+          if: $get(loading_bar).value
+          name: loading_bar_height
+          id: loading_bar_height
+          key: loading_bar_height
+          label: 加载条高度
+          value: 3
+          help: 单位 px
+          min: 1
+          max: 10
+        - $formkit: color
+          if: $get(loading_bar).value
+          name: loading_bar_color
+          id: loading_bar_color
+          key: loading_bar_color
+          label: 加载条颜色
+          value: ""
+          help: 留空跟随主题色
+        - $formkit: switch
+          name: back_to_top
+          id: back_to_top
+          key: back_to_top
+          label: 返回顶部按钮
+          value: false
+        - $formkit: switch
+          name: back_to_top_smooth
+          id: back_to_top_smooth
+          key: back_to_top_smooth
+          label: 平滑滚动到顶部
+          value: false
+          if: $get(back_to_top).value === true
+        - $formkit: switch
+          name: random_post
+          id: random_post
+          key: random_post
+          label: 「随便看看」按钮
+          value: true
+          help: 右下角的骰子按钮与右键菜单，随机打开一篇文章
+        - $formkit: switch
+          name: shortcuts
+          id: shortcuts
+          key: shortcuts
+          label: 键盘快捷键
+          value: true
+          help: j / k 上一篇下一篇、t 回到顶部、/ 搜索、r 随便看看、d 切换明暗；按 ? 查看全部
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 趣味特效
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 鼠标、背景、右键菜单与标签页标题
+        - $formkit: toggle
+          name: cursor_skin
+          id: cursor_skin
+          key: cursor_skin
+          label: 鼠标皮肤
+          value: "off"
+          help: 部分皮肤在暗黑模式下不明显；绿色模式下不生效
+          options:
+            - value: "off"
+              label: 无
+              render: /themes/theme-joe-next/assets/images/none.svg
+            - value: simple_cursor
+              label: 简洁卡通
+              render: /themes/theme-joe-next/assets/previews/cursor-simple_cursor.webp
+            - value: simple_cursor_blue
+              label: 简洁卡通-蓝
+              render: /themes/theme-joe-next/assets/previews/cursor-simple_cursor_blue.webp
+            - value: simple_cursor_hand
+              label: 简洁卡通-手型
+              render: /themes/theme-joe-next/assets/previews/cursor-simple_cursor_hand.webp
+            - value: simple_sunset_light
+              label: 简单日落(浅色)
+              render: /themes/theme-joe-next/assets/previews/cursor-simple_sunset_light.webp
+            - value: simple_sunset_dark
+              label: 简单日落(暗黑)
+              render: /themes/theme-joe-next/assets/previews/cursor-simple_sunset_dark.webp
+            - value: crystallize
+              label: 简约水晶
+              render: /themes/theme-joe-next/assets/previews/cursor-crystallize.webp
+            - value: emoji_zip
+              label: 魔力表情
+              render: /themes/theme-joe-next/assets/previews/cursor-emoji_zip.webp
+            - value: black_cat
+              label: 小黑猫
+              render: /themes/theme-joe-next/assets/previews/cursor-black_cat.webp
+          render-type: image
+          size: 80
+          gap: 8
+        - $formkit: select
+          name: cursor_effect
+          id: cursor_effect
+          key: cursor_effect
+          label: 鼠标点击特效
+          value: "off"
+          help: 移动端与绿色模式下不生效
+          options:
+            - value: "off"
+              label: 无（默认）
+            - value: cursor0
+              label: 樱花+颜文字
+            - value: cursor1
+              label: 小粒子
+            - value: cursor2
+              label: 大粒子
+            - value: cursor3
+              label: 社会主义价值观
+            - value: cursor4
+              label: 大爱心
+            - value: cursor5
+              label: 小爱心+颜文字
+            - value: cursor6
+              label: 多彩星星（移动）
+            - value: cursor7
+              label: 光标残影（移动）
+            - value: cursor8
+              label: 弹性表情（移动）
+            - value: cursor9
+              label: 表情雨（移动）
+            - value: cursor10
+              label: 上升气泡（移动）
+            - value: cursor11
+              label: 雪花雨（移动）
+        - $formkit: select
+          name: backdrop
+          id: backdrop
+          key: backdrop
+          label: 背景特效
+          value: "off"
+          help: 部分特效显示在页面最上层，部分仅在暗黑模式生效；较耗性能，移动端与绿色模式下不加载
+          options:
+            - value: "off"
+              label: 无
+            - value: universe
+              label: 宇宙空间（仅暗黑）
+            - value: rain
+              label: 粒子雨（顶层+仅暗黑）
+            - value: plexus
+              label: 自动吸附的线段
+            - value: petals
+              label: 飘落的花瓣（顶层）
+            - value: rainbow
+              label: 四色彩虹
+            - value: silk
+              label: 变化的彩带
+            - value: silk_static
+              label: 固定的彩带
+            - value: balloon
+              label: 上升的气球
+        - $formkit: switch
+          name: context_menu
+          id: context_menu
+          key: context_menu
+          label: 自定义右键菜单
+          value: false
+          help: 右键时显示主题菜单：链接可新窗口打开 / 复制，图片可打开 / 复制地址，选中文字可复制 / 站内搜索，空白处可后退、刷新、回到顶部、切换明暗。按住 Ctrl / ⌘ 右键或在输入框中仍是浏览器原生菜单；移动端不启用
+        - $formkit: switch
+          value: false
+          name: offscreen_title
+          id: offscreen_title
+          key: offscreen_title
+          label: 离开页面时修改标题
+          help: 仅首页生效
+        - $formkit: text
+          name: offscreen_title_leave
+          id: offscreen_title_leave
+          key: offscreen_title_leave
+          if: $get(offscreen_title).value
+          label: 离开时的标题
+          value: 歪，你去哪里了？
+        - $formkit: text
+          name: offscreen_title_back
+          id: offscreen_title_back
+          key: offscreen_title_back
+          if: $get(offscreen_title).value
+          label: 回来时的标题
+          value: (つェ⊂)咦，又回来了!
+    - group: home
+      label: 首页
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 首页大图
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 首屏的大图或视频、标题与一言
+        - $formkit: switch
+          value: false
+          name: hero
+          id: hero
+          key: hero
+          label: 首页大图
+          help: 首页顶部全宽的大图区域
+        - $formkit: text
+          name: hero_title
+          id: hero_title
+          key: hero_title
+          if: $get(hero).value === true
+          label: 标题
+          value: null
+          help: 留空使用站点标题
+        - $formkit: text
+          name: hero_image
+          id: hero_image
+          key: hero_image
+          if: $get(hero).value === true
+          label: 图片
+          value: http://imgapi.xl0408.top/index.php
+          help: 图片地址或随机图接口
+        - $formkit: attachment
+          name: hero_video
+          id: hero_video
+          key: hero_video
+          if: $get(hero).value === true
+          label: 视频背景
+          value: null
+          help: 填写视频地址后用视频代替图片，留空使用图片
+        - $formkit: switch
+          value: false
+          name: hero_hitokoto
+          id: hero_hitokoto
+          key: hero_hitokoto
+          if: $get(hero).value === true
+          label: 一言
+          help: 标题下方显示随机一句话
+        - $formkit: color
+          name: hero_wave_light
+          id: hero_wave_light
+          key: hero_wave_light
+          if: $get(hero).value === true
+          label: 底部波浪颜色（浅色）
+          value: "#fff"
+        - $formkit: color
+          name: hero_wave_dark
+          id: hero_wave_dark
+          key: hero_wave_dark
+          if: $get(hero).value === true
+          label: 底部波浪颜色（暗黑）
+          value: "#fff"
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 轮播
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 大图下方的文章轮播
+        - $formkit: switch
+          name: carousel
+          id: carousel
+          key: carousel
+          label: 首页轮播
+          value: false
+        - $formkit: array
+          name: carousel_slides
+          id: carousel_slides
+          key: carousel_slides
+          if: $get(carousel).value === true
+          label: 轮播内容
+          value: []
+          itemLabels:
+            - type: image
+              label: $value.custom.image
+            - type: text
+              label: $value.custom.title
+            - type: text
+              label: $value.source
+          children:
+            - $formkit: select
+              name: source
+              id: source
+              key: source
+              label: 来源
+              options:
+                - label: 指定文章
+                  value: post
+                - label: 自定义
+                  value: custom
+                - label: 热门文章（按阅读量）
+                  value: popular
+            - $formkit: postSelect
+              name: post
+              id: post
+              key: post
+              if: $value.source === 'post'
+              label: 文章
+              value: ""
+            - $formkit: number
+              name: popular_count
+              id: popular_count
+              key: popular_count
+              if: $value.source === 'popular'
+              label: 热门文章条数
+              value: "3"
+            - $formkit: group
+              name: custom
+              id: custom
+              key: custom
+              if: $value.source === 'custom'
+              label: 自定义
+              value: []
+              children:
+                - $formkit: text
+                  name: title
+                  id: title
+                  key: title
+                  label: 标题
+                  value: ""
+                  validation: required
+                - $formkit: textarea
+                  name: subtitle
+                  id: subtitle
+                  key: subtitle
+                  label: 描述
+                  value: ""
+                - $formkit: url
+                  name: url
+                  id: url
+                  key: url
+                  label: 链接
+                  value: ""
+                  validation: required
+                - $formkit: attachment
+                  name: image
+                  id: image
+                  key: image
+                  label: 图片
+                  value: ""
+                  validation: required
+        - $formkit: toggle
+          if: $get(carousel).value === true
+          name: carousel_direction
+          id: carousel_direction
+          key: carousel_direction
+          label: 方向
+          value: horizontal
+          options:
+            - value: horizontal
+              label: 水平
+            - value: vertical
+              label: 垂直
+        - $formkit: toggle
+          if: $get(carousel).value === true
+          name: carousel_effect
+          id: carousel_effect
+          key: carousel_effect
+          label: 切换效果
+          value: slide
+          options:
+            - value: slide
+              label: 普通位移切换
+              render: /themes/theme-joe-next/assets/previews/carousel-slide.svg
+            - value: fade
+              label: 淡入
+              render: /themes/theme-joe-next/assets/previews/carousel-fade.svg
+            - value: cube
+              label: 方块
+              render: /themes/theme-joe-next/assets/previews/carousel-cube.svg
+            - value: coverflow
+              label: 3d流
+              render: /themes/theme-joe-next/assets/previews/carousel-coverflow.svg
+            - value: flip
+              label: 3d翻转
+              render: /themes/theme-joe-next/assets/previews/carousel-flip.svg
+            - value: cards
+              label: 卡片式
+              render: /themes/theme-joe-next/assets/previews/carousel-cards.svg
+            - value: creative
+              label: 创意性
+              render: /themes/theme-joe-next/assets/previews/carousel-creative.svg
+          render-type: image
+          size: 80
+          gap: 8
+        - $formkit: switch
+          value: false
+          if: $get(carousel).value === true
+          name: carousel_loop
+          id: carousel_loop
+          key: carousel_loop
+          label: 循环
+        - $formkit: switch
+          value: false
+          if: $get(carousel).value === true
+          name: carousel_draggable
+          id: carousel_draggable
+          key: carousel_draggable
+          label: 允许拖动切换
+          help: 关闭后也会隐藏左右按钮
+        - $formkit: switch
+          value: false
+          if: $get(carousel).value === true
+          name: carousel_arrows
+          id: carousel_arrows
+          key: carousel_arrows
+          label: 左右按钮
+        - $formkit: switch
+          value: false
+          if: $get(carousel).value === true
+          name: carousel_dots
+          id: carousel_dots
+          key: carousel_dots
+          label: 分页圆点
+        - $formkit: switch
+          value: false
+          if: $get(carousel).value === true
+          name: carousel_autoplay
+          id: carousel_autoplay
+          key: carousel_autoplay
+          label: 自动播放
+        - $formkit: number
+          if: $get(carousel_autoplay).value === true
+          name: carousel_interval
+          id: carousel_interval
+          key: carousel_interval
+          label: 间隔（毫秒）
+          value: 3500
+          help: 默认 3500
+          min: 1000
+        - $formkit: number
+          if: $get(carousel_autoplay).value === true
+          name: carousel_speed
+          id: carousel_speed
+          key: carousel_speed
+          label: 切换速度（毫秒）
+          value: 500
+          help: 默认 500
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 精选推荐
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 首页顶部的图片卡片，可以放分类，也可以放任意链接
+        - $formkit: switch
+          value: false
+          name: featured
+          id: featured
+          key: featured
+          label: 精选推荐
+          help: 首页顶部的一排图片卡片
+        - $formkit: text
+          name: featured_title
+          id: featured_title
+          key: featured_title
+          if: $get(featured).value
+          label: 标题
+          value: 精选推荐
+        - $formkit: switch
+          name: featured_more
+          id: featured_more
+          key: featured_more
+          if: $get(featured).value
+          label: 显示「全部分类」入口
+          value: false
+          help: 卡片主要放分类时可以打开，标题右侧显示到分类页的链接
+        - $formkit: array
+          name: featured_items
+          id: featured_items
+          key: featured_items
+          if: $get(featured).value
+          max: 4
+          label: 卡片
+          value: []
+          itemLabels:
+            - type: image
+              label: $value.custom.image
+            - type: text
+              label: $value.custom.title
+            - type: text
+              label: $value.category.name
+          children:
+            - $formkit: radio
+              name: source
+              id: source
+              key: source
+              label: 来源
+              value: ""
+              options:
+                - label: 分类
+                  value: category
+                - label: 自定义
+                  value: custom
+            - $formkit: group
+              name: category
+              id: category
+              key: category
+              if: $value.source === 'category'
+              label: 分类
+              value: ""
+              children:
+                - $formkit: categorySelect
+                  name: name
+                  id: name
+                  key: name
+                  label: 选择分类
+                  value: ""
+                  validation: required
+            - $formkit: group
+              name: custom
+              id: custom
+              key: custom
+              if: $value.source === 'custom'
+              label: 自定义
+              value: []
+              children:
+                - $formkit: text
+                  name: title
+                  id: title
+                  key: title
+                  label: 标题
+                  value: ""
+                  validation: required
+                - $formkit: url
+                  name: url
+                  id: url
+                  key: url
+                  label: 链接
+                  value: ""
+                  validation: required
+                - $formkit: attachment
+                  name: image
+                  id: image
+                  key: image
+                  label: 图片
+                  value: ""
+                  validation: required
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 瞬间叠放
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 首页展示最近的瞬间，需要瞬间插件
+        - $formkit: switch
+          name: moments_stack
+          id: moments_stack
+          key: moments_stack
+          label: 瞬间叠放卡片
+          value: false
+          help: 在首页文章列表上方，把最近几条瞬间叠成一摞，鼠标悬停时展开；需要瞬间插件
+        - $formkit: number
+          name: moments_stack_count
+          id: moments_stack_count
+          key: moments_stack_count
+          label: 叠放条数
+          value: 4
+          min: 2
+          max: 6
+          help: 2～6 条，默认 4
+          if: $get(moments_stack).value === true
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 文章列表
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 分页方式与缩略图
+        - $formkit: switch
+          name: card_commenters
+          id: card_commenters
+          key: card_commenters
+          label: 文章卡片显示评论者头像
+          value: true
+          help: 在文章卡片底部叠放最近几位评论者的头像；每篇有评论的文章会多一次评论查询
+        - $formkit: switch
+          name: compact_mobile
+          id: compact_mobile
+          key: compact_mobile
+          label: 手机端紧凑首页
+          value: true
+          help: 屏幕较窄时，精选推荐改为横向滑动的一行，瞬间只显示最新一条，让文章列表更早出现在第一屏
+        - $formkit: switch
+          name: resume_bar
+          id: resume_bar
+          key: resume_bar
+          label: 继续阅读提示
+          value: true
+          help: 访客上次有文章读到一半时，在文章列表上方提示「上次读到《…》45%」，点击回到上次的位置；阅读记录只保存在访客的浏览器里
+        - $formkit: switch
+          name: on_this_day
+          id: on_this_day
+          key: on_this_day
+          label: 那年今日
+          value: true
+          help: 往年的今天写过文章时，在文章列表上方列出来；没有时不显示
+        - $formkit: switch
+          name: freshness_badge
+          id: freshness_badge
+          key: freshness_badge
+          label: 新文章 / 更新标记
+          value: true
+          help: 7 天内发布的文章标「新」；早先发布、7 天内又修改过的标「已更新」。访客读过后自动去掉
+        - $formkit: switch
+          name: category_tabs
+          id: category_tabs
+          key: category_tabs
+          label: 分类标签页
+          value: true
+          help: 文章列表上方显示文章最多的几个分类，点击后在原地切换为该分类的文章，不跳转页面
+        - $formkit: number
+          name: category_tabs_count
+          id: category_tabs_count
+          key: category_tabs_count
+          label: 分类标签数量
+          value: 5
+          min: 1
+          max: 10
+          if: $get(category_tabs).value === true
+        - $formkit: select
+          name: list_sort
+          id: list_sort
+          key: list_sort
+          label: 文章排序
+          value: published
+          help: 首页文章列表的顺序，置顶文章始终在最前；分类、标签等页面不受影响
+          options:
+            - value: published
+              label: 最新发布
+            - value: updated
+              label: 最近更新
+            - value: views
+              label: 最多阅读
+        - $formkit: toggle
+          name: list_layout
+          id: list_layout
+          key: list_layout
+          label: 列表样式
+          value: list
+          help: 列表：Joe 原来的左图右文；卡片：大图在上的双列卡片，适合封面图丰富的站点
+          options:
+            - value: list
+              label: 列表
+            - value: cards
+              label: 双列卡片
+        - $formkit: toggle
+          name: load_more
+          id: load_more
+          key: load_more
+          label: 文章分页方式
+          value: false
+          options:
+            - value: true
+              label: 加载更多
+            - value: false
+              label: 分页
+        - $formkit: switch
+          name: infinite_scroll
+          id: infinite_scroll
+          key: infinite_scroll
+          label: 滚动到底自动加载
+          help: 仅「加载更多」方式生效
+          value: false
+        - $formkit: switch
+          name: thumbnail
+          id: thumbnail
+          key: thumbnail
+          label: 文章缩略图
+          value: false
+        - $formkit: attachment
+          name: default_thumbnail
+          id: default_thumbnail
+          key: default_thumbnail
+          label: 默认缩略图
+          value: https://picsum.photos/id/1081/350/200
+          help: 文章没有封面时使用，留空则尝试随机图
+        - $formkit: attachment
+          name: fallback_thumbnail
+          id: fallback_thumbnail
+          key: fallback_thumbnail
+          label: 缩略图加载失败时
+          value: /themes/theme-joe-next/assets/images/default_thumbnail.png
+          help: 图片加载出错时显示的图片
+        - $formkit: switch
+          value: false
+          name: random_thumbnail
+          id: random_thumbnail
+          key: random_thumbnail
+          label: 随机缩略图
+          help: 没有封面也没有默认缩略图时，使用随机图接口
+        - $formkit: text
+          if: $get(random_thumbnail).value == true
+          name: random_thumbnail_api
+          id: random_thumbnail_api
+          key: random_thumbnail_api
+          value: https://imgapi.xl0408.top/index.php
+          label: 随机图接口
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - QQ 群
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 首页的加群按钮
+        - $formkit: textarea
+          name: qq_group
+          id: qq_group
+          key: qq_group
+          label: QQ 群链接
+          value: ""
+          help: 留空不显示
+        - $formkit: textarea
+          name: qq_group_text
+          id: qq_group_text
+          key: qq_group_text
+          label: QQ 群按钮文字
+          value: 欢迎加入QQ交流群
+    - group: blogger
+      label: 博主卡片
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 基本信息
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 昵称、签名与头像
+        - $formkit: switch
+          value: true
+          name: enabled
+          id: enabled
+          key: enabled
+          label: 博主卡片
+          help: 关闭后本组其他设置不生效
+        - $formkit: text
+          name: name
+          id: name
+          key: name
+          label: 昵称
+          value: ""
+          help: 留空使用站点标题
+        - $formkit: text
+          name: motto
+          id: motto
+          key: motto
+          label: 签名
+          value: 行动起来，活在当下
+          help: 留空时显示每日一句或站点描述
+        - $formkit: attachment
+          name: avatar
+          id: avatar
+          key: avatar
+          label: 头像
+          value: ""
+          help: 留空使用 Halo 中的博主头像
+        - $formkit: attachment
+          name: fallback_avatar
+          id: fallback_avatar
+          key: fallback_avatar
+          label: 头像加载失败时
+          value: /themes/theme-joe-next/assets/images/peeps-avatar.png
+          help: 留空则按昵称首字生成文字头像
+        - $formkit: color
+          name: text_avatar_bg
+          id: text_avatar_bg
+          key: text_avatar_bg
+          label: 文字头像背景色
+          value: ""
+          help: 没有头像时按昵称首字生成文字头像；留空为随机渐变
+        - $formkit: color
+          name: text_avatar_color
+          id: text_avatar_color
+          key: text_avatar_color
+          label: 文字头像文字颜色
+          value: ""
+          help: 留空时按背景自动选黑或白
+        - $formkit: switch
+          name: text_avatar_gradient
+          id: text_avatar_gradient
+          key: text_avatar_gradient
+          label: 文字使用随机渐变
+          value: false
+          help: 未设置文字颜色时生效
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 头像装饰
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 形状、头像框与挂件
+        - $formkit: toggle
+          name: avatar_shape
+          id: avatar_shape
+          key: avatar_shape
+          label: 头像形状
+          value: circle
+          options:
+            - value: circle
+              label: 圆形
+            - value: rounded
+              label: 圆角矩形
+        - $formkit: toggle
+          name: avatar_frame
+          id: avatar_frame
+          key: avatar_frame
+          label: 头像框
+          value: "0"
+          render-type: image
+          size: 64
+          gap: 8
+          options:
+            - value: "0"
+              label: 无
+              render: /themes/theme-joe-next/assets/images/none.svg
+            - value: rainbow-girl
+              label: 彩虹之女
+              render: /themes/theme-joe-next/assets/frame/rainbow-girl.webp
+            - value: honor-light
+              label: 荣誉之光
+              render: /themes/theme-joe-next/assets/frame/honor-light.webp
+            - value: bird-girl
+              label: 彩雀之女
+              render: /themes/theme-joe-next/assets/frame/bird-girl.webp
+            - value: purple-crystal
+              label: 紫水晶
+              render: /themes/theme-joe-next/assets/frame/purple-crystal.webp
+            - value: flower-ring
+              label: 清新花环
+              render: /themes/theme-joe-next/assets/frame/flower-ring.webp
+            - value: lantern-cloud
+              label: 灯笼祥云
+              render: /themes/theme-joe-next/assets/frame/lantern-cloud.webp
+            - value: ease-cloud
+              label: 福气祥云
+              render: /themes/theme-joe-next/assets/frame/ease-cloud.webp
+            - value: festival-luck
+              label: 节日福旺
+              render: /themes/theme-joe-next/assets/frame/festival-luck.webp
+            - value: happy-mouse
+              label: 快乐小鼠
+              render: /themes/theme-joe-next/assets/frame/happy-mouse.webp
+            - value: two-mouse
+              label: 两只小鼠
+              render: /themes/theme-joe-next/assets/frame/two-mouse.webp
+            - value: bull-puff
+              label: 牛气大发
+              render: /themes/theme-joe-next/assets/frame/bull-puff.webp
+            - value: christmas-knot
+              label: 圣诞彩结
+              render: /themes/theme-joe-next/assets/frame/christmas-knot.webp
+            - value: christmas-ring
+              label: 圣诞花环
+              render: /themes/theme-joe-next/assets/frame/christmas-ring.webp
+            - value: santa-claus
+              label: 圣诞老人
+              render: /themes/theme-joe-next/assets/frame/santa-claus.webp
+            - value: cactus
+              label: 仙人掌
+              render: /themes/theme-joe-next/assets/frame/cactus.webp
+            - value: rabbit
+              label: 幸福兔子（动态）
+              render: /themes/theme-joe-next/assets/frame/rabbit.webp
+            - value: gaoda
+              label: 高达（动态）
+              render: /themes/theme-joe-next/assets/frame/gaoda.webp
+            - value: donut
+              label: 甜甜圈（动态）
+              render: /themes/theme-joe-next/assets/frame/donut.webp
+            - value: bat
+              label: 吸血蝙蝠（动态）
+              render: /themes/theme-joe-next/assets/frame/bat.webp
+            - value: bilibili
+              label: Bilibili
+              render: /themes/theme-joe-next/assets/frame/bilibili.webp
+            - value: constellation
+              label: 星座
+              render: /themes/theme-joe-next/assets/frame/constellation.webp
+            - value: putin
+              label: 布丁
+              render: /themes/theme-joe-next/assets/frame/putin.webp
+            - value: princess
+              label: 小公主
+              render: /themes/theme-joe-next/assets/frame/princess.webp
+            - value: mangci
+              label: 芒刺
+              render: /themes/theme-joe-next/assets/frame/mangci.webp
+            - value: maid
+              label: 女仆
+              render: /themes/theme-joe-next/assets/frame/maid.webp
+            - value: orchid
+              label: 兰花
+              render: /themes/theme-joe-next/assets/frame/orchid.webp
+            - value: gulu
+              label: 咕噜
+              render: /themes/theme-joe-next/assets/frame/gulu.webp
+            - value: gufeng
+              label: 古风
+              render: /themes/theme-joe-next/assets/frame/gufeng.webp
+        - $formkit: toggle
+          name: avatar_pendant
+          id: avatar_pendant
+          key: avatar_pendant
+          label: 头像挂件
+          value: "0"
+          render-type: image
+          size: 64
+          gap: 8
+          options:
+            - value: "0"
+              label: 无
+              render: /themes/theme-joe-next/assets/images/none.svg
+            - value: angel
+              label: 天使
+              render: /themes/theme-joe-next/assets/widget/angel.webp
+            - value: meteor
+              label: 流星
+              render: /themes/theme-joe-next/assets/widget/meteor.webp
+            - value: rain
+              label: 下雨
+              render: /themes/theme-joe-next/assets/widget/rain.webp
+            - value: wing
+              label: 天使之翼
+              render: /themes/theme-joe-next/assets/widget/wing.webp
+            - value: rotate-heart
+              label: 旋转的心
+              render: /themes/theme-joe-next/assets/widget/rotate-heart.webp
+            - value: fall-in-love
+              label: 坠入爱河
+              render: /themes/theme-joe-next/assets/widget/fall-in-love.webp
+            - value: sun-flower
+              label: 向日葵
+              render: /themes/theme-joe-next/assets/widget/sun-flower.webp
+            - value: swirl-heart
+              label: 上升的心
+              render: /themes/theme-joe-next/assets/widget/swirl-heart.webp
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 卡片内容
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 背景、等级、每日一句与统计
+        - $formkit: attachment
+          name: cover
+          id: cover
+          key: cover
+          label: 卡片背景图
+          value: ""
+          accepts:
+            - image/*
+          help: 支持 GIF 动图；使用原图显示以保留动画
+        - $formkit: switch
+          value: false
+          name: level
+          id: level
+          key: level
+          label: 博主等级标识
+        - $formkit: switch
+          value: false
+          name: daily_quote
+          id: daily_quote
+          key: daily_quote
+          label: 每日一句
+          help: 来自今日诗词，签名为空时显示
+        - $formkit: select
+          name: stats
+          id: stats
+          key: stats
+          label: 统计项
+          value: category-post-comment
+          options:
+            - value: category-tag-post
+              label: 分类 · 标签 · 文章
+            - value: category-tag-comment
+              label: 分类 · 标签 · 评论
+            - value: category-post-comment
+              label: 分类 · 文章 · 评论
+            - value: tag-post-comment
+              label: 标签 · 文章 · 评论
+        - $formkit: switch
+          value: false
+          name: ribbons
+          id: ribbons
+          key: ribbons
+          label: 悬停彩带
+          help: 鼠标移入卡片时撒彩带；移动端和「减少动态效果」下不显示
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 社交账号
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 卡片底部的社交平台图标
+        - $formkit: switch
+          value: false
+          name: social
+          id: social
+          key: social
+          label: 社交账号
+        - $formkit: switch
+          value: false
+          name: social_mobile
+          id: social_mobile
+          key: social_mobile
+          label: 移动端显示社交账号
+        - $formkit: toggle
+          name: social_source
+          id: social_source
+          key: social_source
+          label: 社交账号来源
+          value: builtin
+          help: 内置：从常用平台中选择；自定义：自填名称、链接和图标
+          options:
+            - value: builtin
+              label: 内置平台
+            - value: custom
+              label: 自定义
+        - $formkit: array
+          name: social_links
+          id: social_links
+          key: social_links
+          if: $get(social_source).value === 'builtin'
+          label: 社交账号（内置平台）
+          value: []
+          itemLabels:
+            - type: text
+              label: $value.platform
+            - type: text
+              label: $value.url
+          children:
+            - $formkit: select
+              name: platform
+              id: platform
+              key: platform
+              label: 平台
+              options:
+                - label: Github
+                  value: github
+                - label: 邮箱
+                  value: email
+                - label: 知乎
+                  value: zhihu
+                - label: Gitee
+                  value: gitee
+                - label: Telegram
+                  value: telegram
+                - label: 掘金
+                  value: juejin
+                - label: B站
+                  value: bilibili
+                - label: QQ
+                  value: qq
+                - label: 微信
+                  value: wechat
+                - label: 微博
+                  value: weibo
+                - label: 豆瓣
+                  value: douban
+                - label: 抖音 / TikTok
+                  value: tiktok
+                - label: Facebook
+                  value: facebook
+                - label: Instagram
+                  value: instagram
+                - label: LinkedIn
+                  value: linkedin
+                - label: Twitter
+                  value: twitter
+                - label: X
+                  value: x
+                - label: Slack
+                  value: slack
+                - label: Discord
+                  value: discord
+                - label: YouTube
+                  value: youtube
+                - label: Steam
+                  value: steam
+                - label: GitLab
+                  value: gitlab
+            - $formkit: text
+              name: url
+              id: url
+              key: url
+              label: 链接
+              help: 邮箱填地址，QQ 填号码，其他填链接
+              validation: required
+        - $formkit: array
+          name: social_custom
+          id: social_custom
+          key: social_custom
+          if: $get(social_source).value === 'custom'
+          label: 社交账号（自定义）
+          itemLabels:
+            - type: text
+              label: $value.name
+            - type: text
+              label: $value.url
+          children:
+            - $formkit: text
+              name: name
+              id: name
+              key: name
+              label: 名称
+              validation: required
+            - $formkit: url
+              name: url
+              id: url
+              key: url
+              label: 链接
+              validation: required
+            - $formkit: iconify
+              name: icon
+              id: icon
+              key: icon
+              label: 图标
+              validation: required
+              format: name
+              value-only: false
+              help: 从 Iconify 图标库选择，支持搜索图标和调整颜色
+    - group: aside
+      label: 侧边栏
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 首页侧栏
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 位置、文章条数与侧栏模块
+        - $formkit: switch
+          value: true
+          name: enabled
+          id: enabled
+          key: enabled
+          label: 首页侧边栏
+          help: 首页右侧是否显示侧边栏；其他页面由下方各页开关控制
+        - $formkit: toggle
+          name: position
+          id: position
+          key: position
+          label: 位置
+          value: right
+          help: 文章页固定在右侧
+          options:
+            - value: left
+              label: 左侧
+            - value: right
+              label: 右侧
+        - $formkit: number
+          name: latest_count
+          id: latest_count
+          key: latest_count
+          label: 最新文章条数
+          value: 5
+          min: 1
+          max: 20
+        - $formkit: number
+          name: popular_count
+          id: popular_count
+          key: popular_count
+          label: 热门文章条数
+          value: 5
+          min: 1
+          max: 20
+          help: 「热门文章」与「近期热门」共用
+        - $formkit: number
+          name: recent_days
+          id: recent_days
+          key: recent_days
+          label: 近期热门的时间范围（天）
+          value: 30
+          min: 1
+          max: 365
+          help: 「近期热门」只统计这么多天内发布的文章
+        - $formkit: array
+          name: widgets
+          id: widgets
+          key: widgets
+          label: 侧边栏模块
+          value:
+            - type: blogger
+            - type: latest
+            - type: tags
+              tags:
+                style: 3d
+                limit: num
+                count: "15"
+          itemLabels:
+            - type: text
+              label: $value.type
+          children:
+            - $formkit: select
+              name: type
+              id: type
+              key: type
+              label: 模块
+              value: none
+              options:
+                - value: none
+                  label: 无
+                - value: blogger
+                  label: 博主信息
+                - value: notice
+                  label: 网站公告
+                - value: donate
+                  label: 打赏
+                - value: image
+                  label: 图片
+                - value: latest
+                  label: 最新文章
+                - value: popular
+                  label: 热门文章
+                - value: recent_popular
+                  label: 近期热门
+                - value: post_tabs
+                  label: 文章（最新 / 热门 / 近期热门三合一）
+                - value: life
+                  label: 人生倒计时
+                - value: comments
+                  label: 最新评论
+                - value: tags
+                  label: 标签云
+                - value: categories
+                  label: 分类云
+                - value: ad
+                  label: 侧边栏广告
+                - value: custom
+                  label: 自定义内容
+            - $formkit: group
+              name: notice
+              id: notice
+              key: notice
+              if: $value.type === 'notice'
+              label: 网站公告
+              value: []
+              children:
+                - $formkit: text
+                  name: title
+                  id: title
+                  key: title
+                  label: 标题
+                  value: 网站公告
+                  help: 留空使用「网站公告」
+                - $formkit: code
+                  name: html
+                  id: html
+                  key: html
+                  label: 内容
+                  value: 这是你的公告
+                  help: 支持 HTML
+                  language: html
+            - $formkit: group
+              name: donate
+              id: donate
+              key: donate
+              if: $value.type === 'donate'
+              label: 打赏
+              value: []
+              children:
+                - $formkit: array
+                  name: items
+                  id: items
+                  key: items
+                  max: 3
+                  min: 1
+                  label: 收款方式
+                  value: []
+                  itemLabels:
+                    - type: image
+                      label: $value.image
+                    - type: text
+                      label: $value.label
+                    - type: text
+                      label: $value.kind
+                  children:
+                    - $formkit: text
+                      name: label
+                      id: label
+                      key: label
+                      label: 名称
+                      value: ""
+                    - $formkit: radio
+                      name: kind
+                      id: kind
+                      key: kind
+                      label: 类型
+                      value: image
+                      options:
+                        - value: image
+                          label: 图片
+                        - value: custom
+                          label: 自定义内容
+                    - $formkit: attachment
+                      name: image
+                      id: image
+                      key: image
+                      if: $value.kind === 'image'
+                      label: 收款码图片
+                      value: ""
+                    - $formkit: code
+                      name: html
+                      id: html
+                      key: html
+                      if: $value.kind === 'custom'
+                      label: 自定义 HTML
+                      value: ""
+                      language: html
+            - $formkit: group
+              name: image
+              id: image
+              key: image
+              if: $value.type === 'image'
+              label: 图片
+              value: []
+              children:
+                - $formkit: attachment
+                  name: url
+                  id: url
+                  key: url
+                  label: 图片地址
+                  value: ""
+                - $formkit: text
+                  name: title
+                  id: title
+                  key: title
+                  label: 标题
+                  value: 我的二维码
+                - $formkit: textarea
+                  name: description
+                  id: description
+                  key: description
+                  label: 说明
+                  value: ""
+            - $formkit: group
+              name: comments
+              id: comments
+              key: comments
+              if: $value.type === 'comments'
+              label: 最新评论
+              value: []
+              children:
+                - $formkit: number
+                  name: count
+                  id: count
+                  key: count
+                  label: 条数
+                  value: 3
+            - $formkit: group
+              name: tags
+              id: tags
+              key: tags
+              if: $value.type === 'tags'
+              label: 标签云
+              children:
+                - $formkit: select
+                  name: style
+                  id: style
+                  key: style
+                  label: 样式
+                  value: 3d
+                  help: 标签很多或卡顿时建议用列表或限制数量
+                  options:
+                    - value: 3d
+                      label: 3D标签云
+                    - value: list
+                      label: 标签列表
+                - $formkit: select
+                  name: limit
+                  id: limit
+                  key: limit
+                  label: 显示数量
+                  value: num
+                  options:
+                    - value: num
+                      label: 固定数量
+                    - value: all
+                      label: 所有标签
+                - $formkit: text
+                  name: count
+                  id: count
+                  key: count
+                  if: $value.limit === 'num'
+                  label: 数量
+                  help: 默认 15
+                  value: "15"
+                - $formkit: select
+                  name: width
+                  id: width
+                  key: width
+                  if: $value.style === 'list'
+                  label: 标签宽度
+                  value: static
+                  options:
+                    - value: static
+                      label: 固定宽度
+                    - value: responsive
+                      label: 自适应宽度
+            - $formkit: group
+              name: categories
+              id: categories
+              key: categories
+              if: $value.type === 'categories'
+              label: 分类云
+              value: []
+              children:
+                - $formkit: select
+                  name: style
+                  id: style
+                  key: style
+                  label: 样式
+                  value: 3d
+                  help: 分类很多或卡顿时建议用列表或限制数量
+                  options:
+                    - value: 3d
+                      label: 3D分类云
+                    - value: list
+                      label: 分类列表
+                - $formkit: select
+                  name: limit
+                  id: limit
+                  key: limit
+                  label: 显示数量
+                  value: num
+                  options:
+                    - value: num
+                      label: 固定数量
+                    - value: all
+                      label: 所有分类
+                - $formkit: text
+                  name: count
+                  id: count
+                  key: count
+                  if: $value.limit === 'num'
+                  label: 数量
+                  help: 默认 15
+                  value: "15"
+                - $formkit: select
+                  name: width
+                  id: width
+                  key: width
+                  if: $value.style === 'list'
+                  label: 分类宽度
+                  value: static
+                  options:
+                    - value: static
+                      label: 固定宽度
+                    - value: responsive
+                      label: 自适应宽度
+            - $formkit: group
+              name: ad
+              id: ad
+              key: ad
+              if: $value.type === 'ad'
+              label: 广告
+              value: []
+              children:
+                - $formkit: radio
+                  name: kind
+                  id: kind
+                  key: kind
+                  label: 类型
+                  value: ""
+                  options:
+                    - value: img
+                      label: 图片
+                    - value: code
+                      label: 自定义代码
+                - $formkit: attachment
+                  name: image
+                  id: image
+                  key: image
+                  if: $value.kind === 'img'
+                  label: 图片
+                  value: ""
+                - $formkit: text
+                  name: url
+                  id: url
+                  key: url
+                  if: $value.kind === 'img'
+                  label: 链接
+                  value: ""
+                - $formkit: code
+                  name: html
+                  id: html
+                  key: html
+                  if: $value.kind === 'code'
+                  label: 代码
+                  value: ""
+                  help: 支持 HTML
+                  language: html
+            - $formkit: group
+              name: custom
+              id: custom
+              key: custom
+              if: $value.type === 'custom'
+              label: 自定义内容
+              value: []
+              children:
+                - $formkit: code
+                  name: html
+                  id: html
+                  key: html
+                  label: HTML
+                  language: html
+          help: 文章页以外的侧边栏显示哪些模块、按什么顺序
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 其他页面
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 哪些页面也显示侧栏
+        - $formkit: switch
+          value: true
+          name: on_post
+          id: on_post
+          key: on_post
+          label: 文章页
+          help: 关闭后文章目录也不显示
+        - $formkit: switch
+          value: true
+          name: on_page
+          id: on_page
+          key: on_page
+          label: 自定义页面
+        - $formkit: switch
+          value: true
+          name: on_tags
+          id: on_tags
+          key: on_tags
+          label: 标签页
+        - $formkit: switch
+          value: true
+          name: on_categories
+          id: on_categories
+          key: on_categories
+          label: 分类页
+        - $formkit: switch
+          value: true
+          name: on_archives
+          id: on_archives
+          key: on_archives
+          label: 归档页
+        - $formkit: switch
+          value: true
+          name: on_moments
+          id: on_moments
+          key: on_moments
+          label: 瞬间页
+        - $formkit: switch
+          value: true
+          name: on_photos
+          id: on_photos
+          key: on_photos
+          label: 图库页
+        - $formkit: switch
+          value: true
+          name: on_links
+          id: on_links
+          key: on_links
+          label: 友链页
+        - $formkit: switch
+          value: true
+          name: on_friends
+          id: on_friends
+          key: on_friends
+          label: 朋友圈页
+        - $formkit: switch
+          value: true
+          name: on_equipments
+          id: on_equipments
+          key: on_equipments
+          label: 装备页
+    - group: post
+      label: 文章
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 标题与信息
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 文章头部样式、作者与过期提醒
+        - $formkit: toggle
+          name: header_style
+          id: header_style
+          key: header_style
+          label: 头部样式
+          value: immersive
+          help: 沉浸头图：整宽清晰封面，标题、分类与写作记录靠左，作者和阅读信息放在底部横栏，正文卡片衔接头图；无封面时使用主题色背景。经典：Joe 原来的样式，标题在正文卡片内
+          options:
+            - value: immersive
+              label: 沉浸头图
+            - value: classic
+              label: 经典
+        - $formkit: switch
+          name: title_shadow
+          id: title_shadow
+          key: title_shadow
+          label: 标题阴影
+          value: false
+        - $formkit: text
+          name: author_link
+          id: author_link
+          key: author_link
+          label: 作者链接
+          value: ""
+          help: 留空跳转作者的文章列表
+        - $formkit: switch
+          name: meta
+          id: meta
+          key: meta
+          label: 文章信息栏
+          help: 顶部的作者、日期、阅读量、字数等
+          value: false
+        - $formkit: switch
+          name: outdated_notice
+          id: outdated_notice
+          key: outdated_notice
+          label: 过期提醒
+          help: 文章超过设定天数未更新时，在正文上方显示一行浅色提示
+          value: false
+        - $formkit: number
+          if: $get(outdated_notice).value === true
+          name: outdated_days
+          id: outdated_days
+          key: outdated_days
+          label: 多少天后提醒
+          value: 30
+          help: 默认 30
+          min: 1
+        - $formkit: toggle
+          if: $get(outdated_notice).value === true
+          name: outdated_format
+          id: outdated_format
+          key: outdated_format
+          label: 提醒格式
+          value: true
+          help: 日期：最后更新于 2024-05-14；天数：最后更新于 30 天前
+          options:
+            - value: true
+              label: 日期
+            - value: false
+              label: 天数
+        - $formkit: textarea
+          if: $get(outdated_notice).value === true
+          name: outdated_text
+          id: outdated_text
+          key: outdated_text
+          label: 附加文字
+          value: ""
+          help: 附在过期提示后面，例如「部分素材来自网络，如有侵权请联系删除」；填写后所有文章都会显示这一行
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 正文
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 图片排版、首行缩进与复制
+        - $formkit: toggle
+          name: image_align
+          id: image_align
+          key: image_align
+          label: 图片对齐
+          value: center
+          options:
+            - value: left
+              label: 左对齐
+            - value: center
+              label: 居中
+            - value: right
+              label: 右对齐
+        - $formkit: text
+          name: image_max_width
+          id: image_max_width
+          key: image_max_width
+          label: 图片最大宽度
+          value: 100%
+          help: 需带单位，默认 100%
+        - $formkit: number
+          name: reading_width
+          id: reading_width
+          key: reading_width
+          label: 正文最大宽度
+          value: 760
+          help: 单位 px。正文文字、图片、代码块在文章卡片里居中，一行不会太长；填 0 不限制，铺满卡片
+          min: 0
+          max: 2000
+        - $formkit: switch
+          name: indent
+          id: indent
+          key: indent
+          label: 段落首行缩进
+          value: false
+        - $formkit: switch
+          name: copyable
+          id: copyable
+          key: copyable
+          label: 允许复制正文
+          value: false
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 目录与进度
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 文章目录、阅读进度与相关文章
+        - $formkit: switch
+          name: toc
+          id: toc
+          key: toc
+          label: 文章目录
+          value: true
+        - $formkit: switch
+          name: toc_mobile
+          id: toc_mobile
+          key: toc_mobile
+          label: 移动端文章目录
+          value: true
+        - $formkit: number
+          name: toc_depth
+          id: toc_depth
+          key: toc_depth
+          label: 目录默认展开层级
+          value: 0
+          help: 0 表示只显示一级，最大 6
+          min: 0
+          max: 6
+        - $formkit: switch
+          name: progress
+          id: progress
+          key: progress
+          label: 阅读进度条
+          value: true
+        - $formkit: color
+          name: progress_color
+          id: progress_color
+          key: progress_color
+          if: $get(progress).value === true
+          label: 进度条颜色
+          value: ""
+          help: 留空跟随主题色
+        - $formkit: switch
+          name: related
+          id: related
+          key: related
+          label: 侧栏相关文章
+          help: 侧边栏显示同分类或同标签的文章
+          value: true
+        - $formkit: number
+          if: $get(related).value === true
+          name: related_count
+          id: related_count
+          key: related_count
+          label: 相关文章条数
+          value: 5
+          help: 默认 5
+          min: 1
+          max: 20
+        - $formkit: switch
+          name: related_cards
+          id: related_cards
+          key: related_cards
+          label: 正文下方的相关文章卡片
+          value: true
+          help: 在上一篇 / 下一篇下方显示最多 4 篇带封面的相关文章；手机上侧栏隐藏时也能看到
+        - $formkit: switch
+          name: on_this_day
+          id: on_this_day
+          key: on_this_day
+          label: 那年今日
+          value: true
+          help: 往年的今天写过文章时，在相关文章下方列出来；没有时不显示
+        - $formkit: tagSelect
+          name: series_tags
+          id: series_tags
+          key: series_tags
+          label: 文章系列（用标签）
+          multiple: true
+          value: []
+          help: 选中的标签当作「系列」：带这些标签的文章，正文上方显示系列目录（第几篇 / 共几篇），按发布时间排序
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 互动
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 评论、点赞与编辑按钮
+        - $formkit: switch
+          name: comments
+          id: comments
+          key: comments
+          label: 评论
+          value: true
+          help: 需要安装评论组件插件
+        - $formkit: switch
+          name: like
+          id: like
+          key: like
+          label: 点赞
+          value: true
+        - $formkit: switch
+          name: edit_button
+          id: edit_button
+          key: edit_button
+          label: 编辑按钮
+          value: false
+          help: 登录后在右下角显示编辑入口
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 版权
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 复制内容与文末的版权信息
+        - $formkit: switch
+          name: copy_notice
+          id: copy_notice
+          key: copy_notice
+          label: 复制时附加版权信息
+        - $formkit: textarea
+          if: $get(copy_notice).value === true
+          name: copy_notice_text
+          id: copy_notice_text
+          key: copy_notice_text
+          label: 版权信息文字
+          value: ""
+          help: 留空使用默认文字
+        - $formkit: textarea
+          name: license
+          id: license
+          key: license
+          label: 许可协议文字
+          value: ""
+          help: 文末版权卡片中的协议说明，留空使用默认文字
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 广告
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 文章顶部、底部与侧栏的广告位
+        - $formkit: toggle
+          name: ads_top
+          id: ads_top
+          key: ads_top
+          label: 文章顶部广告
+          value: none
+          options:
+            - value: none
+              label: 关闭
+            - value: img
+              label: 图片
+            - value: code
+              label: 自定义代码
+        - $formkit: array
+          if: $get(ads_top).value !== 'none'
+          name: ads_top_items
+          id: ads_top_items
+          key: ads_top_items
+          label: 文章顶部广告内容
+          max: 1
+          value: []
+          itemLabels:
+            - type: image
+              label: $value.image
+            - type: text
+              label: $value.url
+          children:
+            - $formkit: attachment
+              name: image
+              id: image
+              key: image
+              label: 广告图片
+              value: null
+            - $formkit: text
+              name: url
+              id: url
+              key: url
+              label: 广告链接
+              value: null
+            - $formkit: code
+              name: html
+              id: html
+              key: html
+              label: 自定义代码
+              value: null
+              language: html
+        - $formkit: toggle
+          name: ads_bottom
+          id: ads_bottom
+          key: ads_bottom
+          label: 文章底部广告
+          value: none
+          options:
+            - value: none
+              label: 关闭
+            - value: img
+              label: 图片
+            - value: code
+              label: 自定义代码
+        - $formkit: array
+          if: $get(ads_bottom).value !== 'none'
+          name: ads_bottom_items
+          id: ads_bottom_items
+          key: ads_bottom_items
+          label: 文章底部广告内容
+          max: 1
+          value: []
+          itemLabels:
+            - type: image
+              label: $value.image
+            - type: text
+              label: $value.url
+          children:
+            - $formkit: attachment
+              name: image
+              id: image
+              key: image
+              label: 广告图片
+              value: null
+            - $formkit: text
+              name: url
+              id: url
+              key: url
+              label: 广告链接
+              value: null
+            - $formkit: code
+              name: html
+              id: html
+              key: html
+              label: 自定义代码
+              value: null
+              language: html
+        - $formkit: toggle
+          name: ads_aside
+          id: ads_aside
+          key: ads_aside
+          label: 文章侧边栏广告
+          value: none
+          options:
+            - value: none
+              label: 关闭
+            - value: img
+              label: 图片
+            - value: code
+              label: 自定义代码
+        - $formkit: array
+          if: $get(ads_aside).value !== 'none'
+          name: ads_aside_items
+          id: ads_aside_items
+          key: ads_aside_items
+          label: 文章侧边栏广告内容
+          max: 1
+          value: []
+          itemLabels:
+            - type: image
+              label: $value.image
+            - type: text
+              label: $value.url
+          children:
+            - $formkit: attachment
+              name: image
+              id: image
+              key: image
+              label: 广告图片
+              value: null
+            - $formkit: text
+              name: url
+              id: url
+              key: url
+              label: 广告链接
+              value: null
+            - $formkit: code
+              name: html
+              id: html
+              key: html
+              label: 自定义代码
+              value: null
+              language: html
+    - group: share
+      label: 分享与打赏
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 分享
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 复制文章链接、生成分享海报
+        - $formkit: switch
+          name: enabled
+          id: enabled
+          key: enabled
+          label: 分享
+          value: true
+        - $formkit: switch
+          name: link
+          id: link
+          key: link
+          label: 复制链接
+          value: true
+        - $formkit: switch
+          name: poster
+          id: poster
+          key: poster
+          label: 分享海报
+          value: true
+          help: 生成一张带封面、标题、摘要和文章二维码的图片，可保存或复制后发到微信、朋友圈等
+        - $formkit: textarea
+          if: $get(link).value === true
+          name: link_template
+          id: link_template
+          key: link_template
+          label: 复制链接的内容
+          value: ""
+          help: 可用变量 {postUrl}、{postTitle}、{postAuthor}、{postDescription}
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 打赏
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 收款码与自定义打赏内容
+        - $formkit: switch
+          name: donate
+          id: donate
+          key: donate
+          label: 打赏
+          value: false
+        - $formkit: attachment
+          if: $get(donate).value === true
+          name: donate_alipay
+          id: donate_alipay
+          key: donate_alipay
+          label: 支付宝收款码
+          value: ""
+          help: 不填不显示
+        - $formkit: attachment
+          if: $get(donate).value === true
+          name: donate_wechat
+          id: donate_wechat
+          key: donate_wechat
+          label: 微信收款码
+          value: ""
+          help: 不填不显示
+        - $formkit: attachment
+          if: $get(donate).value === true
+          name: donate_qq
+          id: donate_qq
+          key: donate_qq
+          label: QQ 收款码
+          value: ""
+          help: 不填不显示
+        - $formkit: code
+          name: donate_html
+          id: donate_html
+          key: donate_html
+          label: 自定义打赏内容
+          value: null
+          language: html
+          help: HTML，显示在收款码下方
+    - group: about
+      label: 关于我
+      formSchema:
+        - $el: p
+          children: 新建或编辑页面时选择「关于我」模板。昵称、头像和社交账号沿用「博主卡片」配置，故事正文直接在页面编辑器中填写。建议在页面扩展设置中关闭侧边栏。
+        - $formkit: textarea
+          name: headline
+          id: headline
+          key: headline
+          label: 开场标题
+          value: 把想法，慢慢做成作品。
+          help: 支持换行；页面扩展中的「隐藏页面标题」也会隐藏这段标题
+        - $formkit: textarea
+          name: intro
+          id: intro
+          key: intro
+          label: 一句话介绍
+          value: ""
+          help: 留空使用当前页面的摘要，再回退到博主签名
+        - $formkit: text
+          name: tags
+          id: tags
+          key: tags
+          label: 我的关键词
+          value: ""
+          help: 使用逗号分隔，例如「开发,开源,摄影」；头像旁最多显示 6 个，留空不显示
+        - $formkit: text
+          name: eyebrow
+          id: eyebrow
+          key: eyebrow
+          label: 开场小标题
+          value: 关于我
+        - $formkit: text
+          name: profile_name
+          id: profile_name
+          key: profile_name
+          label: 关于页昵称
+          value: ""
+          help: 留空沿用博主卡片昵称
+        - $formkit: attachment
+          name: profile_avatar
+          id: profile_avatar
+          key: profile_avatar
+          label: 关于页头像
+          value: ""
+          accepts:
+            - image/*
+          help: 留空沿用博主卡片或页面作者头像
+        - $formkit: text
+          name: status_text
+          id: status_text
+          key: status_text
+          label: 个人状态
+          value: 持续折腾中
+        - $formkit: text
+          name: roles
+          id: roles
+          key: roles
+          label: 轮换短句
+          value: 写一点代码,做一些作品,记录普通日常
+          help: 使用逗号分隔，开启动画时依次轮换
+        - $formkit: text
+          name: profile_caption
+          id: profile_caption
+          key: profile_caption
+          label: 头像下方签名
+          value: 喜欢折腾，也认真生活。
+        - $formkit: text
+          name: greeting_message
+          id: greeting_message
+          key: greeting_message
+          label: 点击头像的招呼语
+          value: 你好呀，很高兴认识你！
+        - $formkit: attachment
+          name: hero_background
+          id: hero_background
+          key: hero_background
+          label: 开场背景图
+          value: ""
+          accepts:
+            - image/*
+          help: 可选；留空使用所选配色
+        - $formkit: text
+          name: primary_label
+          id: primary_label
+          key: primary_label
+          label: 主按钮文字
+          value: 我的作品
+        - $formkit: text
+          name: primary_url
+          id: primary_url
+          key: primary_url
+          label: 主按钮地址
+          value: "#about-projects"
+          help: "支持 http(s)、站内路径或 # 锚点"
+        - $formkit: text
+          name: secondary_label
+          id: secondary_label
+          key: secondary_label
+          label: 次按钮文字
+          value: 联系我
+        - $formkit: text
+          name: secondary_url
+          id: secondary_url
+          key: secondary_url
+          label: 次按钮地址
+          value: "#about-contact"
+          help: "支持 http(s)、站内路径或 # 锚点"
+        - $formkit: switch
+          name: primary
+          id: primary
+          key: primary
+          label: 显示主按钮
+          value: true
+        - $formkit: switch
+          name: secondary
+          id: secondary
+          key: secondary
+          label: 显示次按钮
+          value: true
+        - $formkit: switch
+          name: stats
+          id: stats
+          key: stats
+          label: 展示站点记录
+          value: true
+          help: 在开场下方显示实际的文章、分类与标签数量
+        - $formkit: array
+          name: toolkit
+          id: toolkit
+          key: toolkit
+          label: 常用工具
+          value: []
+          max: 4
+          itemLabels:
+            - type: text
+              label: $value.title
+          children:
+            - $formkit: text
+              name: title
+              id: title
+              key: title
+              label: 分组名称
+              validation: required
+              help: 例如「前端与界面」「后端与工具」
+            - $formkit: iconify
+              name: icon
+              id: toolkit_group_icon
+              key: toolkit_group_icon
+              label: 分组图标
+              format: name
+              value-only: false
+              value:
+                value: lucide:layout-dashboard
+                name: lucide:layout-dashboard
+                color: ""
+            - $formkit: array
+              name: tools
+              id: toolkit_tools
+              key: toolkit_tools
+              label: 工具列表
+              value: []
+              max: 10
+              help: 逐项添加工具，每个工具可单独选择图标和颜色
+              itemLabels:
+                - type: text
+                  label: $value.name
+              children:
+                - $formkit: text
+                  name: name
+                  id: toolkit_tool_name
+                  key: toolkit_tool_name
+                  label: 工具名称
+                  value: ""
+                  validation: required
+                - $formkit: iconify
+                  name: icon
+                  id: toolkit_tool_icon
+                  key: toolkit_tool_icon
+                  label: 工具图标
+                  format: name
+                  value-only: false
+                  value: ""
+                  help: 自选图标优先；未选择时按工具名称匹配默认图标
+            - $formkit: hidden
+              name: items
+              id: toolkit_legacy_items
+              key: toolkit_legacy_items
+              value: ""
+        - $formkit: array
+          name: focus
+          id: focus
+          key: focus
+          label: 最近在忙什么
+          value: []
+          max: 4
+          itemLabels:
+            - type: text
+              label: $value.title
+          children:
+            - $formkit: text
+              name: title
+              id: title
+              key: title
+              label: 标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              id: description
+              key: description
+              label: 简短说明
+              value: ""
+        - $formkit: array
+          name: projects
+          id: projects
+          key: projects
+          label: 精选作品
+          value: []
+          max: 8
+          itemLabels:
+            - type: text
+              label: $value.name
+          children:
+            - $formkit: text
+              name: name
+              id: name
+              key: name
+              label: 作品名称
+              validation: required
+            - $formkit: text
+              name: category
+              id: category
+              key: category
+              label: 类型或技术
+              value: ""
+              help: 例如「Halo 主题」或「Vue · TypeScript」
+            - $formkit: textarea
+              name: description
+              id: description
+              key: description
+              label: 作品介绍
+              value: ""
+            - $formkit: text
+              name: url
+              id: url
+              key: url
+              label: 访问地址
+              value: ""
+              help: 完整的 http(s) 地址或 / 开头的站内路径；留空只展示，不跳转
+            - $formkit: attachment
+              name: cover
+              id: cover
+              key: cover
+              label: 作品封面
+              value: ""
+              accepts:
+                - image/*
+        - $formkit: array
+          name: interests
+          id: interests
+          key: interests
+          label: 生活的另一面
+          value: []
+          max: 6
+          itemLabels:
+            - type: text
+              label: $value.title
+          children:
+            - $formkit: iconify
+              name: symbol
+              id: symbol
+              key: symbol
+              label: 小图案
+              format: name
+              value-only: false
+              value:
+                value: lucide:sparkles
+                name: lucide:sparkles
+                color: ""
+              help: 从 Iconify 选择图标，可搜索图标并调整颜色
+            - $formkit: text
+              name: title
+              id: title
+              key: title
+              label: 兴趣名称
+              validation: required
+            - $formkit: textarea
+              name: description
+              id: description
+              key: description
+              label: 一句话说明
+              value: ""
+        - $formkit: switch
+          name: writing
+          id: writing
+          key: writing
+          label: 展示最近的文字
+          value: true
+          help: 自动展示最近公开发布的三篇文章，无文章时不显示
+        - $formkit: attachment
+          name: hero_foreground
+          id: hero_foreground
+          key: hero_foreground
+          label: 主视觉前景人物
+          value: ""
+          accepts:
+            - image/*
+          help: 可选的透明人物图片，与开场背景图分层显示；留空只展示背景照片
+        - $formkit: text
+          name: hero_word
+          id: hero_word
+          key: hero_word
+          label: 主视觉背景文字
+          value: ""
+          help: 例如昵称或域名，留空使用关于页昵称；建议使用简短英文
+        - $formkit: textarea
+          name: profile_bio
+          id: profile_bio
+          key: profile_bio
+          label: 资料页简介
+          value: ""
+          help: 写真实的个人介绍；留空沿用一句话介绍或博主签名
+        - $formkit: array
+          name: facts
+          id: facts
+          key: facts
+          label: 个人资料分组
+          value: []
+          max: 6
+          itemLabels:
+            - type: text
+              label: $value.title
+          children:
+            - $formkit: text
+              name: title
+              id: title
+              key: title
+              label: 分组名称
+              value: ""
+              validation: required
+            - $formkit: array
+              name: items
+              id: items
+              key: items
+              label: 资料项
+              value: []
+              max: 6
+              itemLabels:
+                - type: text
+                  label: $value.label
+                - type: text
+                  label: $value.value
+              children:
+                - $formkit: text
+                  name: label
+                  id: label
+                  key: label
+                  label: 名称
+                  value: ""
+                  validation: required
+                - $formkit: text
+                  name: value
+                  id: value
+                  key: value
+                  label: 内容
+                  value: ""
+                  validation: required
+    - group: aboutdesign
+      label: 关于页设计
+      formSchema:
+        - $el: p
+          children: 仅影响关于页。模块可拖动排序、设置宽度、配色、标题或关闭；内置模块每种展示一次，自由内容卡可重复添加。
+        - $formkit: select
+          name: author_tab
+          if: $get(style).value === 'author'
+          id: author_tab
+          key: author_tab
+          label: 作者页默认内容
+          value: profile
+          options:
+            - value: profile
+              label: 个人资料
+            - value: activity
+              label: 站内动态
+        - $formkit: number
+          name: hero_height
+          if: $get(style).value === 'author'
+          id: hero_height
+          key: hero_height
+          label: 作者页首屏高度
+          value: 100
+          min: 45
+          max: 100
+          help: 占视口高度的百分比，100 为全屏，手机同步适配
+        - $formkit: number
+          name: photo_position
+          if: $get(style).value === 'author'
+          id: photo_position
+          key: photo_position
+          label: 照片横向焦点
+          value: 65
+          min: 0
+          max: 100
+          help: 0 靠左、50 居中、100 靠右
+        - $formkit: number
+          name: photo_shade
+          if: $get(style).value === 'author'
+          id: photo_shade
+          key: photo_shade
+          label: 照片暗部遮罩
+          value: 35
+          min: 0
+          max: 80
+          help: 百分比；根据照片明暗调整文字可读性
+        - $formkit: select
+          name: style
+          id: style
+          key: style
+          label: 整体风格
+          value: author
+          options:
+            - value: author
+              label: 影像作者页
+            - value: colorful
+              label: 彩色卡片
+            - value: theme
+              label: 跟随 Joe 主题配色
+        - $formkit: select
+          name: hero_palette
+          if: $get(style).value !== 'author'
+          id: hero_palette
+          key: hero_palette
+          label: 开场配色
+          value: indigo
+          options:
+            - value: indigo
+              label: 鸢尾紫
+            - value: blue
+              label: 海盐蓝
+            - value: rose
+              label: 莓果粉
+            - value: dark
+              label: 深空黑
+            - value: theme
+              label: 跟随主题色
+        - $formkit: color
+          name: hero_color
+          if: $get(style).value !== 'author'
+          id: hero_color
+          key: hero_color
+          label: 自定义开场背景色
+          value: ""
+          help: 留空沿用开场配色
+        - $formkit: color
+          name: hero_ink
+          if: $get(style).value !== 'author'
+          id: hero_ink
+          key: hero_ink
+          label: 自定义开场文字色
+          value: ""
+          help: 留空沿用开场配色
+        - $formkit: color
+          name: profile_color
+          if: $get(style).value !== 'author'
+          id: profile_color
+          key: profile_color
+          label: 自定义头像卡背景色
+          value: ""
+          help: 留空沿用开场配色
+        - $formkit: select
+          name: avatar_shape
+          if: $get(style).value !== 'author'
+          id: avatar_shape
+          key: avatar_shape
+          label: 头像形状
+          value: rounded
+          options:
+            - value: circle
+              label: 圆形
+            - value: rounded
+              label: 大圆角
+            - value: square
+              label: 小圆角
+        - $formkit: number
+          name: avatar_size
+          if: $get(style).value !== 'author'
+          id: avatar_size
+          key: avatar_size
+          label: 头像大小
+          value: 164
+          min: 96
+          max: 220
+          help: 单位 px，手机端自动缩放
+        - $formkit: number
+          name: radius
+          id: radius
+          key: radius
+          label: 卡片圆角
+          value: 22
+          min: 0
+          max: 40
+        - $formkit: number
+          name: gap
+          id: gap
+          key: gap
+          label: 卡片间距
+          value: 18
+          min: 8
+          max: 40
+        - $formkit: number
+          name: title_size
+          id: title_size
+          key: title_size
+          label: 开场标题大小
+          value: 50
+          min: 28
+          max: 72
+        - $formkit: select
+          name: toolkit_layout
+          if: $get(style).value !== 'author'
+          id: toolkit_layout
+          key: toolkit_layout
+          label: 技能展示方式
+          value: tiles
+          options:
+            - value: tiles
+              label: 彩色图标方块
+            - value: compact
+              label: 紧凑标签
+        - $formkit: select
+          name: project_columns
+          if: $get(style).value !== 'author'
+          id: project_columns
+          key: project_columns
+          label: 作品列数
+          value: "3"
+          options:
+            - value: "2"
+              label: 两列
+            - value: "3"
+              label: 三列
+        - $formkit: select
+          name: motion_mode
+          id: motion_mode
+          key: motion_mode
+          label: 动效强度
+          value: lively
+          options:
+            - value: lively
+              label: 活泼，明显的弹性与位移
+            - value: soft
+              label: 轻柔，较小的位移
+            - value: "off"
+              label: 关闭动效
+        - $formkit: number
+          name: motion_speed
+          id: motion_speed
+          key: motion_speed
+          label: 动效速度
+          value: 1
+          min: 0.5
+          max: 2
+          step: 0.1
+          help: 1 为标准速度，数值越大播放越快
+        - $formkit: switch
+          name: entrance
+          id: entrance
+          key: entrance
+          label: 内容入场（卡片风格含拆字）
+          value: true
+        - $formkit: switch
+          name: hover
+          id: hover
+          key: hover
+          label: 鼠标跟随、卡片倾斜与高光
+          value: true
+        - $formkit: switch
+          name: ambient
+          if: $get(style).value !== 'author'
+          id: ambient
+          key: ambient
+          label: 头像轨道与短句轮换
+          value: true
+        - $formkit: switch
+          name: skill_drift
+          if: $get(style).value !== 'author'
+          id: skill_drift
+          key: skill_drift
+          label: 技能图标浮动
+          value: true
+        - $formkit: switch
+          name: parallax
+          id: parallax
+          key: parallax
+          label: 照片与作品滚动视差
+          value: true
+        - $formkit: switch
+          name: particles
+          if: $get(style).value !== 'author'
+          id: particles
+          key: particles
+          label: 点击头像时绽放粒子
+          value: true
+        - $formkit: array
+          name: modules
+          id: modules
+          key: modules
+          label: 页面模块
+          value:
+            - type: toolkit
+              title: 常用工具
+              subtitle: ""
+              span: "7"
+              tone: paper
+              background: ""
+              foreground: ""
+              enabled: true
+            - type: focus
+              title: 近况
+              subtitle: ""
+              span: "5"
+              tone: paper
+              background: ""
+              foreground: ""
+              enabled: true
+            - type: projects
+              title: 作品
+              subtitle: ""
+              span: "12"
+              tone: paper
+              background: ""
+              foreground: ""
+              enabled: true
+            - type: interests
+              title: 兴趣
+              subtitle: ""
+              span: "5"
+              tone: paper
+              background: ""
+              foreground: ""
+              enabled: true
+            - type: writing
+              title: 最近文章
+              subtitle: ""
+              span: "7"
+              tone: paper
+              background: ""
+              foreground: ""
+              enabled: true
+            - type: story
+              title: 关于我
+              subtitle: ""
+              span: "12"
+              tone: paper
+              background: ""
+              foreground: ""
+              enabled: true
+            - type: contact
+              title: 联系方式
+              subtitle: ""
+              span: "12"
+              tone: paper
+              background: ""
+              foreground: ""
+              enabled: true
+          max: 12
+          itemLabels:
+            - type: text
+              label: $value.title
+            - type: text
+              label: $value.type
+          help: 拖动条目调整顺序。移除或关闭模块即可隐藏；没有内容的模块自动收起。
+          children:
+            - $formkit: select
+              name: type
+              id: type
+              key: type
+              label: 模块类型
+              value: toolkit
+              options:
+                - value: custom
+                  label: 自由内容卡
+                - value: toolkit
+                  label: 工具箱
+                - value: focus
+                  label: 近况
+                - value: projects
+                  label: 作品
+                - value: interests
+                  label: 生活兴趣
+                - value: writing
+                  label: 最近文章
+                - value: story
+                  label: 故事正文
+                - value: contact
+                  label: 联系入口
+            - $formkit: text
+              name: title
+              id: title
+              key: title
+              label: 模块标题
+              value: ""
+            - $formkit: text
+              name: subtitle
+              id: subtitle
+              key: subtitle
+              label: 模块小标题
+              value: ""
+            - $formkit: select
+              name: span
+              id: span
+              key: span
+              label: 桌面宽度
+              value: "6"
+              options:
+                - value: "4"
+                  label: 三分之一
+                - value: "5"
+                  label: 五分之十二
+                - value: "6"
+                  label: 二分之一
+                - value: "7"
+                  label: 十二分之七
+                - value: "8"
+                  label: 三分之二
+                - value: "12"
+                  label: 整行
+            - $formkit: select
+              name: tone
+              id: tone
+              key: tone
+              label: 卡片配色
+              value: paper
+              options:
+                - value: paper
+                  label: 主题白 / 深色
+                - value: lavender
+                  label: 浅紫
+                - value: blue
+                  label: 浅蓝
+                - value: mint
+                  label: 薄荷绿
+                - value: peach
+                  label: 蜜桃橙
+                - value: yellow
+                  label: 奶油黄
+                - value: dark
+                  label: 深空黑
+                - value: indigo
+                  label: 鸢尾紫
+            - $formkit: color
+              name: background
+              id: background
+              key: background
+              label: 自定义背景色
+              value: ""
+              help: 留空使用上方配色
+            - $formkit: color
+              name: foreground
+              id: foreground
+              key: foreground
+              label: 自定义文字色
+              value: ""
+              help: 自定义背景时请搭配可读的文字色
+            - $formkit: textarea
+              name: text
+              if: $value.type === 'custom'
+              id: text
+              key: text
+              label: 自由卡片正文
+              value: ""
+              help: 仅自由内容卡使用，支持换行，按纯文本显示
+            - $formkit: attachment
+              name: image
+              if: $value.type === 'custom'
+              id: image
+              key: image
+              label: 自由卡片图片
+              value: ""
+              accepts:
+                - image/*
+            - $formkit: text
+              name: url
+              if: $value.type === 'custom'
+              id: url
+              key: url
+              label: 自由卡片跳转地址
+              value: ""
+              help: 支持 http(s)、站内路径或
+            - $formkit: text
+              name: button
+              if: $value.type === 'custom'
+              id: button
+              key: button
+              label: 自由卡片按钮文字
+              value: 了解更多
+            - $formkit: switch
+              name: enabled
+              id: enabled
+              key: enabled
+              label: 展示此模块
+              value: true
+    - group: pages
+      label: 页面
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 标签与分类
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 标签页、分类页的样式与计数
+        - $formkit: text
+          name: tags_title
+          id: tags_title
+          key: tags_title
+          label: 标签页标题
+          value: 全部标签
+        - $formkit: toggle
+          name: tags_style
+          id: tags_style
+          key: tags_style
+          label: 标签页样式
+          value: card
+          options:
+            - value: tag
+              label: 标签
+            - value: card
+              label: 卡片
+        - $formkit: switch
+          name: tags_count
+          id: tags_count
+          key: tags_count
+          label: 标签页显示文章数
+          value: false
+        - $formkit: text
+          name: categories_title
+          id: categories_title
+          key: categories_title
+          label: 分类页标题
+          value: 全部分类
+        - $formkit: toggle
+          name: categories_style
+          id: categories_style
+          key: categories_style
+          label: 分类页样式
+          value: card
+          options:
+            - value: tag
+              label: 标签
+            - value: card
+              label: 卡片
+        - $formkit: switch
+          name: categories_count
+          id: categories_count
+          key: categories_count
+          label: 分类页显示文章数
+          value: false
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 归档
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 归档页样式与分组
+        - $formkit: text
+          name: archives_title
+          id: archives_title
+          key: archives_title
+          label: 归档页标题
+          value: 文章归档
+        - $formkit: text
+          name: archives_empty
+          id: archives_empty
+          key: archives_empty
+          label: 归档页无文章时的文字
+          value: 暂无文章数据
+        - $formkit: toggle
+          name: archives_style
+          id: archives_style
+          key: archives_style
+          label: 归档页样式
+          value: timeline
+          help: 时间轴不分页，文章很多时建议用列表
+          options:
+            - value: list
+              label: 列表
+            - value: timeline
+              label: 时间轴
+        - $formkit: toggle
+          name: archives_group_by
+          id: archives_group_by
+          key: archives_group_by
+          label: 时间轴按
+          value: month
+          help: 仅时间轴样式生效
+          options:
+            - value: year
+              label: 年
+            - value: month
+              label: 月
+          if: $get(archives_style).value === 'timeline'
+        - $formkit: switch
+          name: archives_categories
+          id: archives_categories
+          key: archives_categories
+          label: 归档页显示分类
+          value: false
+        - $formkit: switch
+          name: archives_heatmap
+          id: archives_heatmap
+          key: archives_heatmap
+          label: 归档页发文热力图
+          value: true
+          help: 每年一行、每月一格，颜色越深当月写得越多，点一格进入当月归档
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 图库
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 需要图库插件
+        - $formkit: text
+          name: photos_title
+          id: photos_title
+          key: photos_title
+          label: 图库页标题
+          value: 我的图库
+        - $formkit: number
+          name: photos_gap
+          id: photos_gap
+          key: photos_gap
+          label: 图片间距（px）
+          value: 10
+          help: 默认 10
+          min: 0
+          max: 40
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 留言板
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 留言板页面显示的评论范围
+        - $formkit: toggle
+          name: guestbook_source
+          id: guestbook_source
+          key: guestbook_source
+          label: 留言板显示
+          value: true
+          options:
+            - value: true
+              label: 全部评论
+            - value: false
+              label: 仅留言板评论
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 友链
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 需要链接插件
+        - $formkit: text
+          name: links_title
+          id: links_title
+          key: links_title
+          label: 友链页标题
+          value: 友情链接
+        - $formkit: attachment
+          name: links_fallback_logo
+          id: links_fallback_logo
+          key: links_fallback_logo
+          label: Logo 加载失败时
+          value: /themes/theme-joe-next/assets/images/default_links_logo.png
+          help: 留空则按名称首字生成文字头像
+        - $formkit: switch
+          name: links_comments
+          id: links_comments
+          key: links_comments
+          label: 友链页评论
+          value: false
+        - $formkit: switch
+          name: links_random
+          id: links_random
+          key: links_random
+          label: 「随便看看」按钮
+          help: 随机打开一个友链
+        - $formkit: select
+          name: links_group_order
+          id: links_group_order
+          key: links_group_order
+          label: 分组排序
+          value: original
+          help: 默认跟随后台排列；选择创建时间排序时，正数排序序号优先，数字越大越靠前
+          options:
+            - value: created_asc
+              label: 创建时间升序
+            - value: created_desc
+              label: 创建时间降序
+            - value: original
+              label: 友链插件中的顺序
+        - $formkit: select
+          name: links_link_order
+          id: links_link_order
+          key: links_link_order
+          label: 组内排序
+          value: original
+          help: 默认跟随后台排列；选择创建时间排序时，正数排序序号优先，数字越大越靠前
+          options:
+            - value: created_asc
+              label: 创建时间升序
+            - value: created_desc
+              label: 创建时间降序
+            - value: original
+              label: 友链插件中的顺序
+        - $formkit: code
+          name: links_footer_html
+          id: links_footer_html
+          key: links_footer_html
+          height: 200
+          label: 页面底部内容
+          value: ""
+          language: html
+          help: HTML，例如申请友链的说明
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 朋友圈
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 后台新建页面并选择「朋友圈」模板；数据来自链接插件的 RSS 订阅
+        - $formkit: text
+          name: feed_title
+          id: feed_title
+          key: feed_title
+          label: 朋友圈标题
+          value: 朋友圈
+        - $formkit: switch
+          name: feed_subscribe
+          id: feed_subscribe
+          key: feed_subscribe
+          label: 朋友圈「管理订阅」按钮
+          help: 登录后在朋友圈页右上角显示，跳到后台的链接管理
+          value: false
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 瞬间
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 需要瞬间插件
+        - $formkit: text
+          name: moments_title
+          id: moments_title
+          key: moments_title
+          label: 瞬间页标题
+          value: 我的动态
+          help: 需要瞬间插件
+        - $formkit: text
+          name: moments_empty
+          id: moments_empty
+          key: moments_empty
+          label: 瞬间页无内容时的文字
+          value: 暂无动态
+        - $formkit: switch
+          name: moments_compose_button
+          id: moments_compose_button
+          key: moments_compose_button
+          label: 「发布瞬间」按钮
+          value: false
+          help: 登录后显示
+        - $formkit: switch
+          name: moments_like
+          id: moments_like
+          key: moments_like
+          label: 瞬间点赞
+          value: false
+        - $formkit: switch
+          name: moments_comments
+          id: moments_comments
+          key: moments_comments
+          label: 瞬间评论
+        - $formkit: number
+          name: moments_max_height
+          id: moments_max_height
+          key: moments_max_height
+          label: 瞬间内容最大高度（px）
+          value: 300
+          help: 超出后折叠，默认 300，最小 100
+          min: 100
+    - group: seo
+      label: SEO
+      formSchema:
+        - $formkit: select
+          name: title_separator
+          id: title_separator
+          key: title_separator
+          label: 标题分隔符
+          value: dash
+          help: 首页显示「站点主标题 + 分隔符 + 副标题」，副标题为空时只显示主标题；其他页面显示「页面标题 + 分隔符 + 站点主标题」。主副标题在 Halo「系统设置 → 基本设置」中填写
+          options:
+            - value: dash
+              label: 主标题 - 副标题
+            - value: pipe
+              label: 主标题｜副标题
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 搜索引擎与 AI 搜索
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 页面描述、关键词、robots.txt、站点地图由 Halo 和插件提供，这里只补充 Halo 没有的部分；装了 SEO 插件时，把插件也提供的那项关掉，避免重复
+        - $formkit: switch
+          name: metadata
+          id: metadata
+          key: metadata
+          label: 页面元数据
+          value: true
+          help: 规范链接（canonical）与社交分享卡片（Open Graph、Twitter Card），分享到微信、X、Telegram 等时显示标题、摘要和封面
+        - $formkit: switch
+          name: structured_data
+          id: structured_data
+          key: structured_data
+          label: 结构化数据
+          value: true
+          help: JSON-LD：站点与作者、文章（BlogPosting）、页面、列表页和面包屑。Google 与 AI 搜索用它识别作者、时间和出处
+        - $formkit: attachment
+          if: $get(metadata).value === true
+          name: share_image
+          id: share_image
+          key: share_image
+          label: 默认分享图
+          value: ""
+          help: 页面没有封面时使用；留空用站点 Logo。建议 1200×630
+        - $formkit: text
+          if: $get(metadata).value === true
+          name: twitter_site
+          id: twitter_site
+          key: twitter_site
+          label: X（Twitter）账号
+          value: ""
+          help: 例如 @handsome，分享卡片上显示的站点账号；没有可留空
+        - $formkit: switch
+          name: feed_discovery
+          id: feed_discovery
+          key: feed_discovery
+          label: 订阅地址发现
+          value: true
+          help: 在页面头部声明 RSS 地址（需要 RSS 插件），阅读器和 AI 抓取工具能直接找到全文
+        - $formkit: select
+          name: ai_crawl
+          id: ai_crawl
+          key: ai_crawl
+          label: AI 训练抓取
+          value: allow
+          help: 只影响是否允许内容被用于训练 AI 模型（输出 robots 的 noai 声明）；不影响普通搜索引擎和 AI 搜索的收录与引用
+          options:
+            - value: allow
+              label: 允许
+            - value: deny
+              label: 不允许用于训练
+    - group: footer
+      label: 页脚与高级
+      formSchema:
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 页脚
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 版权、运行时间与站点数据、服务商
+        - $formkit: switch
+          name: enabled
+          id: enabled
+          key: enabled
+          label: 页脚
+          value: true
+        - $formkit: switch
+          if: $get(enabled).value == true
+          name: nav
+          id: nav
+          key: nav
+          label: 页脚导航
+          value: false
+          help: 在页脚右侧显示几组链接，可同时显示社交账号图标
+        - $formkit: array
+          if: $get(nav).value == true
+          name: nav_groups
+          id: nav_groups
+          key: nav_groups
+          label: 链接分组
+          value: []
+          max: 5
+          itemLabels:
+            - type: text
+              label: $value.title
+          children:
+            - $formkit: text
+              name: title
+              id: title
+              key: title
+              label: 分组标题
+              value: ""
+              validation: required
+            - $formkit: array
+              name: links
+              id: links
+              key: links
+              label: 链接
+              value: []
+              max: 8
+              itemLabels:
+                - type: text
+                  label: $value.name
+                - type: text
+                  label: $value.url
+              children:
+                - $formkit: text
+                  name: name
+                  id: name
+                  key: name
+                  label: 名称
+                  value: ""
+                  validation: required
+                - $formkit: text
+                  name: url
+                  id: url
+                  key: url
+                  label: 链接
+                  value: ""
+                  validation: required
+                  help: 站内页面写 /archives 这样的路径；站外链接写完整地址，会在新窗口打开
+        - $formkit: switch
+          if: $get(nav).value == true
+          name: nav_social
+          id: nav_social
+          key: nav_social
+          label: 显示社交账号图标
+          value: true
+          help: 使用「博主信息 → 社交账号」中的配置
+        - $formkit: toggle
+          if: $get(enabled).value == true
+          name: position
+          id: position
+          key: position
+          label: 位置
+          value: none
+          options:
+            - value: none
+              label: 默认位置
+            - value: fixed
+              label: 底部固定
+        - $formkit: switch
+          if: $get(enabled).value == true
+          name: full_width
+          id: full_width
+          key: full_width
+          label: 通栏宽度
+          value: false
+          options:
+            - value: true
+              label: 是
+            - value: false
+              label: 否
+        - $formkit: switch
+          if: $get(enabled).value == true
+          name: uptime
+          id: uptime
+          key: uptime
+          label: 运行时间
+          help: 页脚左侧大字显示网站已运行的天数，并显示文章数、阅读数、评论数
+          value: false
+        - $formkit: text
+          if: $get(uptime).value == true
+          name: since
+          id: since
+          key: since
+          label: 起始时间
+          value: 2021/11/11 06:30
+          help: 格式 2021/11/11 06:30
+        - $formkit: switch
+          if: $get(uptime).value == true
+          name: anniversary
+          id: anniversary
+          key: anniversary
+          label: 建站纪念进度
+          value: false
+          help: 在运行天数下方显示一条进度：从起始时间到第 N 年（如「十年之约」）已走过多少
+        - $formkit: number
+          if: $get(anniversary).value == true
+          name: anniversary_years
+          id: anniversary_years
+          key: anniversary_years
+          label: 目标年数
+          value: 10
+          min: 1
+          max: 100
+          validation: required|between:1,100
+        - $formkit: text
+          if: $get(anniversary).value == true
+          name: anniversary_label
+          id: anniversary_label
+          key: anniversary_label
+          label: 纪念名称
+          value: 十年之约
+        - $formkit: switch
+          if: $get(enabled).value == true
+          name: powered_by
+          id: powered_by
+          key: powered_by
+          label: Powered by Halo
+          help: 建议保留，以示对项目的支持
+          value: true
+        - $formkit: select
+          if: $get(enabled).value == true
+          name: cloud
+          id: cloud
+          key: cloud
+          label: 云服务商标识
+          value: none
+          options:
+            - value: none
+              label: 不展示(默认)
+            - value: aliyun
+              label: 阿里云
+            - value: tencent
+              label: 腾讯云
+            - value: baidu
+              label: 百度云
+            - value: upyun
+              label: 又拍云
+            - value: qiniu
+              label: 七牛云
+            - value: huawei
+              label: 华为云
+            - value: jinshan
+              label: 金山云
+            - value: custom
+              label: 自定义
+        - $formkit: text
+          name: cloud_url
+          id: cloud_url
+          key: cloud_url
+          if: $get(cloud).value === 'custom'
+          label: 云服务商链接
+        - $formkit: attachment
+          name: cloud_logo
+          id: cloud_logo
+          key: cloud_logo
+          if: $get(cloud).value === 'custom'
+          label: 云服务商 Logo
+        - $formkit: switch
+          if: $get(enabled).value == true
+          name: rss
+          id: rss
+          key: rss
+          label: RSS 链接
+          value: false
+        - $formkit: switch
+          if: $get(enabled).value == true
+          name: sitemap
+          id: sitemap
+          key: sitemap
+          label: 站点地图链接
+          value: false
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 备案
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: ICP 与公安备案信息
+        - $formkit: switch
+          if: $get(enabled).value === true
+          name: icp
+          id: icp
+          key: icp
+          label: ICP 备案号
+          value: false
+          help: 打开后在下方填写备案号
+        - $formkit: switch
+          if: $get(enabled).value === true
+          name: police
+          id: police
+          key: police
+          label: 公安备案号
+          value: false
+          help: 打开后在下方填写备案号
+        - $formkit: group
+          name: filing
+          id: filing
+          key: filing
+          label: 备案信息
+          if: $get(enabled).value === true && ($get(icp).value === true || $get(police).value === true)
+          children:
+            - $formkit: text
+              if: $get(icp).value === true
+              name: icp
+              id: filing_icp
+              key: filing_icp
+              label: ICP 备案号
+              value: ""
+              help: 显示在页脚版权后面，例如：鄂ICP备20001234号-1
+            - $formkit: text
+              if: $get(icp).value === true
+              name: icp_link
+              id: filing_icp_link
+              key: filing_icp_link
+              label: ICP 备案跳转链接
+              value: https://beian.miit.gov.cn/
+            - $formkit: text
+              if: $get(police).value === true
+              name: police
+              id: filing_police
+              key: filing_police
+              label: 公安备案号
+              value: ""
+              help: 显示在页脚最下方，例如：鄂公网安备42011102001234号
+            - $formkit: text
+              if: $get(police).value === true
+              name: police_link
+              id: filing_police_link
+              key: filing_police_link
+              label: 公安备案跳转链接
+              value: https://beian.mps.gov.cn/#/query/webSearch
+        - $el: div
+          attrs:
+            style: "margin-top: 4px; padding: 12px 14px; border: 0; border-radius: 8px; background: rgb(148 163 184 / 9%);"
+          children:
+            - $el: div
+              attrs:
+                style: "display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; color: rgb(15 23 42);"
+              children:
+                - $el: span
+                  attrs:
+                    style: "flex: none; width: 4px; height: 14px; border-radius: 2px; background: #fb6c28;"
+                - 高级
+            - $el: div
+              attrs:
+                style: "margin: 2px 0 0 12px; font-size: 12px; line-height: 18px; color: rgb(100 116 139);"
+              children: 绿色模式与调试输出
+        - $formkit: switch
+          name: clean_mode
+          id: clean_mode
+          key: clean_mode
+          label: 绿色模式
+          value: false
+          help: 关闭评论、鼠标皮肤与特效等非必要功能
+        - $formkit: switch
+          name: debug
+          id: debug
+          key: debug
+          label: 调试模式
+          help: 显示 vConsole 按钮，便于排查移动端问题
+          value: false
+        - $formkit: switch
+          name: console_banner
+          id: console_banner
+          key: console_banner
+          label: 控制台输出主题信息
+          value: false
+        - $formkit: switch
+          name: console_timing
+          id: console_timing
+          key: console_timing
+          label: 控制台输出加载耗时
+          value: false

@@ -1,0 +1,155 @@
+---
+/**
+ * 文章 / 页面正文的公共部分：标题、作者信息、过期提示、广告、正文、点赞。
+ * `subject` 为当前内容变量名：文章页为 "post"，独立页面为 "singlePage"。
+ */
+import { COMMENT_ENABLED, el } from "../../config/expressions";
+import { DEFAULT_READING_WIDTH, PAGE_TITLE_VISIBLE, PAGE_META_VISIBLE, pageReadingWidth } from "../../config/content-options";
+import PostSeries from "./PostSeries.astro";
+import PostAds from "./PostAds.astro";
+import PostContext from "./PostContext.astro";
+import Icon from "../common/Icon.astro";
+
+interface Props {
+  subject: "post" | "singlePage";
+}
+
+const { subject: s } = Astro.props;
+const isPost = s === "post";
+const ARTICLE_CLASS = [
+  "(theme.config.post.image_align ?: 'center') + '-img'",
+  "!theme.config.post.copyable ? 'uncopy' : ''",
+  "theme.config.post.indent ? 'indent' : ''",
+]
+  .map((expr) => `\${${expr}}`)
+  .join(" ");
+---
+
+<div
+  class="joe_detail"
+  th:style={`|--reading-width: \${${isPost ? DEFAULT_READING_WIDTH : pageReadingWidth(DEFAULT_READING_WIDTH)}}|`}
+  th:attr={`data-cid=\${${s}.metadata.name}, data-kind=${isPost ? "Post" : "SinglePage"}, data-title=\${${s}.spec.title}, data-likes=\${${s}.stats.upvote}`}
+  th:with={`author = \${${s}.owner}`}
+>
+  {isPost && (
+    <div
+      class="joe_detail__category"
+      th:unless="${#lists.isEmpty(post.categories) or (theme.config.post.header_style ?: 'immersive') == 'immersive'}"
+    >
+      <a
+        th:each="category, stat : ${post.categories}"
+        th:href="@{${category.status.permalink}}"
+        class="item"
+        th:classappend="${'item-' + (stat.index % 5)}"
+        th:title="${category.spec.displayName}"
+        th:text="${category.spec.displayName}"
+      />
+    </div>
+  )}
+  <div class="joe_detail-wrapper">
+    <th-block th:unless={isPost ? "${(theme.config.post.header_style ?: 'immersive') == 'immersive'}" : "${false}"}>
+    <h1
+      class="joe_detail__title"
+      th:if={!isPost ? el(PAGE_TITLE_VISIBLE) : undefined}
+      th:classappend="${theme.config.post.title_shadow ? 'txt-shadow' : ''}"
+      th:text={`\${${s}.spec.title}`}
+    ></h1>
+
+    <div
+      class="joe_detail__count"
+      th:if={isPost ? "${theme.config.post.meta}" : el(PAGE_META_VISIBLE)}
+    >
+      <div class="joe_detail__count-information">
+        <img
+          width="35"
+          height="35"
+          class="avatar"
+          loading="lazy"
+          th:src="${author?.avatar}"
+          th:alt="${author?.displayName}"
+          th:attr="data-text-avatar=${author?.displayName}"
+          data-fallback="avatar"
+        />
+        <div class="meta">
+          <div class="author">
+            <a
+              class="link"
+              rel="author"
+              th:href="${#strings.isEmpty(theme.config.post.author_link) ? author?.permalink : theme.config.post.author_link}"
+              th:text="${author?.displayName}"
+            ></a>
+          </div>
+          <div class="item">
+            <time
+              class="text"
+              th:datetime={`\${${s}.spec.publishTime}`}
+              th:text={`\${#dates.format(${s}.spec.publishTime, 'yyyy-MM-dd')}`}
+            ></time>
+            <span class="line">/</span>
+            <span
+              class="text"
+              th:if={el(COMMENT_ENABLED)}
+              th:text={`|\${${s}.stats.comment} 评论|`}
+            ></span>
+            <span class="line">/</span>
+            <span class="text" th:text={`|\${${s}.stats.upvote} 点赞|`}></span>
+            <span class="line">/</span>
+            <span class="text" th:text={`|\${${s}.stats.visit} 阅读|`}></span>
+            <span class="line">/</span>
+            <span class="text" data-joe-word-count>
+              0 字
+            </span>
+          </div>
+        </div>
+      </div>
+      <time
+        class="joe_detail__count-created"
+        th:datetime={`\${${s}.status.lastModifyTime}`}
+        th:title={`|最后更新 \${#dates.format(${s}.status.lastModifyTime, 'yyyy-MM-dd HH:mm')}|`}
+        th:text={`\${#dates.format(${s}.status.lastModifyTime, 'MM/dd')}`}
+      ></time>
+    </div>
+    {isPost && <PostContext />}
+    </th-block>
+
+    <!-- 过期提醒（设置 post.outdated_notice）：文章超过设定天数未更新时，正文上方一行浅色提示；
+         填了提醒文字时附在后面。没过期且没填文字时不显示 -->
+    <th-block
+      th:if="${theme.config.post.outdated_notice}"
+      th:with={`staleDays = \${(#dates.createNow().getTime() - ${s}.status.lastModifyTime.toEpochMilli()) / 86400000}, isStale = \${staleDays >= #conversions.convert(theme.config.post.outdated_days ?: 30, 'java.lang.Integer')}`}
+    >
+      <p
+        class="joe_detail__overdue"
+        th:if="${isStale or not #strings.isEmpty(theme.config.post.outdated_text)}"
+        role="note"
+      >
+        <Icon name="hourglass" />
+        <th-block th:if="${isStale}">
+          <span
+            th:if="${theme.config.post.outdated_format}"
+            th:text={`|本文最后更新于 \${#dates.format(${s}.status.lastModifyTime, 'yyyy-MM-dd')}，部分内容可能已过时|`}
+          ></span>
+          <span
+            th:unless="${theme.config.post.outdated_format}"
+            th:text="|本文最后更新于 ${staleDays} 天前，部分内容可能已过时|"
+          ></span>
+        </th-block>
+        <span class="extra" th:unless="${#strings.isEmpty(theme.config.post.outdated_text)}" th:text="${theme.config.post.outdated_text}"></span>
+      </p>
+    </th-block>
+
+    {isPost && <PostAds position="top" />}
+    {isPost && <PostSeries />}
+
+    <article
+      class={`joe_detail__article animated fadeIn`}
+      th:classappend={`|${ARTICLE_CLASS}|`}
+      th:style="|--img-max-width: ${theme.config.post.image_max_width ?: '100%'}|"
+    >
+      <div id="post-inner" th:utext={`\${${s}.content.content}`}></div>
+    </article>
+
+    <!-- 正文下方的操作栏（文章页：标签、点赞、分享、打赏，components/post/PostOperate.astro） -->
+    <slot name="footer" />
+  </div>
+</div>

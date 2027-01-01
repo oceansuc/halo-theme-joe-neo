@@ -1,0 +1,38 @@
+---
+/** 自定义页面模板「友链」：页面正文 + 友链列表（未安装链接插件时只显示正文） */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Actions from "../components/layout/Actions.astro";
+import PageAside from "../components/aside/PageAside.astro";
+import CommentSection from "../components/post/CommentSection.astro";
+import LinkGroups from "../components/links/LinkGroups.astro";
+import LinkApply from "../components/links/LinkApply.astro";
+import { PAGE_TITLE_VISIBLE } from "../config/content-options";
+import { el } from "../config/expressions";
+import "../styles/pages/journals.css";
+---
+
+<BaseLayout seo="page"
+  pageScript="links"
+  title="singlePage.spec.title"
+  pageClass="page-journals page-links page-sheet"
+>
+  <div class="joe_main">
+    <div class="joe_detail">
+      <h1
+        class="joe_detail__title txt-shadow"
+        th:if={el(PAGE_TITLE_VISIBLE)}
+        th:text="${singlePage.spec.title}"
+      ></h1>
+      <LinkApply enabled="pluginFinder.available('PluginLinks')" />
+      <article class="joe_detail__article animated fadeIn">
+        <th-block th:if="${pluginFinder.available('PluginLinks')}">
+          <LinkGroups groups="linkFinder.groupBy()" />
+        </th-block>
+        <div id="post-inner" th:utext="${singlePage.content.content}"></div>
+      </article>
+    </div>
+    <CommentSection subject="singlePage" kind="SinglePage" />
+  </div>
+  <PageAside setting="on_links" />
+  <Actions slot="actions" randomLink editKind="page" />
+</BaseLayout>

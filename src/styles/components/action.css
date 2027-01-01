@@ -1,0 +1,137 @@
+.joe_action {
+  pointer-events: none;
+  position: fixed;
+  bottom: 90px;
+  right: 30px;
+  z-index: 90;
+}
+
+.joe_action_item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-lighter);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    scale var(--dur-base) var(--ease-spring);
+
+  &:active {
+    scale: 0.9;
+  }
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--theme) 45%, transparent);
+  }
+
+  svg {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    fill: var(--theme);
+  }
+
+  &.random-post {
+    pointer-events: auto;
+    margin-bottom: 15px;
+
+    i {
+      font-size: 21px;
+      color: var(--theme);
+      transition: rotate var(--dur-slow) var(--ease-spring);
+    }
+
+    &:hover i {
+      rotate: 90deg;
+    }
+
+    &.is-rolling i {
+      animation: joe-dice-roll 0.6s var(--ease-out);
+    }
+  }
+
+  &.toc {
+    display: none;
+    pointer-events: auto;
+    margin-bottom: 15px;
+    text-align: center;
+    line-height: 40px;
+
+    i {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--theme);
+    }
+  }
+  &.edit,
+  &.random {
+    pointer-events: auto;
+    margin-bottom: 15px;
+    a {
+      display: block;
+      width: 25px;
+      height: 25px;
+    }
+    svg {
+      transform: scale(1);
+      opacity: 1;
+      transition:
+        transform 0.85s var(--ease-out),
+        opacity 0.85s var(--ease-out),
+        scale 0.85s var(--ease-out);
+    }
+  }
+
+  &.mode {
+    pointer-events: auto;
+    margin-bottom: 15px;
+
+    svg {
+      transform: scale(0);
+      opacity: 0;
+      transition:
+        transform 0.85s var(--ease-out),
+        opacity 0.85s var(--ease-out);
+
+      &.active {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  }
+
+  &.back2top {
+    pointer-events: none;
+    visibility: hidden;
+    transform: scale(0);
+    transition:
+      visibility var(--dur-slow),
+      transform var(--dur-slow) var(--ease-spring);
+
+    &.active {
+      pointer-events: auto;
+      visibility: visible;
+      transform: scale(1);
+    }
+  }
+}
+
+/* 响应式 */
+@media (max-width: 500px) {
+  .joe_action {
+    bottom: 40px;
+    right: 20px;
+  }
+}
+
+@keyframes joe-dice-roll {
+  to {
+    rotate: 450deg;
+  }
+}
