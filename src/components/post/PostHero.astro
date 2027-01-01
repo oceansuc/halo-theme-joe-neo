@@ -14,7 +14,7 @@ const AUTHOR_LINK =
 
 <header
   class="joe_post_hero"
-  th:if="${(theme.config.post.header_style ?: 'immersive') == 'immersive'}"
+  th:if="${(theme.config.post.header_style ?: 'classic') == 'immersive'}"
   th:classappend={`\${#strings.isEmpty(${COVER}) ? 'is-plain' : 'has-cover'}`}
   th:with="author = ${post.owner}"
 >
