@@ -251,7 +251,7 @@ const moment = { apiVersion: "moment.halo.run/v1alpha1", kind: "Moment", metadat
 await createResource("moment.halo.run", "v1alpha1", "moments", moment);
 
 const photoGroup = { apiVersion: "core.halo.run/v1alpha1", kind: "PhotoGroup", metadata: { name: "joe-neo-ci-photo-group" }, spec: { displayName: "Joe Neo CI Photos", priority: 0 } };
-const photo = { apiVersion: "core.halo.run/v1alpha1", kind: "Photo", metadata: { name: "joe-neo-ci-photo" }, spec: { displayName: "Joe Neo CI Photo", description: "PluginPhotos detail runtime fragment fixture.", url: "https://example.test/joe-neo-ci-photo.svg", cover: "", priority: 0, groupName: photoGroup.metadata.name, tags: [] } };
+const photo = { apiVersion: "core.halo.run/v1alpha1", kind: "Photo", metadata: { name: "joe-neo-ci-photo" }, spec: { displayName: "Joe Neo CI Photo", description: "PluginPhotos detail runtime fragment fixture.", url: baseUrl + "/themes/theme-joe-next/assets/images/none.svg", cover: "", priority: 0, groupName: photoGroup.metadata.name, tags: [] } };
 await createResource("core.halo.run", "v1alpha1", "photogroups", photoGroup);
 await createResource("core.halo.run", "v1alpha1", "photos", photo);
 console.log("Created plugin fixtures: Link, Moment, Photo");
