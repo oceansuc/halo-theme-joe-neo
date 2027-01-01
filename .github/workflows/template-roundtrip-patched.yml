@@ -1,4 +1,4 @@
-name: Template round-trip with parser prototype
+name: Template round-trip with parser compatibility patch
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
       - phase-3/template-roundtrip
     paths:
       - "scripts/patch-plugin-parser-prototype.mjs"
+      - "scripts/parser-compat.test.mts"
       - ".github/workflows/template-roundtrip-patched.yml"
 
 permissions:
