@@ -38,5 +38,3 @@
 
 **重要：** 阶段 1 通过表示源码资产和主要架构已完成静态盘点，风险与未执行测试均已登记。阶段 2 设计已评审批准。阶段 3 的 parser/Vite fixture 结果仅适用于独立插件试验；Joe Next 全量 Astro 构建和 Halo 2.28.1 核心及分类/标签/作者详情路由 smoke test 已通过，但尚不代表第三方插件页面、运行时 fragment 和交互完成验收。阶段 4 尚未开始。任何未执行测试不得标记为通过。
 
-
-15. [阶段 2 架构修订：Astro 原生构建路径（已批准）](./14-phase-2-architecture-amendment-astro.md)
