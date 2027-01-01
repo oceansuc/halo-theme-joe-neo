@@ -33,6 +33,40 @@ describe("Joe6 global shell visual baseline", () => {
     assert.match(list, /\.joe_index__hot-list[\s\S]*?\.title[\s\S]*?height: 30px;[\s\S]*?width: 100%;/);
   });
 
+  it("keeps homepage carousel breakpoints aligned with Joe6 responsive widths", () => {
+    const home = read("src/styles/pages/index.css");
+    assert.match(home, /@media \(max-width: 1200px\)[\s\S]*?\.swiper[\s\S]*?height: 360px;/);
+    assert.match(home, /@media \(max-width: 1130px\)[\s\S]*?\.swiper[\s\S]*?height: 350px;/);
+    assert.match(home, /@media \(max-width: 992px\)[\s\S]*?\.swiper[\s\S]*?height: 340px;/);
+    assert.match(home, /@media \(max-width: 768px\)[\s\S]*?\.swiper[\s\S]*?height: 300px;/);
+    assert.match(home, /@media \(max-width: 500px\)[\s\S]*?\.swiper[\s\S]*?height: 220px;/);
+    assert.match(home, /@media \(max-width: 500px\)[\s\S]*?\.joe_index__hot-list[\s\S]*?height: 70px;/);
+  });
+
+  it("preserves responsive article-list truncation and compact metadata", () => {
+    const list = read("src/styles/components/list.css");
+    assert.match(list, /\.joe_list__item[\s\S]*?\.title[\s\S]*?-webkit-line-clamp: 2;[\s\S]*?overflow: hidden;/);
+    assert.match(list, /\.abstract[\s\S]*?-webkit-line-clamp: 2;[\s\S]*?max-height: 44px;/);
+    assert.match(list, /@container joe-list \(max-width: 600px\)[\s\S]*?\.abstract[\s\S]*?display: none;/);
+    assert.match(list, /@container joe-list \(max-width: 470px\)[\s\S]*?padding: 12px 0;/);
+  });
+
+  it("handles failed pagination requests without silently removing the load-more control", () => {
+    const index = read("src/scripts/pages/index.ts");
+    assert.match(index, /const response = await fetch\(next\)/);
+    assert.match(index, /if \(!response\.ok\) throw new Error/);
+    assert.match(index, /button\.textContent = "加载失败，点击重试"/);
+    assert.match(index, /button\.dataset\.loading = "false"/);
+  });
+
+  it("keeps empty image fallback and prevents repeated fallback loops", () => {
+    const fallback = read("src/scripts/features/image-fallback.ts");
+    assert.match(fallback, /export function fillEmptyImages/);
+    assert.match(fallback, /img\.dataset\.fallbackApplied === "true"/);
+    assert.match(fallback, /if \(img\.dataset\.fallbackApplied === "true"\) return/);
+    assert.match(fallback, /assetUrl\("images\/default_thumbnail\.png"\)/);
+  });
+
   it("preserves Joe6 mobile drawer dimensions and card spacing", () => {
     const header = read("src/styles/layout/header.css");
     assert.match(header, /\.joe_header__slideout[\s\S]*?width: 78%;[\s\S]*?max-width: 480px;/);
