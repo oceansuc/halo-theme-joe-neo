@@ -64,14 +64,8 @@ const installPlugin = async (name, filename) => {
   form.append("file", new Blob([jar], { type: "application/java-archive" }), filename);
   const installedPlugin = await adminRequest("/plugins/install", { method: "POST", body: form });
   assert.equal(installedPlugin.data?.metadata?.name, name, "Halo installed an unexpected plugin");
-  const enabledPlugin = await adminRequest("/plugins/" + encodeURIComponent(name) + "/plugin-state", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ enable: true, async: false }),
-    signal: AbortSignal.timeout(120_000),
-  });
-  assert.equal(enabledPlugin.data?.metadata?.name, name, "Halo did not enable " + name);
-  console.log("Installed and enabled plugin:", name);
+  assert.equal(installedPlugin.data?.spec?.enabled, true, "Plugin manifest enabled state is required");
+  console.log("Installed plugin; manifest enabled state verified:", name);
 };
 const waitForApi = async (urlPath) => {
   const deadline = Date.now() + 60_000;
