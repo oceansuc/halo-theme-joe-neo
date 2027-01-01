@@ -235,7 +235,7 @@ Halo 模板优先使用 `th:src="@{/assets/...}"`、`th:href="@{/assets/...}"` �
 - 保留 normalize、global、theme、responsive、index、post、photos、friends、archives、journals 等现有职责边界。
 - 不借构建迁移改写选择器、布局、颜色和间距。
 - 暗色默认值 `#6D6969` 保留。
-- Joe3 文章组件相关 `joe_*` 类和 DOM 依赖列入 CSS 回归基线。
+- 不再将 Joe3/Joe6 旧正文组件的 `joe_*` 类、DOM 属性或专用资源作为兼容性回归基线；仅保留 Halo 原生 HTML、图片、表格、代码块等内容能力的回归检查。
 
 ### 7.2 页面级加载
 
@@ -281,14 +281,18 @@ Halo 模板优先使用 `th:src="@{/assets/...}"`、`th:href="@{/assets/...}"` �
 - 若 Halo 评论组件没有稳定可用的前端契约，先保留安全降级方案，不用猜测的内部 API。
 - 必须测试匿名/登录、失败重试、多受限区块、已有评论、重复提交和评论跳转。
 
-### 9.3 Joe3 文章内容元素
+### 9.3 旧正文组件兼容策略（已修订）
 
-- 将现有自定义元素名称、旧 CSS 类、DOM 属性、初始化时机和媒体资源依赖作为兼容 API。
-- 保留 joe-mtitle、joe-pdf、joe-mp3、joe-music、joe-mlist、joe-abtn、joe-anote、joe-dotted、joe-cloud、joe-read-limited 等标识及审计清单中的全部旧标识。
-- 迁移只改变脚本组织，不改变文章 HTML 的解析契约。
-- 通过真实旧文章 HTML fixture 对每个元素执行渲染测试。
-- `joe-pdf` 当前注册代码注释与文档承诺不一致，是已知缺口：必须在功能阶段明确恢复并测试，或经产品明确决定调整承诺；不能在构建迁移中悄悄删除。
-- PDF、音频、音乐、视频、Bilibili、Tabs、Timeline、折叠、复制和受限内容都纳入回归。
+根据现有 Halo 博客 16 篇文章的编辑态正文及发布快照审计，未发现 Joe3/Joe6 旧正文组件标识或旧主题专用资源依赖。因此，Joe Neo 不继承旧正文组件兼容层：
+
+- 不迁移旧组件注册、解析、渲染及专用样式逻辑。
+- 不保留旧组件专用 JS、CSS、短代码或资源路径兼容。
+- 不将 joe-mtitle、joe-pdf、joe-mp3、joe-music、joe-mlist、joe-abtn、joe-anote、joe-dotted、joe-cloud、joe-read-limited 等旧标识作为 Joe Neo 的兼容 API。
+- 保留 Halo 原生 HTML、图片、表格、代码块等内容渲染能力。
+- PDF、MP3、提示框、卡片等确有价值的能力，后续由 Joe Neo 按独立组件体系重新设计和实现，不承诺旧标识兼容。
+- 不修改现有文章数据。
+
+上述审计覆盖 16 篇文章的编辑态正文和发布快照，不覆盖 Halo Pages。涉及 Pages 时必须单独审计，不得扩大文章审计结论。删除旧组件相关代码前，仍须检查引用关系，避免误删共享工具函数或通用样式；删除后需回归 Halo 原生内容显示。
 
 ## 10. 测试架构
 
@@ -415,7 +419,7 @@ PR 阻断流程建议：
 - [ ] 同意 public/assets 首轮保留既有静态资源，不做无证据清理。
 - [ ] 同意保留页面级 JS/CSS 加载和旧全局变量兼容层。
 - [ ] 同意由构建生成 min 资源，不再由 CI push 回源分支。
-- [ ] 同意 Halo 原生评论和 Joe3 内容标识作为兼容契约。
+- [x] 保留 Halo 原生评论；不继承 Joe3/Joe6 旧正文组件兼容层，保留 Halo 原生内容渲染能力。
 - [ ] 同意先建设测试和 CI，再进入功能开发。
 - [ ] 同意 Halo 2.28.1 为正式基准，并额外评估 2.28.2。
 
