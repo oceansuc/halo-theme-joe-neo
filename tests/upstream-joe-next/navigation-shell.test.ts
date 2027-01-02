@@ -48,10 +48,14 @@ describe("global navigation shell", () => {
     assert.match(dropdown, /event\.key === "Escape"/);
     assert.match(dropdown, /dropdown\.addEventListener\("focusout"/);
   });
-  it("waits for the mobile drawer transition before capturing runtime screenshots", () => {
+  it("keeps the Halo runtime smoke aligned with the real admin settings flow", () => {
     const smoke = read("scripts/halo-2.28.1-smoke.mjs");
-    assert.match(smoke, /waitForFunction\(\(\) =>[\s\S]*?Math\.abs\(rect\.left\) <= 1[\s\S]*?Math\.abs\(translateX\) <= 1/);
-    assert.match(smoke, /Mobile drawer width should match Joe6 baseline/);
+    assert.match(smoke, /getByRole\("combobox", \{ name: "颜色模式" \}\)/);
+    assert.match(smoke, /expected\.test\(field\.value\)/);
+    assert.match(smoke, /saveThroughAdmin\("dark"/);
+    assert.match(smoke, /saveThroughAdmin\("auto"/);
+    assert.match(smoke, /saveThroughAdmin\("user"/);
+    assert.match(smoke, /SETTINGS_ONLY/);
   });
 
   it("makes the mobile article TOC drawer accessible and dismissible", () => {
