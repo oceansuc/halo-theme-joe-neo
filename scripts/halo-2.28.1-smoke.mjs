@@ -415,6 +415,11 @@ const ownerlessBoundary = await boundaryPage.evaluate(() => ({
   avatarCount: document.querySelectorAll(".joe_detail__count .avatar").length,
   copyrightAuthorRows: [...document.querySelectorAll(".joe_detail__copyright .item")].filter((item) => item.textContent?.includes("版权归属")).length,
   copyrightPresent: Boolean(document.querySelector(".joe_detail__copyright")),
+  navigationCount: document.querySelectorAll(".joe_post__pagination-item").length,
+  emptyNavigationCount: document.querySelectorAll(".joe_post__pagination-item.is-empty").length,
+  previousLinkCount: document.querySelectorAll(".joe_post__pagination-item.prev a").length,
+  nextLinkCount: document.querySelectorAll(".joe_post__pagination-item.next a").length,
+  immersiveHeroCount: document.querySelectorAll(".joe_post_hero").length,
   relatedSectionCount: document.querySelectorAll(".joe_related").length,
   relatedCardCount: document.querySelectorAll(".joe_related__list > li").length,
 }));
@@ -422,6 +427,11 @@ assert.equal(ownerlessBoundary.authorCount, 0, "Ownerless article must not rende
 assert.equal(ownerlessBoundary.avatarCount, 0, "Ownerless article must not render an author avatar");
 assert.equal(ownerlessBoundary.copyrightAuthorRows, 0, "Ownerless article must not render a copyright owner row");
 assert.equal(ownerlessBoundary.copyrightPresent, true, "Ownerless article must retain the non-author copyright information");
+assert.equal(ownerlessBoundary.navigationCount, 2, "An isolated article must retain both navigation positions");
+assert.equal(ownerlessBoundary.emptyNavigationCount, 2, "An isolated article must show empty states for both missing neighbors");
+assert.equal(ownerlessBoundary.previousLinkCount, 0, "An isolated article must not render a previous-post link");
+assert.equal(ownerlessBoundary.nextLinkCount, 0, "An isolated article must not render a next-post link");
+assert.equal(ownerlessBoundary.immersiveHeroCount, 0, "An article without a cover must not render an immersive hero");
 assert.equal(ownerlessBoundary.relatedSectionCount, 0, "Article with no related or filler posts must not render the related section");
 assert.equal(ownerlessBoundary.relatedCardCount, 0, "Article with no related or filler posts must not render related cards");
 await boundaryPage.screenshot({ path: path.join(screenshotDir, "article-ownerless-no-related.png"), fullPage: true });
