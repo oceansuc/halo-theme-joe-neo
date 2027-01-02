@@ -863,6 +863,15 @@ const mobileActionOverlap = await page.locator(".joe_action").evaluate((dock) =>
     }
     if (overlap) break;
   }
+  if (!overlap) {
+    for (const block of document.querySelectorAll(".joe_detail-wrapper img, .joe_detail-wrapper iframe, .joe_detail-wrapper video, .joe_detail-wrapper pre, .joe_detail-wrapper table, .joe_detail-wrapper .mermaid, .joe_detail-wrapper svg")) {
+      const rect = block.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.left < dockRect.right && rect.right > dockRect.left && rect.top < dockRect.bottom && rect.bottom > dockRect.top) {
+        overlap = true;
+        break;
+      }
+    }
+  }
   const style = getComputedStyle(dock);
   const copyright = document.querySelector(".joe_detail__copyright");
   const copyrightRect = copyright?.getBoundingClientRect();
