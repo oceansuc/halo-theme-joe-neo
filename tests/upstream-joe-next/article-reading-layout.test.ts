@@ -33,6 +33,21 @@ describe("article reading layout", () => {
     assert.ok(articleBlock.includes("padding: 15px 0 30px;"));
   });
 
+  it("omits optional author UI when an article owner is unavailable", () => {
+    const body = readFileSync("src/components/post/ArticleBody.astro", "utf8");
+    const hero = readFileSync("src/components/post/PostHero.astro", "utf8");
+    const copyright = readFileSync("src/components/post/PostCopyright.astro", "utf8");
+    assert.ok(body.includes('th:if="${author != null}"'));
+    assert.ok(hero.includes('class="joe_post_hero__byline" th:if="${author != null}"'));
+    assert.ok(copyright.includes('class="item" th:if="${post.owner != null}"'));
+  });
+
+  it("hides related posts when both matching and filler lists are empty", () => {
+    const related = readFileSync("src/components/post/RelatedPosts.astro", "utf8");
+    assert.ok(related.includes('th:unless="${#lists.isEmpty(relatedPosts) and #lists.isEmpty(fillerPosts)}"'));
+    assert.ok(related.includes('th:if="${theme.config.post.related_cards}"'));
+  });
+
   it("keeps article content constrained by the configured reading width", () => {
     const styles = readFileSync("src/styles/content/article.css", "utf8");
     assert.match(styles, /\.joe_detail__article\s*\{[\s\S]*?max-width: var\(--reading-width, none\)/);
