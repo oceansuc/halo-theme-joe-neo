@@ -57,7 +57,9 @@ export function initCategoryTabs(): void {
       let data = cache.get(href);
       if (!data) {
         try {
-          const doc = new DOMParser().parseFromString(await (await fetch(href)).text(), "text/html");
+          const response = await fetch(href);
+          if (!response.ok) throw new Error(`HTTP ${response.status} while loading category articles`);
+          const doc = new DOMParser().parseFromString(await response.text(), "text/html");
           const items = [...doc.querySelectorAll(`.joe_archive__list ${ITEM}, [data-joe-post-list] ${ITEM}`)];
           data = { items, total: Number(button.dataset.count) || items.length };
           cache.set(href, data);
