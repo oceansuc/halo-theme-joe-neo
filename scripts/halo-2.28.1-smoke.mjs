@@ -861,7 +861,7 @@ for (const viewport of [
   }));
   const verticalSpacing = await page.evaluate(() => {
     const header = document.querySelector(".joe_header");
-    const content = document.querySelector("#Joe > .joe_container.page-index");
+    const content = document.querySelector("#swup > .joe_container.joe_main_container.page-index");
     if (!header || !content) return null;
     return {
       headerBottom: Math.round(header.getBoundingClientRect().bottom),
