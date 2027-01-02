@@ -260,6 +260,7 @@ console.log("Theme setting changed and saved: appearance.content_width =", chang
 // Exercise the actual Halo 2.28.1 console form (not only its JSON-config API).
 // The page is opened in a fresh authenticated browser context; after each submit,
 // the persisted server config and a newly loaded public page are checked.
+await mkdir(screenshotDir, { recursive: true });
 const settingsBrowser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 try {
   const settingsContext = await settingsBrowser.newContext({
