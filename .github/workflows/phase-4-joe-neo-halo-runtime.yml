@@ -30,6 +30,7 @@ permissions:
 jobs:
   halo-runtime:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
         with:
@@ -76,7 +77,10 @@ jobs:
           docker pull halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36
           docker run -d --name halo-joe-neo -p 8090:8090 -e SPRING_THYMELEAF_CACHE=true -e JVM_OPTS="-Xmx1g -Xms256m" halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36 --halo.security.basic-auth.disabled=false
       - name: Run Joe Neo Halo regression
+        timeout-minutes: 25
         env:
+          DEBUG: pw:api
+          NODE_OPTIONS: --trace-uncaught
           HALO_URL: http://127.0.0.1:8090
           THEME_NAME: theme-joe-neo
           THEME_ZIP: artifacts/halo-2.28.1/packages/theme-joe-neo.zip
