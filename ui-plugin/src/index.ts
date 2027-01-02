@@ -12,7 +12,7 @@ export default definePlugin({
     {
       parentName: "ThemeRoot",
       route: {
-        path: "/joe-neo-studio",
+        path: "joe-neo-studio",
         name: "JoeNeoStudio",
         component: ThemeStudio,
         meta: {
