@@ -3,6 +3,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
+const runtimeStartedAt = Date.now();
+let runtimeStage = "process startup";
+const originalConsoleLog = console.log.bind(console);
+console.log = (...args) => originalConsoleLog(new Date().toISOString(), "+" + Math.round((Date.now() - runtimeStartedAt) / 1000) + "s", ...args);
+const markStage = (stage) => { runtimeStage = stage; console.log("RUNTIME_STAGE", stage); };
+const heartbeat = setInterval(() => console.log("RUNTIME_HEARTBEAT", JSON.stringify({ stage: runtimeStage, elapsedSeconds: Math.round((Date.now() - runtimeStartedAt) / 1000) })), 60000);
+const watchdog = setTimeout(() => { console.error("RUNTIME_WATCHDOG_TIMEOUT", JSON.stringify({ stage: runtimeStage, elapsedSeconds: Math.round((Date.now() - runtimeStartedAt) / 1000) })); process.exit(124); }, 22 * 60 * 1000);
 const baseUrl = (process.env.HALO_URL ?? "http://127.0.0.1:8090").replace(/\/$/, "");
 const admin = process.env.HALO_ADMIN_USER ?? "joe-neo-ci";
 const password = process.env.HALO_ADMIN_PASSWORD ?? "JoeNeoCI123!";
@@ -140,6 +147,7 @@ const waitForHalo = async () => {
   throw new Error(`Halo 2.28.1 did not become ready: ${lastError}`);
 };
 
+markStage("Halo readiness and initial setup");
 console.log("Waiting for isolated Halo 2.28.1 setup endpoint...");
 const readinessStatus = await waitForHalo();
 console.log("Halo is ready; setup page HTTP status:", readinessStatus);
@@ -164,6 +172,7 @@ if (readinessStatus === 200) {
   );
 }
 
+markStage("install and activate Joe Neo theme");
 const zip = await readFile(zipPath);
 const form = new FormData();
 form.append("file", new Blob([zip], { type: "application/zip" }), path.basename(zipPath));
@@ -257,6 +266,7 @@ assert.deepEqual(changedThemeConfigReadback.data, changedThemeConfig, "Changed t
 
 console.log("Theme setting changed and saved: appearance.content_width =", changedContentWidth);
 
+markStage("Halo admin settings UI save and reload regression");
 // Exercise the actual Halo 2.28.1 console form (not only its JSON-config API).
 // The page is opened in a fresh authenticated browser context; after each submit,
 // the persisted server config and a newly loaded public page are checked.
@@ -394,6 +404,7 @@ if (process.env.SETTINGS_ONLY === "true") {
 }
 
 
+markStage("install and enable pinned Halo plugins");
 // Plugin versions are pinned and their JAR checksums are verified by the workflow.
 await installPlugin("PluginLinks", "plugin-links-2.6.0.jar", "2.6.0");
 await installPlugin("PluginMoments", "plugin-moments-1.20.1.jar", "1.20.1");
@@ -505,6 +516,7 @@ const tag = {
   metadata: { name: "joe-neo-ci-tag" },
   spec: { displayName: "Joe Neo CI Tag", slug: "joe-neo-ci-tag", description: "Halo integration fixture.", color: "#336699" },
 };
+markStage("create content, taxonomy, and plugin fixtures");
 await createExtension("categories", category);
 await createExtension("tags", tag);
 console.log("Created taxonomy fixtures:", category.metadata.name, tag.metadata.name);
@@ -542,6 +554,7 @@ const ownerlessListed = await adminRequest("/posts?page=0&size=30&keyword=" + en
 const ownerlessResource = (ownerlessListed.data?.items ?? []).map((item) => item.post).find((item) => item?.metadata?.name === "joe-neo-ownerless-post");
 assert.ok(ownerlessResource, "Halo did not return the ownerless boundary post");
 assert.equal(ownerlessResource.spec?.owner, "joe-neo-missing-author", "Halo did not preserve the unresolved owner reference for the missing-author boundary post");
+markStage("missing author and empty related-content boundary regression");
 const boundaryBrowser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 const boundaryPage = await boundaryBrowser.newPage({ viewport: { width: 1440, height: 1000 } });
 await boundaryPage.goto(baseUrl + ownerlessPostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
@@ -677,6 +690,7 @@ for (const item of [
 }
 
 await mkdir(screenshotDir, { recursive: true });
+markStage("public page route and template regression");
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [];
@@ -941,5 +955,11 @@ const desktopArticleMedia = await page.locator(".joe_detail__article").evaluate(
 assert.equal(desktopArticleMedia.iframe.minWidth, "700px", "Desktop article iframe should retain the 700px minimum width");
 assert.equal(desktopArticleMedia.video.minWidth, "700px", "Desktop article video should retain the 700px minimum width");
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-desktop.png"), fullPage: true });
+markStage("article reading UX, code, media, sharing, and mobile regression");
 const progressBar = page.locator(".joe_progress_bar");
 await progressBar.waitFor({ state: "attached", timeout: 10_000 });
+console.log("Article progress indicator is attached; final browser cleanup starting.");
+await browser.close();
+clearInterval(heartbeat);
+clearTimeout(watchdog);
+console.log("RUNTIME_COMPLETE", JSON.stringify({ elapsedSeconds: Math.round((Date.now() - runtimeStartedAt) / 1000) }));
