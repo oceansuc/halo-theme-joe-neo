@@ -671,10 +671,13 @@ await page.locator(".joe_detail__article #post-inner").evaluate((root) => {
   mermaid.dataset.joeArticleDiagramFixture = "true";
   mermaid.textContent = "graph LR";
   const lead = document.createElement("p");
+  lead.dataset.joeMediaLead = "true";
   lead.textContent = "媒体嵌入前的正文段落，用于核对段落与 iframe 之间的真实阅读节奏。";
   const betweenEmbeds = document.createElement("p");
+  betweenEmbeds.dataset.joeMediaBetween = "true";
   betweenEmbeds.textContent = "iframe 之后继续一段正文，再进入视频媒体，避免把连续媒体误当成真实文章结构。";
   const beforeDiagram = document.createElement("p");
+  beforeDiagram.dataset.joeMediaBeforeDiagram = "true";
   beforeDiagram.textContent = "视频之后的说明文字与下方 Mermaid 图表应保持一致的段落间距。";
   root.append(lead, iframe, betweenEmbeds, video, beforeDiagram, mermaid);
 });
@@ -806,6 +809,23 @@ assert.equal(mobileArticleMedia.video.minWidth, "0px", "Mobile article video mus
 assert.ok(mobileArticleMedia.iframe.width <= mobileArticleMedia.articleWidth + 1, "Mobile iframe exceeds the article width: " + JSON.stringify(mobileArticleMedia));
 assert.ok(mobileArticleMedia.video.width <= mobileArticleMedia.articleWidth + 1, "Mobile video exceeds the article width: " + JSON.stringify(mobileArticleMedia));
 assert.ok(mobileArticleMedia.articleScrollWidth <= mobileArticleMedia.articleClientWidth + 1, "Embedded media causes article horizontal overflow: " + JSON.stringify(mobileArticleMedia));
+const mediaVerticalLayout = await page.locator(".joe_detail__article").evaluate((article) => {
+  const selectors = [
+    '[data-joe-media-lead="true"]',
+    '[data-joe-article-embed-fixture="iframe"]',
+    '[data-joe-media-between="true"]',
+    '[data-joe-article-embed-fixture="video"]',
+    '[data-joe-media-before-diagram="true"]',
+    '[data-joe-article-diagram-fixture="true"]',
+  ];
+  const entries = selectors.map((selector) => {
+    const element = article.querySelector(selector);
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return { selector, top: Math.round(rect.top), bottom: Math.round(rect.bottom), height: Math.round(rect.height), marginTop: style.marginTop, marginBottom: style.marginBottom, minHeight: style.minHeight };
+  });
+  return { entries, iframeMinHeight: getComputedStyle(article.querySelector('[data-joe-article-embed-fixture="iframe"]')).minHeight, articleHeight: Math.round(article.getBoundingClientRect().height) };
+});
 const mobileTableLayout = await page.locator(".joe_detail__article table").evaluate((table) => ({ scrollWidth: table.scrollWidth, clientWidth: table.clientWidth, overflowX: getComputedStyle(table).overflowX }));
 assert.equal(mobileTableLayout.overflowX, "auto", "Article table should expose horizontal scrolling on mobile");
 assert.ok(mobileTableLayout.scrollWidth > mobileTableLayout.clientWidth, "Wide article table fixture should require horizontal scrolling");
@@ -946,7 +966,7 @@ const mobileArticleShell = await page.evaluate(() => ({
 assert.ok(mobileArticleShell.document <= mobileArticleShell.viewport + 1, "Mobile article page should not overflow horizontally");
 assert.equal(mobileArticleShell.tocDisplay, "none", "Desktop table of contents should be hidden on mobile");
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, mobileActionOverlap, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true, articleShell, mobileArticleShell };
+const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, mediaVerticalLayout, longTitleLayout, mobileTableLayout, mobileDocumentWidth, mobileActionOverlap, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true, articleShell, mobileArticleShell };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 await page.goto(baseUrl + sparsePostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
