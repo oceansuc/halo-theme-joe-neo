@@ -375,16 +375,18 @@ try {
   await settingsBrowser.close();
 }
 
-// Restore the original config after the real admin-form test so subsequent runtime
-// fixtures start from the same deterministic baseline.
+// The settings-only job must restore the exact original config. The full runtime
+// job must restore its prepared fixture config so later page checks retain the
+// non-default content width and article interaction settings.
+const postAdminRestoreConfig = process.env.SETTINGS_ONLY === "true" ? configBeforeSave : changedThemeConfig;
 await adminRequest(themeBase + "/json-config", {
   method: "PUT",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(configBeforeSave),
+  body: JSON.stringify(postAdminRestoreConfig),
 });
 const adminRestoredThemeConfig = await adminRequest(themeBase + "/json-config");
-assert.deepEqual(adminRestoredThemeConfig.data, configBeforeSave, "Theme config was not restored after admin UI regression");
-console.log("Restored original theme config after admin UI regression");
+assert.deepEqual(adminRestoredThemeConfig.data, postAdminRestoreConfig, "Theme config was not restored to the expected runtime baseline after admin UI regression");
+console.log("Restored expected theme config after admin UI regression");
 
 if (process.env.SETTINGS_ONLY === "true") {
   console.log("Settings-only runtime completed; skipping frontend/plugin regression by request.");
