@@ -40,6 +40,15 @@ describe("appearance settings propagation contract", () => {
     assert.equal(invalid.lightTimeScope, "5:00~19:00");
   });
 
+  it("applies the injected saved mode before the first paint", () => {
+    const source = readFileSync("src/components/head/ConfigScript.astro", "utf8");
+    assert.match(source, /var cfg = window\.__JOE_CONFIG__\.raw/);
+    assert.match(source, /var mode = cfg\.themeMode/);
+    assert.match(source, /cfg\.lightTimeScope/);
+    assert.match(source, /root\.setAttribute\("data-mode", mode\)/);
+    assert.match(source, /root\.setAttribute\("data-color-scheme", mode\)/);
+  });
+
   it("keeps the legacy general color mode as a fallback when appearance is unset", () => {
     assert.match(
       SERVER_CONFIG_FIELDS.themeMode,
