@@ -834,6 +834,30 @@ for (const route of routes) {
   console.log("Rendered", route.name, route.path, status);
 }
 
+// Capture the homepage at desktop, tablet and phone widths and guard against
+// horizontal overflow. These screenshots complement (not replace) visual review.
+for (const viewport of [
+  { name: "home-tablet", width: 820, height: 1180 },
+  { name: "home-mobile", width: 390, height: 844 },
+]) {
+  await page.setViewportSize({ width: viewport.width, height: viewport.height });
+  await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  assert.ok(
+    dimensions.document <= viewport.width + 1 && dimensions.body <= viewport.width + 1,
+    `Homepage overflows horizontally at ${viewport.width}px: ${JSON.stringify(dimensions)}`,
+  );
+  if (viewport.width <= 992) {
+    assert.equal(await page.locator(".joe_aside:visible").count(), 0, "Homepage sidebar should be hidden at tablet/mobile widths");
+  }
+  await page.screenshot({ path: path.join(screenshotDir, viewport.name + ".png"), fullPage: true });
+  console.log("Captured responsive homepage", viewport.name, dimensions);
+}
+
 // Exercise article embeds inside Halo's actual #post-inner content wrapper.
 await page.setViewportSize({ width: 1440, height: 1000 });
 await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
