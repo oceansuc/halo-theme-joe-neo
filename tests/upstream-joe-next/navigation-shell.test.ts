@@ -52,7 +52,8 @@ describe("global navigation shell", () => {
     const smoke = read("scripts/halo-2.28.1-smoke.mjs");
     assert.match(smoke, /getByRole\("combobox", \{ name: "颜色模式" \}\)/);
     assert.match(smoke, /selectedOptions = await optionList\.evaluateAll/);
-    assert.match(smoke, /ariaSelected === "true"/);\n    assert.match(smoke, /saveThroughAdmin\("dark"/);
+    assert.match(smoke, /ariaSelected === "true"/);
+    assert.match(smoke, /saveThroughAdmin\("dark"/);
     assert.match(smoke, /saveThroughAdmin\("auto"/);
     assert.match(smoke, /saveThroughAdmin\("user"/);
     assert.match(smoke, /SETTINGS_ONLY/);
