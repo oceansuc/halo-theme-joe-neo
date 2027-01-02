@@ -514,3 +514,161 @@
     }
   }
 }
+
+
+/* Joe Neo editorial homepage: clearer section rhythm and a more deliberate article-list surface. */
+.joe_index {
+  border: 1px solid var(--border-lighter);
+  border-radius: var(--radius-wrap);
+  box-shadow: var(--shadow);
+}
+
+.joe_index__article {
+  padding: 0 20px 8px;
+}
+
+.joe_index__title {
+  min-height: 58px;
+  border-bottom-color: var(--border-light);
+}
+
+.joe_index__title-title {
+  height: 58px;
+  line-height: 58px;
+  gap: 22px;
+
+  .item {
+    margin-right: 0;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+
+    &.active::after {
+      bottom: 9px;
+      width: 22px;
+      height: 3px;
+    }
+  }
+}
+
+.joe_index__list {
+  padding: 2px 0 4px;
+}
+
+.joe_index .joe_list__item {
+  padding: 19px 12px;
+  border-bottom: 1px solid var(--border-lighter);
+  border-radius: 10px;
+  background: transparent;
+  transition:
+    background var(--dur-base) var(--ease-out),
+    padding var(--dur-base) var(--ease-out);
+
+  &:last-child {
+    border-bottom-color: transparent;
+  }
+
+  &:hover {
+    padding-right: 16px;
+    padding-left: 16px;
+    background: color-mix(in srgb, var(--theme) 4%, var(--bg-page));
+  }
+
+  &::before {
+    top: 50%;
+    left: 0;
+    height: 28px;
+    transform: translateY(-50%) scaleY(0);
+  }
+
+  &:hover::before {
+    transform: translateY(-50%) scaleY(1);
+  }
+
+  &.default .thumbnail {
+    width: 196px;
+    height: 132px;
+    margin-right: 19px;
+    border-radius: 9px;
+
+    img {
+      border-radius: 9px;
+    }
+  }
+
+  .information .title {
+    margin-bottom: 8px;
+    font-size: 18px;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+  }
+
+  .information .abstract {
+    line-height: 1.75;
+  }
+
+  .meta {
+    padding-top: 10px;
+    font-size: 12px;
+
+    .items li + li {
+      margin-left: 12px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .joe_index__article {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .joe_index__title,
+  .joe_index__title-title {
+    min-height: 52px;
+    height: 52px;
+    line-height: 52px;
+  }
+
+  .joe_index .joe_list__item {
+    padding: 14px 4px;
+
+    &:hover {
+      padding-right: 4px;
+      padding-left: 4px;
+    }
+
+    &.default .thumbnail {
+      width: 116px;
+      height: 82px;
+      margin-right: 12px;
+      border-radius: 7px;
+
+      img {
+        border-radius: 7px;
+      }
+    }
+
+    .information .title {
+      margin-bottom: 3px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .meta {
+      padding-top: 7px;
+      font-size: 11px;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .joe_index {
+    border-right: 0;
+    border-left: 0;
+  }
+
+  .joe_index__article {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}
