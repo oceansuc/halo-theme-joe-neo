@@ -871,8 +871,48 @@ for (const viewport of [
   });
   assert.ok(verticalSpacing && verticalSpacing.gap >= 0 && verticalSpacing.gap <= 48,
     "Homepage has excessive vertical whitespace below the header: " + JSON.stringify(verticalSpacing));
-  assert.equal(await page.locator(".joe_index__hot-list.hotlist .item").count(), 4,
+  const featuredLayout = await page.locator(".joe_index__hot-list.hotlist").evaluate((list) => {
+    const listRect = list.getBoundingClientRect();
+    const listStyle = getComputedStyle(list);
+    const cards = [...list.querySelectorAll(":scope > .item")].map((card) => {
+      const rect = card.getBoundingClientRect();
+      const style = getComputedStyle(card);
+      const image = card.querySelector("img");
+      const imageRect = image?.getBoundingClientRect();
+      return {
+        title: card.querySelector(".title")?.textContent?.trim() ?? "",
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+        display: style.display,
+        visibility: style.visibility,
+        opacity: Number(style.opacity),
+        imageWidth: Math.round(imageRect?.width ?? 0),
+        imageHeight: Math.round(imageRect?.height ?? 0),
+        insideList: rect.left >= listRect.left - 1 && rect.right <= listRect.right + 1 &&
+          rect.top >= listRect.top - 1 && rect.bottom <= listRect.bottom + 1,
+      };
+    });
+    return {
+      display: listStyle.display,
+      columns: listStyle.gridTemplateColumns,
+      height: Math.round(listRect.height),
+      clientHeight: list.clientHeight,
+      scrollHeight: list.scrollHeight,
+      cards,
+    };
+  });
+  assert.equal(featuredLayout.cards.length, 4,
     "Homepage should render all four featured fixture cards");
+  assert.ok(featuredLayout.cards.every((card) =>
+    card.width > 0 && card.height > 0 && card.display !== "none" &&
+    card.visibility === "visible" && card.opacity > 0 &&
+    card.imageWidth > 0 && card.imageHeight > 0 && card.insideList
+  ), "Every featured card must be visibly laid out inside the featured list: " + JSON.stringify(featuredLayout));
+  assert.ok(featuredLayout.scrollHeight <= featuredLayout.clientHeight + 1,
+    "Featured list is clipping vertically overflowing cards: " + JSON.stringify(featuredLayout));
+  console.log("Featured card visibility and layout", viewport.width, JSON.stringify(featuredLayout));
   assert.ok(
     dimensions.document <= viewport.width + 1 && dimensions.body <= viewport.width + 1,
     `Homepage overflows horizontally at ${viewport.width}px: ${JSON.stringify(dimensions)}`,
