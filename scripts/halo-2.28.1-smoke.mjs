@@ -284,9 +284,13 @@ try {
     const option = settingsPage.locator('[role="option"]').filter({ hasText: optionLabels[mode] }).first();
     await option.waitFor({ state: "visible", timeout: 10_000 });
     await option.click();
+    const expectedLabel = mode === "dark" ? /深色|暗黑/ : mode === "auto" ? /自动/ : /访客切换|用户模式/;
     await settingsPage.waitForFunction(
-      (expected) => document.querySelector('input[role="combobox"][aria-label="颜色模式"]')?.parentElement?.innerText?.includes(expected),
-      mode === "dark" ? "深色" : mode === "auto" ? "自动" : "访客切换",
+      ({ expected }) => {
+        const field = document.querySelector('input[role="combobox"][aria-label="颜色模式"]');
+        return Boolean(field && expected.test(field.value));
+      },
+      { expected: expectedLabel },
       { timeout: 5_000 },
     );
     if (mode === "auto") {
