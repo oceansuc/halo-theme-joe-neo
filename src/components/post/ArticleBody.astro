@@ -61,6 +61,7 @@ const ARTICLE_CLASS = [
     >
       <div class="joe_detail__count-information">
         <img
+          th:if="${author != null}"
           width="35"
           height="35"
           class="avatar"
@@ -71,7 +72,7 @@ const ARTICLE_CLASS = [
           data-fallback="avatar"
         />
         <div class="meta">
-          <div class="author">
+          <div class="author" th:if="${author != null}">
             <a
               class="link"
               rel="author"
