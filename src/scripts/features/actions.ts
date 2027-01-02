@@ -63,8 +63,10 @@ function initFooterAvoidance(): void {
     // This keeps controls available over whitespace while preventing them from covering reading content.
     const dock = actions.getBoundingClientRect();
     let textOverlap = false;
-    const article = $(".joe_detail__article");
+    const article = $(".joe_detail-wrapper") || $(".joe_detail__article");
     if (article && dock.width > 0 && dock.height > 0) {
+      // Include the full reading wrapper (article, operation row and copyright),
+      // not only #post-inner: the fixed dock can otherwise cover copyright text.
       const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT, {
         acceptNode: (node) => node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
       });
@@ -81,6 +83,18 @@ function initFooterAvoidance(): void {
           }
         }
         if (textOverlap) break;
+      }
+      if (!textOverlap) {
+        const blocks = article.querySelectorAll("img, iframe, video, pre, table, .mermaid, svg");
+        for (const block of Array.from(blocks)) {
+          const rect = block.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0 &&
+              rect.left < dock.right && rect.right > dock.left &&
+              rect.top < dock.bottom && rect.bottom > dock.top) {
+            textOverlap = true;
+            break;
+          }
+        }
       }
     }
     actions.classList.toggle("joe_action--content-overlap", textOverlap);
