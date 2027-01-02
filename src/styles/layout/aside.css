@@ -1177,3 +1177,20 @@ html[data-mode="dark"] .motto_day_words {
     margin-top: 15px;
   }
 }
+
+
+/* Homepage desktop balance: keep the sidebar visually secondary without
+   forcing a fixed pixel width on every supported content canvas. */
+@media (min-width: 993px) {
+  .page-index .joe_aside {
+    --aside-width: clamp(250px, 23%, 300px);
+    margin-left: 20px;
+  }
+}
+
+@media (min-width: 993px) and (max-width: 1199px) {
+  .page-index .joe_aside {
+    --aside-width: 250px;
+    margin-left: 16px;
+  }
+}
