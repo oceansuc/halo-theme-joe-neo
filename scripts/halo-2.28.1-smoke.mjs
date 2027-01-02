@@ -268,7 +268,7 @@ try {
   });
   const settingsPage = await settingsContext.newPage();
   settingsPage.setDefaultTimeout(15_000);
-  const settingsUrl = baseUrl + "/console/themes/appearance?theme=" + encodeURIComponent(themeName);
+  const settingsUrl = baseUrl + "/console/theme/settings/appearance?theme=" + encodeURIComponent(themeName);
   await settingsPage.goto(settingsUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
   await settingsPage.locator("#color_mode").waitFor({ state: "visible" });
   assert.equal(await settingsPage.locator("#color_mode").count(), 1, "Halo admin appearance form did not expose color_mode");
