@@ -306,7 +306,7 @@ await waitForApi("/apis/moment.halo.run/v1alpha1/moments?page=0&size=1");
 await waitForApi("/apis/core.halo.run/v1alpha1/photogroups?page=0&size=1");
 
 // Halo console list endpoints wrap resources in post/page fields.
-const createContent = async ({ kind, name, title, slug, text, template, categories, tags, contentHtml }) => {
+const createContent = async ({ kind, name, title, slug, text, template, categories, tags, contentHtml, owner = admin }) => {
   const isPost = kind === "Post";
   const collection = isPost ? "posts" : "singlepages";
   const resource = {
@@ -324,7 +324,7 @@ const createContent = async ({ kind, name, title, slug, text, template, categori
       slug,
       title,
       visible: "PUBLIC",
-      owner: admin,
+      owner,
       ...(categories?.length ? { categories } : {}),
       ...(tags?.length ? { tags } : {}),
       ...(template ? { template } : {}),
@@ -370,6 +370,44 @@ const tag = {
 await createExtension("categories", category);
 await createExtension("tags", tag);
 console.log("Created taxonomy fixtures:", category.metadata.name, tag.metadata.name);
+
+// Run the true empty-content boundary before creating any other posts: this leaves the
+// published post finder with exactly one post, so both relatedList and fillerPosts are empty.
+const ownerlessPostPath = await createContent({
+  kind: "Post",
+  name: "joe-neo-ownerless-post",
+  title: "Joe Neo Ownerless Article Fixture",
+  slug: "joe-neo-ownerless-post",
+  text: "Runtime boundary fixture with no owner and no related posts.",
+  owner: null,
+});
+const ownerlessListed = await adminRequest("/posts?page=0&size=30&keyword=" + encodeURIComponent("Joe Neo Ownerless Article Fixture"));
+const ownerlessResource = (ownerlessListed.data?.items ?? []).map((item) => item.post).find((item) => item?.metadata?.name === "joe-neo-ownerless-post");
+assert.ok(ownerlessResource, "Halo did not return the ownerless boundary post");
+assert.equal(ownerlessResource.spec?.owner ?? null, null, "Halo did not persist a null owner for the ownerless boundary post");
+const boundaryBrowser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const boundaryPage = await boundaryBrowser.newPage({ viewport: { width: 1440, height: 1000 } });
+await boundaryPage.goto(baseUrl + ownerlessPostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
+await boundaryPage.locator(".joe_detail__title").waitFor({ state: "visible", timeout: 15_000 });
+await boundaryPage.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+const ownerlessBoundary = await boundaryPage.evaluate(() => ({
+  title: document.querySelector(".joe_detail__title")?.textContent?.trim() ?? null,
+  authorCount: document.querySelectorAll(".joe_detail__count .author").length,
+  avatarCount: document.querySelectorAll(".joe_detail__count .avatar").length,
+  copyrightAuthorRows: [...document.querySelectorAll(".joe_detail__copyright .item")].filter((item) => item.textContent?.includes("版权归属")).length,
+  copyrightPresent: Boolean(document.querySelector(".joe_detail__copyright")),
+  relatedSectionCount: document.querySelectorAll(".joe_related").length,
+  relatedCardCount: document.querySelectorAll(".joe_related__list > li").length,
+}));
+assert.equal(ownerlessBoundary.authorCount, 0, "Ownerless article must not render author metadata");
+assert.equal(ownerlessBoundary.avatarCount, 0, "Ownerless article must not render an author avatar");
+assert.equal(ownerlessBoundary.copyrightAuthorRows, 0, "Ownerless article must not render a copyright owner row");
+assert.equal(ownerlessBoundary.copyrightPresent, true, "Ownerless article must retain the non-author copyright information");
+assert.equal(ownerlessBoundary.relatedSectionCount, 0, "Article with no related or filler posts must not render the related section");
+assert.equal(ownerlessBoundary.relatedCardCount, 0, "Article with no related or filler posts must not render related cards");
+await boundaryPage.screenshot({ path: path.join(screenshotDir, "article-ownerless-no-related.png"), fullPage: true });
+await boundaryBrowser.close();
+console.log("Ownerless and no-related article runtime boundary regression passed:", JSON.stringify(ownerlessBoundary));
 
 const postPath = await createContent({
   kind: "Post",
@@ -1110,6 +1148,7 @@ const report = {
   activated: active.data?.metadata?.name,
   themeSettingLoaded: Boolean(setting.data),
   testContent: { postPath, pagePath, customPages },
+  articleBoundaryRegression: { ownerlessPostPath, ...ownerlessBoundary },
   pluginTemplateMode: expectPluginFragmentLayout ? "plugin-jar-fallback" : "joe-next-theme-overrides-plus-photo-detail-fallback",
   themeSettingChange: { key: "appearance.content_width", changedValue: changedContentWidth, restored: true },
   rssFixture: enableRssFixture ? { feedUrl: rssFeedUrl, refresh: rssRefreshReport, publicFeedAndFriendsPage: "asserted" } : null,
