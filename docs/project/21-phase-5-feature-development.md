@@ -367,3 +367,29 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 
 #### 本轮结论与下一步
 本次仅完成仓库基线和参考入口核对，尚未采集 Joe6/Neo 同条件成对截图，也尚未完成 Neo 全量设置字段映射；因此不能声称已完成视觉基线或设置管理重设计。下一项实质工作是建立可复现的 Joe6 与 Neo 对照环境并采集关键页面截图，同时完成 settings/annotation settings 全量字段清单。完成证据后再确定首批视觉重做模块。
+
+
+#### 设置字段盘点快照（2027-01-02）
+
+已直接读取当前分支完整 `settings.yaml` 与 `annotation-setting.yaml`，按实际 FormKit 声明计数；这是 Neo 当前值，与 Joe6 参考清单分开记录：
+
+| Neo 设置组 | FormKit 字段数 |
+|---|---:|
+| appearance | 9 |
+| navbar | 25 |
+| effects | 20 |
+| home | 57 |
+| blogger | 26 |
+| aside | 49 |
+| post | 44 |
+| share | 9 |
+| about | 47 |
+| aboutdesign | 37 |
+| pages | 30 |
+| seo | 7 |
+| footer | 32 |
+| **合计** | **392** |
+
+- `annotation-setting.yaml` 当前有 5 份 AnnotationSetting 文档、17 个 FormKit 字段；其中包括菜单图标、独立页面、文章和链接/链接分组元数据设置。
+- Joe6 `settings.yaml` 参考基线为 23 组、289 个 FormKit 字段。两边字段结构与分组并不一一对应；不得把 Joe6 旧字段直接复制为 Neo 迁移要求，也不能仅比较字段总数判断完整度。
+- 以上是静态 schema 数量快照，不代表字段已逐项映射、后台体验已验收或每个字段都在运行时被正确消费。下一步需为 392 + 17 个字段建立字段 ID、依赖条件、默认值、运行时消费点、风险和改版建议的映射表，并检查重复/废弃/未消费字段。
