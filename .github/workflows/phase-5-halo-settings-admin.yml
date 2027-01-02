@@ -72,3 +72,5 @@ jobs:
           path: artifacts/halo-settings-admin/**
           if-no-files-found: ignore
           retention-days: 30
+
+# Keep the isolated admin form regression independently triggerable.
