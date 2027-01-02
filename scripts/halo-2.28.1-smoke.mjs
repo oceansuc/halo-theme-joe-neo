@@ -860,7 +860,7 @@ assert.ok(mobileCodeLayout.scroller.maxScrollLeft > 0 && mobileCodeLayout.scroll
 assert.equal(mobileCodeLayout.languageOverlapsCode, false, "Mobile Shiki language label overlaps the code text: " + JSON.stringify(mobileCodeLayout));
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-code-mobile-right.png"), fullPage: true });
 await page.locator("shiki-code").first().evaluate((host) => {
-  const visit = (root) => { for (const element of root.querySelectorAll("*")) { if (element.tagName === "PRE" && element.scrollWidth > element.clientWidth) element.scrollLeft = 0; if (element.shadowRoot) visit(element.shadowRoot); } };
+  const visit = (root) => { for (const element of root.querySelectorAll("*")) { if (element.scrollWidth > element.clientWidth) element.scrollLeft = 0; if (element.shadowRoot) visit(element.shadowRoot); } };
   if (host.shadowRoot) visit(host.shadowRoot);
 });
 const mobileArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
