@@ -13,15 +13,23 @@ export interface UpvoteTarget {
 
 const storageKey = (plural: string) => `joe-neo:liked:${plural}`;
 
+// 同一内容从正文与悬浮栏等多个入口触发时，只允许一个请求在途。
+const pendingUpvotes = new Set<string>();
+
 export function hasUpvoted({ plural, name }: UpvoteTarget): boolean {
   return (getWithExpiry<string[]>(storageKey(plural)) ?? []).includes(name);
 }
 
 export async function upvote(target: UpvoteTarget): Promise<boolean> {
+  const key = storageKey(target.plural);
+  const requestKey = `${key}:${target.name}`;
+  if (pendingUpvotes.has(requestKey)) return false;
   if (hasUpvoted(target)) {
     notify.info("您已经点过赞了");
     return false;
   }
+
+  pendingUpvotes.add(requestKey);
   try {
     const res = await fetch("/apis/api.halo.run/v1alpha1/trackers/upvote", {
       method: "POST",
@@ -29,17 +37,18 @@ export async function upvote(target: UpvoteTarget): Promise<boolean> {
       body: JSON.stringify(target),
     });
     if (!res.ok) throw new Error(String(res.status));
+    setWithExpiry(
+      key,
+      [...(getWithExpiry<string[]>(key) ?? []), target.name],
+      60 * 24 * 365,
+    );
+    return true;
   } catch {
     notify.error("点赞失败，请稍后再试");
     return false;
+  } finally {
+    pendingUpvotes.delete(requestKey);
   }
-  const key = storageKey(target.plural);
-  setWithExpiry(
-    key,
-    [...(getWithExpiry<string[]>(key) ?? []), target.name],
-    60 * 24 * 365,
-  );
-  return true;
 }
 
 /**
