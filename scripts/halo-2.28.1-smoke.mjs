@@ -762,7 +762,50 @@ assert.ok(mobileDonateLayout.left >= 0 && mobileDonateLayout.right <= mobileDona
 await page.keyboard.press("Escape");
 await page.waitForFunction(() => document.querySelector(".joe_detail__operate .joe_donate")?.classList.contains("is-open") !== true);
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true };
+const articleShell = await page.evaluate(() => {
+  const style = (selector) => {
+    const element = document.querySelector(selector);
+    if (!element) return null;
+    const css = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return { present: true, width: Math.round(rect.width), height: Math.round(rect.height), fontSize: css.fontSize, fontWeight: css.fontWeight, marginBottom: css.marginBottom, padding: css.padding, lineHeight: css.lineHeight, display: css.display };
+  };
+  return {
+    title: style(".joe_detail__title"),
+    author: style(".joe_detail__count .author"),
+    avatar: style(".joe_detail__count .avatar"),
+    article: style(".joe_detail__article"),
+    toc: style(".toc-container"),
+    operate: style(".joe_detail__operate"),
+    copyright: style(".joe_detail__copyright"),
+    navigation: { count: document.querySelectorAll(".joe_post__pagination-item").length, empty: document.querySelectorAll(".joe_post__pagination-item.is-empty").length },
+    related: { visible: !!document.querySelector(".joe_related") && getComputedStyle(document.querySelector(".joe_related")).display !== "none", cards: document.querySelectorAll(".joe_related__list > li").length },
+    overflow: { document: document.documentElement.scrollWidth, viewport: window.innerWidth },
+  };
+});
+assert.equal(articleShell.title?.fontSize, "28px", "Classic article title font size should match the Joe6 baseline");
+assert.equal(articleShell.title?.marginBottom, "30px", "Classic article title bottom spacing should match Joe6");
+assert.ok(articleShell.author?.present, "Article author metadata should be visible");
+assert.ok(articleShell.article?.padding.startsWith("15px"), "Article body should retain Joe6 top padding");
+assert.ok(articleShell.operate?.present, "Article operation bar should render");
+assert.ok(articleShell.copyright?.present, "Article copyright block should render");
+assert.equal(articleShell.navigation.count, 2, "Article should render both navigation positions");
+assert.ok(articleShell.related.visible && articleShell.related.cards > 0, "Related article cards should render when candidates exist");
+assert.ok(articleShell.overflow.document <= articleShell.overflow.viewport + 1, "Desktop article page should not overflow horizontally");
+await page.screenshot({ path: path.join(screenshotDir, "article-reading-desktop.png"), fullPage: true });
+await page.setViewportSize({ width: 390, height: 844 });
+await page.screenshot({ path: path.join(screenshotDir, "article-reading-mobile.png"), fullPage: true });
+const mobileArticleShell = await page.evaluate(() => ({
+  viewport: window.innerWidth,
+  document: document.documentElement.scrollWidth,
+  navigationColumns: getComputedStyle(document.querySelector(".joe_post__pagination")).gridTemplateColumns,
+  relatedCards: document.querySelectorAll(".joe_related__list > li").length,
+  tocDisplay: document.querySelector(".toc-container") ? getComputedStyle(document.querySelector(".toc-container")).display : "missing",
+}));
+assert.ok(mobileArticleShell.document <= mobileArticleShell.viewport + 1, "Mobile article page should not overflow horizontally");
+assert.equal(mobileArticleShell.tocDisplay, "none", "Desktop table of contents should be hidden on mobile");
+await page.setViewportSize({ width: 1440, height: 1000 });
+const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true, articleShell, mobileArticleShell };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 await page.goto(baseUrl + sparsePostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
