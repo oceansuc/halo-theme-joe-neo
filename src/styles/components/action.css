@@ -137,6 +137,11 @@
   .joe_action {
     bottom: calc(16px + env(safe-area-inset-bottom));
     right: 12px;
+    padding: 8px 6px 2px;
+    border: 1px solid var(--border-lighter);
+    border-radius: 24px;
+    background: var(--bg-page);
+    box-shadow: var(--shadow);
   }
 
   .joe_action_item {
