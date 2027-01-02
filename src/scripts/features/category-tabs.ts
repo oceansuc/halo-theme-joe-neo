@@ -65,6 +65,7 @@ export function initCategoryTabs(): void {
           cache.set(href, data);
         } catch (error) {
           console.error("[joe-neo] 分类文章加载失败", error);
+          if (request !== pending) return; // 用户已切换到其他标签，不再跳转到过期请求
           location.href = href;
           return;
         }
