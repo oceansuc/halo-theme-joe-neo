@@ -384,8 +384,14 @@ for (const item of preExistingPosts.data?.items ?? []) {
     });
   }
 }
-const remainingPosts = await adminRequest("/posts?page=0&size=100");
-assert.equal((remainingPosts.data?.items ?? []).length, 0, "Runtime empty-content fixture requires a clean post collection");
+let remainingPosts;
+for (let attempt = 0; attempt < 30; attempt += 1) {
+  remainingPosts = await adminRequest("/posts?page=0&size=100");
+  if ((remainingPosts.data?.items ?? []).length === 0) break;
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+}
+const remainingPostNames = (remainingPosts.data?.items ?? []).map((item) => item.post?.metadata?.name).filter(Boolean);
+assert.equal(remainingPostNames.length, 0, "Runtime empty-content fixture requires a clean post collection; remaining posts: " + remainingPostNames.join(", "));
 const ownerlessPostPath = await createContent({
   kind: "Post",
   name: "joe-neo-ownerless-post",
