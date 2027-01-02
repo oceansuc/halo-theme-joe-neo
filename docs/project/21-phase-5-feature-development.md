@@ -278,7 +278,7 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - 既有文章媒体回归继续通过：桌面 iframe/video 各 760px；390px 视口下各 358px；窄屏表格在内容容器内横向滚动，不撑宽整页；目录键盘操作、Shiki/Mermaid 明暗主题、复制版权、分享、代码复制和打赏回归均通过。
 - Validation `#53221296550` success；Halo Runtime `#53221296592` success；对应提交 `af7efd64ac06b34fb45e3c23a42854bd6cc64cb4`；Runtime artifact `18432799501`。Halo 2.28.1 文章页回归日志报告成功，主题资源失败、同源 HTTP 失败和页面异常均为空。
 
-**边界覆盖说明：** 缺失作者和无相关文章的模板条件已由单元测试验证，当前 Runtime 的稀疏文章 fixture 验证了无分类、无封面和缺失相邻文章；尚未在 Halo 中成功构造 owner 为空、且 relatedPosts/fillerPosts 同时为空的真实模型 fixture。因此这两种数据边界不能标记为真实 Halo Runtime 已覆盖。截图采样也验证布局尺寸与响应式状态，不等同于 Joe6/Neo 同数据、同视口的像素级视觉对照。
+**边界覆盖说明（已由第三轮更新）：** 第三轮 Runtime 已成功构造 ownerless 文章 fixture，报告路径为 `/archives/joe-neo-ownerless-post`；实测 authorCount/avatarCount/copyrightAuthorRows 均为 0，版权区仍存在，上一篇/下一篇均无链接，relatedSectionCount/relatedCardCount 均为 0。因此缺失作者与无相关文章现已同时具备 Halo Runtime 真实模板渲染证据。截图采样验证了 Joe Neo 自身布局尺寸与响应式状态，但不等同于 Joe6/Neo 同数据、同视口的像素级视觉对照。
 
 #### Batch 4 第三轮：Shiki 标记避让、移动端操作栏与最终回归（2027-01-02）
 
