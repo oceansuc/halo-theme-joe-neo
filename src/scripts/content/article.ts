@@ -40,7 +40,55 @@ function siteVars(): Record<string, string> {
  * Halo Shiki 代码块插件监听 data-color-scheme，而 Joe Neo 使用 data-mode。
  * 将模式变化同步给插件，让其自行切换 light/dark Shiki theme。
  */
+/**
+ * Shiki simple variant 把代码区放在独立 Shadow DOM 中，内部 .shiki 会重新声明
+ * --shiki-code-padding，外层主题 CSS 无法覆盖。通过插件公开的 open shadowRoot
+ * 注入一条局部规则，只增加代码区顶部留白，不改变代码字号、横向滚动或主题色。
+ */
+export function initShikiCodeSpacing(): void {
+  const observedHosts = new WeakSet<Element>();
+  const observers: MutationObserver[] = [];
+
+  const patchVariant = (variant: Element): void => {
+    const shadowRoot = (variant as HTMLElement).shadowRoot;
+    if (!shadowRoot || shadowRoot.querySelector("style[data-joe-shiki-spacing]")) return;
+    const style = document.createElement("style");
+    style.dataset.joeShikiSpacing = "true";
+    style.textContent = ".shiki { padding-top: 2em !important; }";
+    shadowRoot.append(style);
+  };
+
+  const observeHost = (host: Element): void => {
+    if (observedHosts.has(host)) return;
+    const shadowRoot = (host as HTMLElement).shadowRoot;
+    if (!shadowRoot) return;
+    observedHosts.add(host);
+    const scan = (): void => {
+      const variant = shadowRoot.querySelector("shiki-code-simple-variant");
+      if (variant) patchVariant(variant);
+    };
+    scan();
+    const observer = new MutationObserver(scan);
+    observer.observe(shadowRoot, { childList: true, subtree: true });
+    observers.push(observer);
+  };
+
+  const scanHosts = (): void => {
+    document.querySelectorAll("shiki-code").forEach(observeHost);
+  };
+  const documentObserver = new MutationObserver(scanHosts);
+  documentObserver.observe(document.documentElement, { childList: true, subtree: true });
+  scanHosts();
+  void customElements.whenDefined("shiki-code").then(scanHosts);
+
+  onCleanup(() => {
+    documentObserver.disconnect();
+    observers.forEach((observer) => observer.disconnect());
+  });
+}
+
 export function initCodeTheme(): void {
+  initShikiCodeSpacing();
   const root = document.documentElement;
   const sync = () => {
     const scheme = root.dataset.mode === "dark" ? "dark" : "light";

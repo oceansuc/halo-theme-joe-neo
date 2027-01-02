@@ -219,11 +219,6 @@
     }
   }
 
-  /* Shiki 语言标记位于代码区右上角，增加顶部留白避免覆盖首行文本。 */
-  shiki-code {
-    --shiki-code-padding: 2em 0.875em 0.875em;
-  }
-
   /* 行内代码：随文字折行，左右留白收紧 */
   :not(pre) > code:not([class]) {
     display: inline;

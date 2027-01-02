@@ -679,7 +679,13 @@ await page.locator(".joe_detail__article #post-inner").evaluate((root) => {
   const beforeDiagram = document.createElement("p");
   beforeDiagram.dataset.joeMediaBeforeDiagram = "true";
   beforeDiagram.textContent = "视频之后的说明文字与下方 Mermaid 图表应保持一致的段落间距。";
-  root.append(lead, iframe, betweenEmbeds, video, beforeDiagram, mermaid);
+  // 将媒体序列放进真实正文段落之间，而不是追加到文章末尾，验证连续阅读节奏。
+  const insertionPoint = root.querySelector("table") ?? root.lastElementChild;
+  if (insertionPoint) {
+    insertionPoint.before(lead, iframe, betweenEmbeds, video, beforeDiagram, mermaid);
+  } else {
+    root.append(lead, iframe, betweenEmbeds, video, beforeDiagram, mermaid);
+  }
 });
 const copyrightCopy = await page.locator(".joe_detail__article").evaluate((article) => {
   const paragraph = article.querySelector("#post-inner p");
@@ -762,7 +768,7 @@ const desktopCodeLayout = await page.locator("shiki-code").first().evaluate((hos
   } : null;
   return {
     hostWidth: host.getBoundingClientRect().width,
-    pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX } : null,
+    pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX, paddingTop: getComputedStyle(pre).paddingTop } : null,
     scroller: scroller ? { tag: scroller.tagName, clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth, overflowX: getComputedStyle(scroller).overflowX } : null,
     language: languageRect ? { text: language.textContent.trim(), left: languageRect.left, right: languageRect.right, top: languageRect.top, bottom: languageRect.bottom } : null,
     firstLineTextBounds: textBounds,
@@ -853,6 +859,18 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-dark.png"), fullPage: true });
 await page.evaluate((mode) => mode ? document.documentElement.setAttribute("data-mode", mode) : document.documentElement.removeAttribute("data-mode"), originalArticleMode);
 await page.setViewportSize({ width: 390, height: 844 });
+await page.locator("shiki-code").first().evaluate((host) => {
+  const scrollers = [];
+  const visit = (root) => {
+    for (const element of root.querySelectorAll("*")) {
+      if (element.scrollWidth > element.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(element).overflowX)) scrollers.push(element);
+      if (element.shadowRoot) visit(element.shadowRoot);
+    }
+  };
+  if (host.shadowRoot) visit(host.shadowRoot);
+  const scroller = scrollers.sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))[0];
+  if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+});
 const mobileCodeLayout = await page.locator("shiki-code").first().evaluate((host) => {
   const elements = [];
   const visit = (root) => {
@@ -899,7 +917,7 @@ const mobileCodeLayout = await page.locator("shiki-code").first().evaluate((host
   } : null;
   return {
     hostWidth: host.getBoundingClientRect().width,
-    pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX } : null,
+    pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX, paddingTop: getComputedStyle(pre).paddingTop } : null,
     scroller: scroller ? { tag: scroller.tagName, clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth, overflowX: getComputedStyle(scroller).overflowX, scrollLeft: scroller.scrollLeft, maxScrollLeft: scroller.scrollWidth - scroller.clientWidth } : null,
     language: languageRect ? { text: language.textContent.trim(), left: languageRect.left, right: languageRect.right, top: languageRect.top, bottom: languageRect.bottom } : null,
     firstLineTextBounds: textBounds,
