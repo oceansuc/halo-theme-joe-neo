@@ -672,3 +672,123 @@
     padding-left: 12px;
   }
 }
+
+
+/* Homepage first-stage refinement: featured content now reads as a distinct lead-in
+   while remaining visually connected to the article stream below. */
+.page-index .joe_index__banner {
+  padding: 18px 20px 8px;
+}
+
+.page-index .joe_index__hot {
+  padding: 8px 20px 18px;
+}
+
+.page-index .joe_index__hot .joe_index__title {
+  min-height: 48px;
+}
+
+.page-index .joe_index__hot .joe_index__title-title {
+  height: 48px;
+  line-height: 48px;
+}
+
+.page-index .joe_index__hot-list {
+  padding-top: 14px;
+  column-gap: clamp(10px, 1.35vw, 18px);
+}
+
+.page-index .joe_index__hot-list .item {
+  min-width: 0;
+  border-color: var(--border-lighter);
+  border-radius: 10px;
+  background: var(--fill-base);
+}
+
+.page-index .joe_index__hot-list.hotlist .item .link .inner {
+  height: clamp(92px, 9vw, 120px);
+}
+
+.page-index .joe_index__hot-list.hotlist .item .link .inner .image {
+  border-radius: 9px;
+}
+
+.page-index .joe_index__hot-list.hotlist .item .link .inner .title {
+  height: 34px;
+  padding: 0 10px;
+  background: linear-gradient(0deg, rgb(0 0 0 / 66%), rgb(0 0 0 / 8%));
+}
+
+.page-index .joe_index__hot + .joe_index__article {
+  padding-top: 4px;
+  border-top: 1px solid var(--border-lighter);
+}
+
+.page-index .joe_index__banner + .joe_index__hot {
+  padding-top: 4px;
+}
+
+.page-index .joe_index__article {
+  padding-bottom: 12px;
+}
+
+.page-index .joe_index__list {
+  padding-top: 4px;
+}
+
+@media (max-width: 992px) {
+  .page-index .joe_index__banner {
+    padding: 16px 18px 8px;
+  }
+
+  .page-index .joe_index__hot {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .page-index .joe_index__hot-list.hotlist .item .link .inner {
+    height: 112px;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-index .joe_index__banner {
+    padding: 12px 14px 6px;
+  }
+
+  .page-index .joe_index__hot {
+    padding: 4px 14px 14px;
+  }
+
+  .page-index .joe_index__hot-list {
+    padding-top: 10px;
+    gap: 10px;
+  }
+
+  .page-index .joe_index__hot-list.hotlist .item .link .inner {
+    height: 96px;
+  }
+
+  .page-index .joe_index__hot + .joe_index__article {
+    padding-top: 2px;
+  }
+}
+
+@media (max-width: 500px) {
+  .page-index .joe_index__banner {
+    padding: 0 0 6px;
+  }
+
+  .page-index .joe_index__hot {
+    padding: 2px 12px 12px;
+  }
+
+  .page-index .joe_index__hot-list.hotlist .item .link .inner {
+    height: 78px;
+  }
+
+  .page-index .joe_index__hot-list.hotlist .item .link .inner .title {
+    height: 28px;
+    font-size: 12px;
+  }
+}
