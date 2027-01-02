@@ -78,3 +78,52 @@ describe("article reading layout", () => {
     assert.ok(page.includes("initCodeTheme()"));
   });
 });
+
+  it("covers the complete classic article visual hierarchy and footer modules", () => {
+    const body = readFileSync("src/components/post/ArticleBody.astro", "utf8");
+    const operate = readFileSync("src/components/post/PostOperate.astro", "utf8");
+    const copyright = readFileSync("src/components/post/PostCopyright.astro", "utf8");
+    const navigation = readFileSync("src/components/post/PostNav.astro", "utf8");
+    const related = readFileSync("src/components/post/RelatedPosts.astro", "utf8");
+    const styles = readFileSync("src/styles/pages/post.css", "utf8");
+    assert.match(body, /class="joe_detail__title"/);
+    assert.match(body, /class="joe_detail__count"/);
+    assert.match(body, /class="joe_detail__article/);
+    assert.match(operate, /class="joe_detail__operate"/);
+    assert.match(copyright, /class="joe_detail__copyright"/);
+    assert.match(navigation, /aria-label="上一篇与下一篇"/);
+    assert.match(related, /aria-label="相关文章"/);
+    assert.match(styles, /\.joe_post__pagination[\s\S]*?grid-template-columns: 1fr 1fr;/);
+    assert.match(styles, /\.joe_related__list[\s\S]*?grid-auto-flow: column[\s\S]*?scroll-snap-type: x mandatory;/);
+  });
+
+  it("preserves article metadata, TOC, and operation controls at desktop widths", () => {
+    const body = readFileSync("src/components/post/ArticleBody.astro", "utf8");
+    const article = readFileSync("src/scripts/content/article.ts", "utf8");
+    const styles = readFileSync("src/styles/content/article.css", "utf8");
+    const page = readFileSync("src/styles/pages/post.css", "utf8");
+    assert.match(body, /class="joe_detail__count-information"/);
+    assert.match(body, /data-joe-word-count/);
+    assert.match(article, /headingSelector: "h1, h2, h3, h4, h5, h6"/);
+    assert.match(page, /\.toc-container[\s\S]*?max-height: calc\(100vh - 150px\)/);
+    assert.match(styles, /\.joe_detail__operate[\s\S]*?max-width: var\(--reading-width, none\)/);
+    assert.match(styles, /\.joe_detail__copyright[\s\S]*?word-break: break-word;/);
+  });
+
+  it("checks article mobile typography, metadata density, media sizing, and footer cards", () => {
+    const article = readFileSync("src/styles/content/article.css", "utf8");
+    const page = readFileSync("src/styles/pages/post.css", "utf8");
+    const tablet = article.slice(article.indexOf("@media (max-width: 768px)"), article.indexOf("/* 窄屏：收款码"));
+    const phone = article.slice(article.indexOf("@media (max-width: 500px)"), article.indexOf("/* 暗黑模式 */"));
+    assert.match(tablet, /\.joe_detail__title[\s\S]*?font-size: 18px;/);
+    assert.match(tablet, /\.joe_detail__count-information[\s\S]*?\.avatar[\s\S]*?display: none;/);
+    assert.match(tablet, /\.joe_detail__article[\s\S]*?font-size: calc\(14px \* var\(--reading-scale, 1\)\)/);
+    assert.match(tablet, /\.joe_detail__copyright[\s\S]*?font-size: 13px;/);
+    assert.match(phone, /\.joe_detail[\s\S]*?padding: 12px;/);
+    assert.match(phone, /\.joe_detail__count-created[\s\S]*?display: none;/);
+    assert.match(phone, /\.joe_detail__article[\s\S]*?pre\[class\*="language-"\][\s\S]*?font-size: 13px;/);
+    assert.match(page, /@media \(max-width: 500px\)[\s\S]*?\.joe_post__pagination[\s\S]*?grid-template-columns: 1fr;/);
+    assert.match(page, /@media \(max-width: 768px\)[\s\S]*?grid-auto-columns: 44%;/);
+    assert.match(article, /@media \(max-width: 768px\)[\s\S]*?\.joe_detail__article iframe,[\s\S]*?\.joe_detail__article video[\s\S]*?min-width: 0;/);
+  });
+
