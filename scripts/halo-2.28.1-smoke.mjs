@@ -670,7 +670,13 @@ await page.locator(".joe_detail__article #post-inner").evaluate((root) => {
   mermaid.className = "mermaid";
   mermaid.dataset.joeArticleDiagramFixture = "true";
   mermaid.textContent = "graph LR";
-  root.append(iframe, video, mermaid);
+  const lead = document.createElement("p");
+  lead.textContent = "媒体嵌入前的正文段落，用于核对段落与 iframe 之间的真实阅读节奏。";
+  const betweenEmbeds = document.createElement("p");
+  betweenEmbeds.textContent = "iframe 之后继续一段正文，再进入视频媒体，避免把连续媒体误当成真实文章结构。";
+  const beforeDiagram = document.createElement("p");
+  beforeDiagram.textContent = "视频之后的说明文字与下方 Mermaid 图表应保持一致的段落间距。";
+  root.append(lead, iframe, betweenEmbeds, video, beforeDiagram, mermaid);
 });
 const copyrightCopy = await page.locator(".joe_detail__article").evaluate((article) => {
   const paragraph = article.querySelector("#post-inner p");
@@ -827,6 +833,36 @@ assert.ok(firstTocHref?.startsWith("#"), "Mobile TOC entries should link to arti
 await page.locator("#js-toc-mobile .toc-link").first().click();
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await page.locator("html").evaluate((element) => element.ownerDocument.defaultView.location.hash), firstTocHref, "Selecting a TOC entry should navigate to its heading");
+// Scroll the dock over real article text and verify the production collision guard hides it.
+await page.evaluate(() => {
+  const article = document.querySelector(".joe_detail__article");
+  if (article) window.scrollTo(0, window.scrollY + article.getBoundingClientRect().top + 180 - window.innerHeight + 70);
+});
+await page.waitForTimeout(250);
+const mobileActionOverlap = await page.locator(".joe_action").evaluate((dock) => {
+  const dockRect = dock.getBoundingClientRect();
+  const walker = document.createTreeWalker(document.querySelector(".joe_detail__article"), NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) => node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+  });
+  let overlap = false;
+  let node;
+  while ((node = walker.nextNode())) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (rect.width > 0 && rect.height > 0 && rect.left < dockRect.right && rect.right > dockRect.left && rect.top < dockRect.bottom && rect.bottom > dockRect.top) {
+        overlap = true;
+        break;
+      }
+    }
+    if (overlap) break;
+  }
+  const style = getComputedStyle(dock);
+  return { overlap, hidden: style.visibility === "hidden" || Number.parseFloat(style.opacity) <= 0.02, className: dock.className };
+});
+assert.ok(!mobileActionOverlap.overlap || mobileActionOverlap.hidden, "Mobile action dock overlaps visible article text: " + JSON.stringify(mobileActionOverlap));
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.waitForTimeout(200);
 const mobileActionDockLayout = await page.locator(".joe_action").evaluate((element) => {
   const rect = element.getBoundingClientRect();
   const style = getComputedStyle(element);
@@ -893,7 +929,7 @@ const mobileArticleShell = await page.evaluate(() => ({
 assert.ok(mobileArticleShell.document <= mobileArticleShell.viewport + 1, "Mobile article page should not overflow horizontally");
 assert.equal(mobileArticleShell.tocDisplay, "none", "Desktop table of contents should be hidden on mobile");
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true, articleShell, mobileArticleShell };
+const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, longTitleLayout, mobileTableLayout, mobileDocumentWidth, mobileActionOverlap, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true, articleShell, mobileArticleShell };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 await page.goto(baseUrl + sparsePostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
