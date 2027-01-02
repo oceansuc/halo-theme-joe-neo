@@ -17,7 +17,7 @@ const COVER = coverOf("item");
   class="joe_related"
   aria-label="相关文章"
   th:if="${theme.config.post.related_cards}"
-  th:with="relatedPosts = ${relatedList}"
+  th:with="relatedPosts = ${relatedList.?[metadata.name != #vars.post.metadata.name]}"
 >
   <!-- th:if / th:unless 先于同一元素上的 th:with 求值，判断要放在里层 -->
   <th-block th:with={`relatedNames = \${relatedPosts.![metadata.name]}, fillerPosts = \${relatedPosts.size() >= ${MAX} ? {} : ${FILLER}}`}>
