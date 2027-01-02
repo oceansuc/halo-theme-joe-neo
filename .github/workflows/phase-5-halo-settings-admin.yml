@@ -46,13 +46,13 @@ jobs:
         env:
           HALO_URL: http://127.0.0.1:8090
           HALO_ADMIN_USER: joe-neo-ci
-                    THEME_NAME: theme-joe-neo
+          THEME_NAME: theme-joe-neo
           THEME_ZIP: dist/theme-joe-neo.zip
           HALO_REPORT: artifacts/halo-settings-admin/report.json
           HALO_SCREENSHOTS: artifacts/halo-settings-admin/screenshots
           SETTINGS_ONLY: "true"
         run: |
-          echo "HALO_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          export HALO_ADMIN_PASSWORD="$(openssl rand -hex 24)"
           node scripts/halo-2.28.1-smoke.mjs
       - name: Capture Halo logs
         if: always()
