@@ -315,24 +315,26 @@ try {
     const option = optionList.nth(matchingOptions[0].index);
     await option.click();
     const selectedLabel = matchingOptions[0].text;
+    // Halo's readonly combobox input intentionally keeps value="" after selection.
+    // Verify the component's actual selected option state instead of input.value.
+    await modeField.click();
+    const selectedOptions = await optionList.evaluateAll((options) => options.map((item, index) => ({
+      index,
+      text: (item.innerText || item.textContent || "").trim(),
+      ariaSelected: item.getAttribute("aria-selected"),
+      className: typeof item.className === "string" ? item.className : "",
+    })).filter((item) => item.ariaSelected === "true"));
     const selectedState = await modeField.evaluate((field) => ({
       tagName: field.tagName,
       value: "value" in field ? field.value : "",
-      text: field.textContent?.trim() ?? "",
       ariaLabel: field.getAttribute("aria-label"),
       ariaExpanded: field.getAttribute("aria-expanded"),
+      ariaControls: field.getAttribute("aria-controls"),
     }));
-    console.log("Halo color mode option selected:", JSON.stringify({ mode, selectedLabel, selectedState }));
-    await settingsPage.waitForFunction(
-      ({ selectedLabel }) => {
-        const field = document.querySelector('[role="combobox"][aria-label="颜色模式"]');
-        if (!field) return false;
-        const current = "value" in field ? field.value : field.textContent;
-        return String(current ?? "").trim().includes(selectedLabel);
-      },
-      { selectedLabel },
-      { timeout: 5_000 },
-    );
+    console.log("Halo color mode option selected:", JSON.stringify({ mode, selectedLabel, selectedState, selectedOptions }));
+    assert.equal(selectedOptions.length, 1, "Halo should expose exactly one selected color mode option: " + JSON.stringify(selectedOptions));
+    assert.equal(selectedOptions[0].text, selectedLabel, "Halo selected option does not match requested mode");
+    await modeField.click();
     if (mode === "auto") {
       const hoursField = settingsPage.locator("#light_hours");
       await hoursField.waitFor({ state: "visible", timeout: 10_000 });
