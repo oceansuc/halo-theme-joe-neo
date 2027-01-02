@@ -996,6 +996,15 @@ const mobileTocBackdrop = page.locator(".joe_header__mask");
 await mobileTocBackdrop.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocBackdrop.evaluate((mask) => mask.classList.contains("active")), false, "Mobile TOC backdrop should be inactive after Escape");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
+// Closing the drawer can restore the previous scroll position while the
+// reading dock independently recalculates its collision-safe visibility.
+// Re-enter a clear article region before testing the second open.
+for (let attempt = 0; attempt < 8; attempt += 1) {
+  if (await mobileTocButton.isVisible()) break;
+  await page.evaluate(() => window.scrollBy(0, Math.max(120, Math.round(window.innerHeight * 0.55))));
+  await page.waitForTimeout(100);
+}
+await mobileTocButton.waitFor({ state: "visible", timeout: 5_000 });
 await mobileTocButton.click();
 await mobileTocDrawer.waitFor({ state: "visible", timeout: 5_000 });
 const firstTocHref = await page.locator("#js-toc-mobile .toc-link").first().getAttribute("href");
