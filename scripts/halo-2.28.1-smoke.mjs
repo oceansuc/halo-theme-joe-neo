@@ -835,7 +835,14 @@ await page.screenshot({ path: path.join(screenshotDir, "post-reading-mobile.png"
 await page.goto(baseUrl + postPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
 await page.locator("#js-toc-mobile .toc-link").first().waitFor({ state: "attached", timeout: 10_000 });
 const mobileTocButton = page.locator(".joe_action .toc");
-await mobileTocButton.waitFor({ state: "visible", timeout: 10_000 });
+// The collision guard may correctly hide the dock at the initial scroll position.
+// Move through the article until a clear region is reached before testing TOC interaction.
+for (let attempt = 0; attempt < 8; attempt += 1) {
+  if (await mobileTocButton.isVisible()) break;
+  await page.evaluate(() => window.scrollBy(0, Math.max(120, Math.round(window.innerHeight * 0.55))));
+  await page.waitForTimeout(100);
+}
+await mobileTocButton.waitFor({ state: "visible", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 await mobileTocButton.click();
 const mobileTocDrawer = page.locator("#joe-mobile-toc-drawer.active");
