@@ -279,7 +279,8 @@ try {
       title: document.title,
       bodyText: document.body?.innerText?.slice(0, 8000),
       forms: [...document.querySelectorAll("form")].map((form) => ({ id: form.id, name: form.getAttribute("name"), text: form.innerText.slice(0, 1000) })),
-      fields: [...document.querySelectorAll("input,select,textarea,button")].slice(0, 100).map((el) => ({ tag: el.tagName, id: el.id, name: el.getAttribute("name"), type: el.getAttribute("type"), text: el.innerText?.slice(0, 120), value: el.value })),
+      fields: [...document.querySelectorAll("input,select,textarea,button")].slice(0, 100).map((el) => ({ tag: el.tagName, id: el.id, name: el.getAttribute("name"), type: el.getAttribute("type"), text: el.innerText?.slice(0, 120), value: el.value, aria: el.getAttribute("aria-label"), role: el.getAttribute("role"), html: el.outerHTML.slice(0, 1200) })),
+      colorModeLabel: [...document.querySelectorAll("label,span,div,p")].find((el) => el.children.length < 3 && el.textContent?.trim() === "颜色模式")?.parentElement?.outerHTML?.slice(0, 5000),
     }));
     await mkdir("artifacts/halo-settings-admin", { recursive: true });
     await settingsPage.screenshot({ path: "artifacts/halo-settings-admin/admin-page-failure.png", fullPage: true }).catch(() => {});
