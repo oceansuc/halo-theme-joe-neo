@@ -315,3 +315,13 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 5. 为发现的缺陷先补自动化测试，再做最小修复；每轮同时触发 Validation 与 Halo Runtime，并按实际结果更新记录。
 
 **Batch 5 验收边界：** 每项功能需有代码/自动化或 Halo Runtime 证据；必须覆盖无插件、无数据、请求失败及重复操作等适用边界。Joe6 同条件截图对照仍为独立暂缓项，不阻塞 Batch 5 开发。当前仅标记 Batch 5 已启动，尚未宣称其功能验收通过。
+
+#### Batch 5 第一轮：失败路径、重复操作与主题设置链路（2027-01-02）
+
+- 分类标签请求在解析 HTML 前检查 `response.ok`；HTTP 错误进入现有失败兜底，避免把错误页当作文章列表缓存。
+- 点赞新增同一内容的 in-flight 去重：正文与悬浮栏等多个入口同时触发时，只发出一个 Halo tracker 请求；失败后释放锁，允许稍后重试；成功后写入本地已点赞记录。
+- 新增交互行为测试：并发点赞只发一个请求、成功后再次点赞不重复请求、HTTP 503 不写入已点赞状态；书签覆盖新增/取消、外站 URL 拒绝、存储写入失败及 200 条上限。
+- 新增主题设置传播测试：校验 `settings.yaml` 的 `appearance.color_mode/light_hours`、`SERVER_CONFIG_FIELDS`、服务端 `ConfigScript.astro` 首屏注入与 `normalizeThemeConfig` 的规范化结果；覆盖四种合法模式的 dark 值及非法值 fallback。
+- 当前工作流：Validation #53253700979（commit `cc9c31a`）和 Halo Runtime #53253700925（同 commit）运行中；Validation #53253723030（commit `1698917a`）运行中。后续主题设置测试提交 `b3357938` 尚待其对应工作流结果，不把先前提交的运行结果冒充为该提交的验证。
+- 本轮主题设置链路已核对：Halo 设置表单持久化字段 `appearance.color_mode/light_hours` → `SERVER_CONFIG_FIELDS` 的 SpEL 表达式 → `ConfigScript.astro` 写入 `window.__JOE_CONFIG__` 并在首屏设置 `data-mode/data-color-scheme` → `getThemeConfig()/normalizeThemeConfig` 供运行时代码读取。自动模式在首屏按本地时间计算；访客切换模式写入 `joe-neo:color-mode`，固定 light/dark 模式不开放访客切换。
+- **尚未完成真实 Halo 管理后台保存后重载验证。** 单元测试锁定字段与代码传播契约；实际后台保存/刷新后的生效值仍需由 Halo Runtime 或人工管理端回归确认。
