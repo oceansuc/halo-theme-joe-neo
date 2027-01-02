@@ -50,12 +50,46 @@ function initRandomPost(): void {
 function initFooterAvoidance(): void {
   const footer = $(".joe_footer");
   const actions = $(".joe_action");
-  if (!footer || !actions || typeof IntersectionObserver === "undefined") return;
-  const observer = new IntersectionObserver(
-    ([entry]) => actions.classList.toggle("joe_action--footer-visible", entry.isIntersecting),
-    { threshold: 0 },
-  );
-  observer.observe(footer);
+  if (!actions) return;
+
+  const update = () => {
+    const footerVisible = footer ? (() => {
+      const rect = footer.getBoundingClientRect();
+      return rect.top < window.innerHeight && rect.bottom > 0;
+    })() : false;
+    actions.classList.toggle("joe_action--footer-visible", footerVisible);
+
+    // Hide the dock only when visible article text actually occupies its rectangle.
+    // This keeps controls available over whitespace while preventing them from covering reading content.
+    const dock = actions.getBoundingClientRect();
+    let textOverlap = false;
+    const article = $(".joe_detail__article");
+    if (article && dock.width > 0 && dock.height > 0) {
+      const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT, {
+        acceptNode: (node) => node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+      });
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of Array.from(range.getClientRects())) {
+          if (rect.width > 0 && rect.height > 0 &&
+              rect.left < dock.right && rect.right > dock.left &&
+              rect.top < dock.bottom && rect.bottom > dock.top) {
+            textOverlap = true;
+            break;
+          }
+        }
+        if (textOverlap) break;
+      }
+    }
+    actions.classList.toggle("joe_action--content-overlap", textOverlap);
+  };
+
+  const scheduleUpdate = throttle(update, 80);
+  update();
+  listen(document, "scroll", scheduleUpdate, { passive: true });
+  listen(window, "resize", scheduleUpdate, { passive: true });
 }
 
 export function initActions(): void {
