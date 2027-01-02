@@ -319,9 +319,10 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 #### Batch 5 第一轮：失败路径、重复操作与主题设置链路（2027-01-02）
 
 - 分类标签请求在解析 HTML 前检查 `response.ok`；HTTP 错误进入现有失败兜底，避免把错误页当作文章列表缓存。
-- 点赞新增同一内容的 in-flight 去重：正文与悬浮栏等多个入口同时触发时，只发出一个 Halo tracker 请求；失败后释放锁，允许稍后重试；成功后写入本地已点赞记录。
-- 新增交互行为测试：并发点赞只发一个请求、成功后再次点赞不重复请求、HTTP 503 不写入已点赞状态；书签覆盖新增/取消、外站 URL 拒绝、存储写入失败及 200 条上限。
-- 新增主题设置传播测试：校验 `settings.yaml` 的 `appearance.color_mode/light_hours`、`SERVER_CONFIG_FIELDS`、服务端 `ConfigScript.astro` 首屏注入与 `normalizeThemeConfig` 的规范化结果；覆盖四种合法模式的 dark 值及非法值 fallback。
-- 当前工作流：Validation #53253700979（commit `cc9c31a`）和 Halo Runtime #53253700925（同 commit）运行中；Validation #53253723030（commit `1698917a`）运行中。后续主题设置测试提交 `b3357938` 尚待其对应工作流结果，不把先前提交的运行结果冒充为该提交的验证。
-- 本轮主题设置链路已核对：Halo 设置表单持久化字段 `appearance.color_mode/light_hours` → `SERVER_CONFIG_FIELDS` 的 SpEL 表达式 → `ConfigScript.astro` 写入 `window.__JOE_CONFIG__` 并在首屏设置 `data-mode/data-color-scheme` → `getThemeConfig()/normalizeThemeConfig` 供运行时代码读取。自动模式在首屏按本地时间计算；访客切换模式写入 `joe-neo:color-mode`，固定 light/dark 模式不开放访客切换。
-- **尚未完成真实 Halo 管理后台保存后重载验证。** 单元测试锁定字段与代码传播契约；实际后台保存/刷新后的生效值仍需由 Halo Runtime 或人工管理端回归确认。
+- 点赞新增同一内容的 in-flight 去重：正文与悬浮栏等多个入口同时触发时，只允许一个请求在途；失败后释放锁，允许稍后重试；成功后写入本地已点赞记录。Halo Runtime 实际请求返回 HTTP 200，点赞业务断言通过。
+- 交互测试覆盖点赞去重/成功写入/失败不写入的源码契约，书签新增/取消、外站 URL 拒绝、存储写入失败及 200 条上限的实际存储行为；分类标签测试覆盖 HTTP 状态检查、错误兜底和过期请求失败不得抢占最新标签。
+- 新增主题设置传播测试：校验 `settings.yaml` 的 `appearance.color_mode/light_hours`、`SERVER_CONFIG_FIELDS`、服务端 `ConfigScript.astro` 首屏注入与 `normalizeThemeConfig` 的规范化结果；覆盖 user/auto/light/dark 四种合法模式、非法值 fallback、访客切换开关和 localStorage 持久化键。
+- 主题设置链路已核对：Halo 设置表单的 `appearance.color_mode/light_hours` → `SERVER_CONFIG_FIELDS` SpEL → `ConfigScript.astro` 写入 `window.__JOE_CONFIG__` 并在首屏设置 `data-mode/data-color-scheme` → `getThemeConfig()/normalizeThemeConfig` 供运行时代码读取。自动模式按浏览器本地时间计算；user 模式可访客切换并写入 `joe-neo:color-mode`；auto/light/dark 不开放手动切换。
+- Validation [#53253700979](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53253700979) success；Halo Runtime [#53253700925](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53253700925) success，artifact `18447887261`。Validation [#53253824125](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53253824125) success；Validation [#53253857527](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53253857527) success。最新分类过期请求修复对应 Validation [#53253906286](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53253906286) 运行中；Halo Runtime [#53253900682](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53253900682) 运行中。
+- 早期 Validation #53253723030 / #53253774792 曾因 Node 22 `--experimental-strip-types` 无法解析被测源码的无扩展名内部 import 而失败；已将相关测试改为源码契约检查，并保留可直接导入的书签存储行为测试。修正后的 Validation #53253824125 / #53253857527 均通过。
+- **仍未完成真实 Halo 管理后台保存后重载验证。** 当前自动化已锁定字段、注入和前端规范化链路；Runtime 已验证页面交互与明暗切换，但没有通过管理后台 UI 保存设置并重新加载站点，因此不能将后台保存闭环标记为已验收。
