@@ -114,6 +114,9 @@ importers:
       '@formkit/vue':
         specifier: 2.1.2
         version: 2.1.2(vue@3.5.41(typescript@5.9.3))
+      '@halo-dev/api-client':
+        specifier: 2.27.0
+        version: 2.27.0(axios@1.21.0)
       '@halo-dev/components':
         specifier: 2.27.0
         version: 2.27.0(vue-router@5.1.0(@vue/compiler-sfc@3.5.45)(esbuild@0.27.7)(rolldown@1.2.18)(vite@8.3.7(@types/node@24.12.2)(esbuild@0.27.7)(less@4.9.1)(yaml@2.9.1))(vue@3.5.41(typescript@5.9.3)))(vue@3.5.41(typescript@5.9.3))
