@@ -25,10 +25,17 @@ describe("appearance settings propagation contract", () => {
     assert.match(buildServerConfigExpression(), /'themeMode': theme\.config\.appearance/);
   });
 
-  it("applies each saved mode and falls back safely for invalid values", () => {
-    const raw = { themeMode: "dark", lightTimeScope: "6:30~18:30" } as RawThemeConfig;
-    const dark = normalizeThemeConfig(raw, "/themes/joe/assets/");
-    assert.equal(dark.themeMode, "dark");
+  it("preserves all saved modes and falls back safely for invalid values", () => {
+    for (const themeMode of ["user", "auto", "light", "dark"]) {
+      assert.equal(
+        normalizeThemeConfig({ themeMode } as RawThemeConfig, "/assets").themeMode,
+        themeMode,
+      );
+    }
+    const dark = normalizeThemeConfig(
+      { themeMode: "dark", lightTimeScope: "6:30~18:30" } as RawThemeConfig,
+      "/themes/joe/assets/",
+    );
     assert.equal(dark.lightTimeScope, "6:30~18:30");
     assert.equal(dark.assetsBase, "/themes/joe/assets");
 
@@ -47,6 +54,13 @@ describe("appearance settings propagation contract", () => {
     assert.match(source, /cfg\.lightTimeScope/);
     assert.match(source, /root\.setAttribute\("data-mode", mode\)/);
     assert.match(source, /root\.setAttribute\("data-color-scheme", mode\)/);
+  });
+
+  it("allows visitor switching only in the saved user mode", () => {
+    const source = readFileSync("src/scripts/features/color-mode.ts", "utf8");
+    assert.match(source, /const STORAGE_KEY = "joe-neo:color-mode"/);
+    assert.match(source, /if \(getThemeConfig\(\)\.themeMode !== "user"\) return/);
+    assert.match(source, /localStorage\.setItem\(STORAGE_KEY, mode\)/);
   });
 
   it("keeps the legacy general color mode as a fallback when appearance is unset", () => {
