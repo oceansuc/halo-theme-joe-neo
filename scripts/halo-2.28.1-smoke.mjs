@@ -444,7 +444,7 @@ const postPath = await createContent({
   title: "Joe Neo Halo 2.28.1 Smoke Post",
   slug: "joe-neo-smoke-post",
   text: "Joe Neo article template smoke test.",
-  contentHtml: `<h2>阅读体验回归</h2><p>用于验证文章目录、正文排版与媒体响应式行为。</p><h3>嵌入内容</h3><p>长链接测试：https://example.test/this-is-a-long-article-link-that-should-wrap-within-the-reading-column/without-causing-horizontal-overflow</p><table><thead><tr><th>字段</th><th>说明</th><th>来源</th><th>状态</th><th>标记</th><th>附注</th></tr></thead><tbody><tr><td style="white-space:nowrap">文章正文内容</td><td style="white-space:nowrap">Halo 原生内容渲染</td><td style="white-space:nowrap">Runtime Fixture</td><td style="white-space:nowrap">正常</td><td style="white-space:nowrap">Responsive</td><td style="white-space:nowrap">横向滚动测试</td></tr></tbody></table><pre><code class="language-text">A very long code line used to verify horizontal scrolling inside a code block without expanding the page viewport.</code></pre>`,
+  contentHtml: `<h2>阅读体验回归</h2><p>用于验证文章目录、正文排版与媒体响应式行为。</p><h3>嵌入内容</h3><p>长链接测试：https://example.test/this-is-a-long-article-link-that-should-wrap-within-the-reading-column/without-causing-horizontal-overflow</p><table><thead><tr><th>字段</th><th>说明</th><th>来源</th><th>状态</th><th>标记</th><th>附注</th></tr></thead><tbody><tr><td style="white-space:nowrap">文章正文内容</td><td style="white-space:nowrap">Halo 原生内容渲染</td><td style="white-space:nowrap">Runtime Fixture</td><td style="white-space:nowrap">正常</td><td style="white-space:nowrap">Responsive</td><td style="white-space:nowrap">横向滚动测试</td></tr></tbody></table><pre><code class="language-text">A very long code line used to verify horizontal scrolling inside a code block without expanding the page viewport. A very long code line used to verify horizontal scrolling inside a code block without expanding the page viewport. A very long code line used to verify horizontal scrolling inside a code block without expanding the page viewport.</code></pre>`,
   categories: [category.metadata.name],
   tags: [tag.metadata.name],
 });
@@ -716,6 +716,36 @@ await codeCopyButton.click();
 await page.waitForFunction(() => typeof window.__joeClipboardText === "string" && window.__joeClipboardText.includes("A very long code line"));
 const codeCopy = await page.evaluate(() => window.__joeClipboardText);
 assert.ok(codeCopy.includes("A very long code line"), "Shiki copy button should copy the code block contents");
+const desktopCodeLayout = await page.locator("shiki-code").first().evaluate((host) => {
+  const elements = [];
+  const visit = (root) => {
+    for (const element of root.querySelectorAll("*")) {
+      elements.push(element);
+      if (element.shadowRoot) visit(element.shadowRoot);
+    }
+  };
+  if (host.shadowRoot) visit(host.shadowRoot);
+  const pre = elements.find((element) => element.tagName === "PRE");
+  const code = elements.find((element) => element.tagName === "CODE");
+  const scrollers = elements.filter((element) => element.scrollWidth > element.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(element).overflowX));
+  const scroller = scrollers.sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))[0] ?? pre;
+  const language = elements.filter((element) => element.children.length === 0 && element.textContent.trim().toLowerCase() === "plaintext").sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
+  const range = document.createRange();
+  if (code) range.selectNodeContents(code);
+  const textRect = range.getBoundingClientRect();
+  const languageRect = language?.getBoundingClientRect() ?? null;
+  const overlap = !!languageRect && textRect.width > 0 && languageRect.left < textRect.right && languageRect.right > textRect.left && languageRect.top < textRect.bottom && languageRect.bottom > textRect.top;
+  return {
+    hostWidth: host.getBoundingClientRect().width,
+    pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX } : null,
+    scroller: scroller ? { tag: scroller.tagName, clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth, overflowX: getComputedStyle(scroller).overflowX } : null,
+    language: languageRect ? { text: language.textContent.trim(), left: languageRect.left, right: languageRect.right, top: languageRect.top, bottom: languageRect.bottom } : null,
+    codeTextRect: { left: textRect.left, right: textRect.right, top: textRect.top, bottom: textRect.bottom },
+    languageOverlapsCode: overlap,
+  };
+});
+assert.ok(desktopCodeLayout.scroller && desktopCodeLayout.scroller.scrollWidth > desktopCodeLayout.scroller.clientWidth + 1, "Desktop Shiki code line should overflow its code scroller: " + JSON.stringify(desktopCodeLayout));
+assert.equal(desktopCodeLayout.languageOverlapsCode, false, "Shiki language label overlaps the code text: " + JSON.stringify(desktopCodeLayout));
 const desktopDonate = page.locator(".joe_detail__operate .joe_donate .joe-font");
 await desktopDonate.waitFor({ state: "visible", timeout: 10_000 });
 assert.equal(await desktopDonate.getAttribute("aria-expanded"), "false", "Donation popover should start collapsed");
@@ -796,6 +826,43 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: path.join(screenshotDir, "post-reading-dark.png"), fullPage: true });
 await page.evaluate((mode) => mode ? document.documentElement.setAttribute("data-mode", mode) : document.documentElement.removeAttribute("data-mode"), originalArticleMode);
 await page.setViewportSize({ width: 390, height: 844 });
+const mobileCodeLayout = await page.locator("shiki-code").first().evaluate((host) => {
+  const elements = [];
+  const visit = (root) => {
+    for (const element of root.querySelectorAll("*")) {
+      elements.push(element);
+      if (element.shadowRoot) visit(element.shadowRoot);
+    }
+  };
+  if (host.shadowRoot) visit(host.shadowRoot);
+  const pre = elements.find((element) => element.tagName === "PRE");
+  const code = elements.find((element) => element.tagName === "CODE");
+  const scrollers = elements.filter((element) => element.scrollWidth > element.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(element).overflowX));
+  const scroller = scrollers.sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))[0] ?? pre;
+  const language = elements.filter((element) => element.children.length === 0 && element.textContent.trim().toLowerCase() === "plaintext").sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
+  const range = document.createRange();
+  if (code) range.selectNodeContents(code);
+  const textRect = range.getBoundingClientRect();
+  const languageRect = language?.getBoundingClientRect() ?? null;
+  const languageOverlapsCode = !!languageRect && textRect.width > 0 && languageRect.left < textRect.right && languageRect.right > textRect.left && languageRect.top < textRect.bottom && languageRect.bottom > textRect.top;
+  if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+  return {
+    hostWidth: host.getBoundingClientRect().width,
+    pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX } : null,
+    scroller: scroller ? { tag: scroller.tagName, clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth, overflowX: getComputedStyle(scroller).overflowX, scrollLeft: scroller.scrollLeft, maxScrollLeft: scroller.scrollWidth - scroller.clientWidth } : null,
+    language: languageRect ? { text: language.textContent.trim(), left: languageRect.left, right: languageRect.right, top: languageRect.top, bottom: languageRect.bottom } : null,
+    codeTextRect: { left: textRect.left, right: textRect.right, top: textRect.top, bottom: textRect.bottom },
+    languageOverlapsCode,
+  };
+});
+assert.ok(mobileCodeLayout.scroller && mobileCodeLayout.scroller.scrollWidth > mobileCodeLayout.scroller.clientWidth + 1, "Mobile Shiki code line should be horizontally scrollable: " + JSON.stringify(mobileCodeLayout));
+assert.ok(mobileCodeLayout.scroller.maxScrollLeft > 0 && mobileCodeLayout.scroller.scrollLeft > 0, "Mobile Shiki code line did not scroll to its end: " + JSON.stringify(mobileCodeLayout));
+assert.equal(mobileCodeLayout.languageOverlapsCode, false, "Mobile Shiki language label overlaps the code text: " + JSON.stringify(mobileCodeLayout));
+await page.screenshot({ path: path.join(screenshotDir, "post-reading-code-mobile-right.png"), fullPage: true });
+await page.locator("shiki-code").first().evaluate((host) => {
+  const visit = (root) => { for (const element of root.querySelectorAll("*")) { if (element.tagName === "PRE" && element.scrollWidth > element.clientWidth) element.scrollLeft = 0; if (element.shadowRoot) visit(element.shadowRoot); } };
+  if (host.shadowRoot) visit(host.shadowRoot);
+});
 const mobileArticleMedia = await page.locator(".joe_detail__article").evaluate((article) => {
   const read = (selector) => {
     const element = article.querySelector(selector);
@@ -973,7 +1040,7 @@ const mobileArticleShell = await page.evaluate(() => ({
 assert.ok(mobileArticleShell.document <= mobileArticleShell.viewport + 1, "Mobile article page should not overflow horizontally");
 assert.equal(mobileArticleShell.tocDisplay, "none", "Desktop table of contents should be hidden on mobile");
 await page.setViewportSize({ width: 1440, height: 1000 });
-const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, mediaVerticalLayout, longTitleLayout, mobileTableLayout, mobileDocumentWidth, mobileActionOverlap, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true, articleShell, mobileArticleShell };
+const articleLayout = { copyrightCopy, shareCopy, codeCopy, desktopCodeLayout, mobileCodeLayout, desktopDonateImages, mobileDonateLayout, desktop: desktopArticleMedia, mobile: mobileArticleMedia, mediaVerticalLayout, longTitleLayout, mobileTableLayout, mobileDocumentWidth, mobileActionOverlap, bottomProgressWidth, lightDiagramSurface, darkDiagramSurface, lightCodeSurface, darkCodeSurface, darkCodeAncestors, darkCodeHost, shikiVariantMode, mobileTocLinks, mobileTocKeyboard: true, articleShell, mobileArticleShell };
 console.log("Article media regression passed:", JSON.stringify(articleLayout));
 
 await page.goto(baseUrl + sparsePostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
