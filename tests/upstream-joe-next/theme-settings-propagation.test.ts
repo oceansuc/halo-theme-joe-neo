@@ -1,0 +1,49 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
+import {
+  SERVER_CONFIG_FIELDS,
+  buildServerConfigExpression,
+  normalizeThemeConfig,
+  type RawThemeConfig,
+} from "../../src/config/theme-config.ts";
+
+describe("appearance settings propagation contract", () => {
+  it("defines the same persisted color mode key in Halo settings and server injection", () => {
+    const settings = parse(readFileSync("settings.yaml", "utf8")) as {
+      spec: { forms: Array<{ group: string; formSchema: Array<Record<string, unknown>> }> };
+    };
+    const appearance = settings.spec.forms.find((form) => form.group === "appearance");
+    assert.ok(appearance);
+    const colorMode = appearance.formSchema.find((field) => field.name === "color_mode");
+    const lightHours = appearance.formSchema.find((field) => field.name === "light_hours");
+    assert.equal(colorMode?.value, "user");
+    assert.equal(lightHours?.value, "5:00~19:00");
+    assert.match(SERVER_CONFIG_FIELDS.themeMode, /theme\.config\.appearance\?\.color_mode/);
+    assert.match(SERVER_CONFIG_FIELDS.lightTimeScope, /theme\.config\.appearance\?\.light_hours/);
+    assert.match(buildServerConfigExpression(), /'themeMode': theme\.config\.appearance/);
+  });
+
+  it("applies each saved mode and falls back safely for invalid values", () => {
+    const raw = { themeMode: "dark", lightTimeScope: "6:30~18:30" } as RawThemeConfig;
+    const dark = normalizeThemeConfig(raw, "/themes/joe/assets/");
+    assert.equal(dark.themeMode, "dark");
+    assert.equal(dark.lightTimeScope, "6:30~18:30");
+    assert.equal(dark.assetsBase, "/themes/joe/assets");
+
+    const invalid = normalizeThemeConfig(
+      { themeMode: "unexpected", lightTimeScope: null } as RawThemeConfig,
+      "/assets",
+    );
+    assert.equal(invalid.themeMode, "user");
+    assert.equal(invalid.lightTimeScope, "5:00~19:00");
+  });
+
+  it("keeps the legacy general color mode as a fallback when appearance is unset", () => {
+    assert.match(
+      SERVER_CONFIG_FIELDS.themeMode,
+      /theme\.config\.general\?\.color_mode/,
+    );
+  });
+});
