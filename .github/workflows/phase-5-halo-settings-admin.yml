@@ -57,6 +57,7 @@ jobs:
           SETTINGS_ONLY: "true"
         run: |
           export HALO_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          mkdir -p artifacts/halo-settings-admin/screenshots
           node scripts/halo-2.28.1-smoke.mjs
       - name: Capture Halo logs
         if: always()
