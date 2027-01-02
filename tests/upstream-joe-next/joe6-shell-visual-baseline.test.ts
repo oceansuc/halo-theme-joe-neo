@@ -118,9 +118,13 @@ describe("Joe6 global shell visual baseline", () => {
     const actions = read("src/scripts/features/actions.ts");
     const styles = read("src/styles/components/action.css");
     assert.match(actions, /function initFooterAvoidance/);
-    assert.match(actions, /new IntersectionObserver/);
-    assert.ok(actions.includes("entry.isIntersecting"));
+    assert.match(actions, /function initFooterAvoidance/);
+    assert.match(actions, /document\.createTreeWalker\(article, NodeFilter\.SHOW_TEXT/);
+    assert.ok(actions.includes("actions.classList.toggle(\"joe_action--content-overlap\", textOverlap)"));
+    assert.ok(actions.includes("rect.left < dock.right && rect.right > dock.left"));
+    assert.ok(actions.includes("rect.top < dock.bottom && rect.bottom > dock.top"));
     assert.ok(styles.includes(".joe_action.joe_action--footer-visible"));
+    assert.ok(styles.includes(".joe_action.joe_action--content-overlap"));
     assert.ok(styles.includes("visibility: hidden;"));
   });
 
