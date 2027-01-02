@@ -270,13 +270,29 @@ try {
   settingsPage.setDefaultTimeout(15_000);
   const settingsUrl = baseUrl + "/console/theme/settings/appearance?theme=" + encodeURIComponent(themeName);
   await settingsPage.goto(settingsUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
-  await settingsPage.locator("#color_mode").waitFor({ state: "visible" });
-  assert.equal(await settingsPage.locator("#color_mode").count(), 1, "Halo admin appearance form did not expose color_mode");
+  const modeField = settingsPage.locator('#color_mode, select[name="color_mode"], [name="color_mode"]');
+  try {
+    await modeField.first().waitFor({ state: "visible", timeout: 20_000 });
+  } catch (error) {
+    const diagnostic = await settingsPage.evaluate(() => ({
+      url: location.href,
+      title: document.title,
+      bodyText: document.body?.innerText?.slice(0, 8000),
+      forms: [...document.querySelectorAll("form")].map((form) => ({ id: form.id, name: form.getAttribute("name"), text: form.innerText.slice(0, 1000) })),
+      fields: [...document.querySelectorAll("input,select,textarea,button")].slice(0, 100).map((el) => ({ tag: el.tagName, id: el.id, name: el.getAttribute("name"), type: el.getAttribute("type"), text: el.innerText?.slice(0, 120), value: el.value })),
+    }));
+    await mkdir("artifacts/halo-settings-admin", { recursive: true });
+    await settingsPage.screenshot({ path: "artifacts/halo-settings-admin/admin-page-failure.png", fullPage: true }).catch(() => {});
+    await writeFile("artifacts/halo-settings-admin/admin-page-diagnostic.json", JSON.stringify(diagnostic, null, 2));
+    console.error("Halo admin settings page diagnostic:", JSON.stringify(diagnostic));
+    throw error;
+  }
+  assert.equal(await modeField.count(), 1, "Halo admin appearance form did not expose a unique color_mode field");
   const saveButton = settingsPage.getByRole("button", { name: /保存|save/i }).last();
   assert.equal(await saveButton.count(), 1, "Halo admin theme settings save button was not found");
 
   const saveThroughAdmin = async (mode, hours) => {
-    await settingsPage.locator("#color_mode").selectOption(mode);
+    await modeField.selectOption(mode);
     if (mode === "auto") {
       await settingsPage.locator("#light_hours").fill(hours);
     }
