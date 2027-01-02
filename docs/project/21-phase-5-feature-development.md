@@ -335,3 +335,12 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 - Halo 设置链路的静态/自动化契约检查已完成，但当前 Runtime 工作流只启动隔离 Halo、创建测试内容并跑前台 Playwright 回归；它没有执行 Halo 管理后台认证、打开主题设置、提交配置并重载站点。因此 #148 不能作为后台保存闭环的证据。
 - 后台闭环应在隔离 Halo 中通过受控测试管理员会话访问主题设置页，保存至少两组配置（例如 dark + 自定义 light_hours，再切换 auto/user），重新读取服务端持久化配置，并在新页面上下文断言 `window.__JOE_CONFIG__`、`data-mode/data-color-scheme` 及访客模式开关。使用一次性 CI 管理员凭据，不读取或修改用户真实 Halo 实例。
 - **本轮未声称后台设置保存/重载已通过。** 当前连接没有可用的用户 Halo 管理后台会话；须在隔离 Runtime 工作流中补齐管理端自动化和安全凭据注入后，才能完成真实保存闭环。
+
+
+#### Halo 后台设置端到端自动化实现（2027-01-02，验证进行中）
+
+- 新增独立工作流 `.github/workflows/phase-5-halo-settings-admin.yml`，仅构建主题、启动隔离 Halo 2.28.1、安装并激活主题，再运行后台设置测试；设置专用流程在测试完成后退出，不进入插件安装和前台内容回归。
+- 在 `scripts/halo-2.28.1-smoke.mjs` 中增加真实管理端 Playwright 流程：使用 CI 内临时生成的管理员密码，通过 Halo Console 的主题外观设置页操作 `color_mode` 与 `light_hours`，分别保存 dark / auto / user；每次保存后读取 Halo JSON config，并打开全新访客页面验证 `window.__JOE_CONFIG__` 与首屏 `data-mode/data-color-scheme`。
+- 测试结束后将原始主题配置写回并再次读取核对。测试使用隔离容器与临时管理员身份，不访问真实站点。
+- 首轮运行发现测试脚本中恢复配置变量与既有变量重名，已修复为独立变量名。该语法问题发生在测试启动前，尚未触及 Halo 后台 UI 验证。
+- 管理端专用工作流最新运行 [#53259673388](https://github.com/oceansuc/halo-theme-joe-neo/actions/runs/53259673388) 正在执行；**在其实际管理表单保存、API readback、刷新后首屏断言通过前，不标记后台设置闭环通过，也不关闭 Batch 5。**
