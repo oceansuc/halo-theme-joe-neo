@@ -37,9 +37,10 @@ describe("article reading layout", () => {
     const body = readFileSync("src/components/post/ArticleBody.astro", "utf8");
     const hero = readFileSync("src/components/post/PostHero.astro", "utf8");
     const copyright = readFileSync("src/components/post/PostCopyright.astro", "utf8");
-    assert.ok(body.includes('th:if="${author != null}"'));
-    assert.ok(hero.includes('class="joe_post_hero__byline" th:if="${author != null}"'));
-    assert.ok(copyright.includes('class="item" th:if="${post.owner != null}"'));
+    assert.ok(body.includes('author?.metadata?.name == post.spec.owner'));
+    assert.ok(body.includes('author != null and author?.metadata?.name == post.spec.owner'));
+    assert.ok(hero.includes('class="joe_post_hero__byline" th:if="${author != null and author?.metadata?.name == post.spec.owner'));
+    assert.ok(copyright.includes('post.owner?.metadata?.name == post.spec.owner'));
   });
 
   it("hides related posts when both matching and filler lists are empty", () => {
