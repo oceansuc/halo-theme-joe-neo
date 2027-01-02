@@ -133,9 +133,15 @@
 
 /* 响应式 */
 @media (max-width: 500px) {
+  /* 窄屏悬浮操作组避开屏幕边缘与底部安全区，减小对正文行尾的遮挡。 */
   .joe_action {
-    bottom: 40px;
-    right: 20px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    right: 12px;
+  }
+
+  .joe_action_item {
+    width: 38px;
+    height: 38px;
   }
 }
 
