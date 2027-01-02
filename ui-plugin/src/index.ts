@@ -17,7 +17,7 @@ export default definePlugin({
         component: ThemeStudio,
         meta: {
           title: "Joe Neo 工作台",
-          permissions: ["system:themes:manage"],
+          permissions: ["system:themes:view"],
           menu: {
             name: "Joe Neo 工作台",
             group: "interface",
