@@ -378,7 +378,10 @@ const preExistingPosts = await adminRequest("/posts?page=0&size=100");
 for (const item of preExistingPosts.data?.items ?? []) {
   const existingPost = item.post;
   if (existingPost?.metadata?.name) {
-    await adminRequest("/posts/" + encodeURIComponent(existingPost.metadata.name), { method: "DELETE" });
+    await request(extensionApiBase + "/posts/" + encodeURIComponent(existingPost.metadata.name), {
+      method: "DELETE",
+      headers: { Authorization: auth, Accept: "application/json" },
+    });
   }
 }
 const remainingPosts = await adminRequest("/posts?page=0&size=100");
