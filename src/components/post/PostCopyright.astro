@@ -10,7 +10,7 @@ const SITE =
 
 <div class="joe_detail__copyright" th:if={el(POST_COPYRIGHT_ENABLED)}>
   <div class="content">
-    <div class="item" th:if="${post.owner != null}">
+    <div class="item" th:if="${post.owner != null and not #strings.isEmpty(post.owner?.displayName)}">
       <Fragment set:html={POST_ICONS.copyrightAuthor} />
       <span>版权归属：</span>
       <span
