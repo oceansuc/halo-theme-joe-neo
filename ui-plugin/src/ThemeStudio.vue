@@ -228,11 +228,11 @@ onMounted(loadConfig);
 <style>
 @layer halo-plugins.theme-joe-neo {
   .joe-neo-studio {
-    --studio-ink: var(--halo-c-text, #252a32);
-    --studio-muted: var(--halo-c-text-2, #77808c);
-    --studio-border: var(--halo-c-border, #e5e8ed);
-    --studio-surface: var(--halo-c-bg, #fff);
-    --studio-soft: var(--halo-c-bg-soft, #f5f7fa);
+    --studio-ink: var(--ui-color-foreground, #252a32);
+    --studio-muted: var(--ui-color-foreground-secondary, #77808c);
+    --studio-border: var(--ui-color-border, #e5e8ed);
+    --studio-surface: var(--ui-color-surface, #fff);
+    --studio-soft: var(--ui-color-surface-subtle, #f5f7fa);
     max-width: 1160px;
     margin: 0 auto;
     padding: 28px 32px 48px;
@@ -243,7 +243,7 @@ onMounted(loadConfig);
   .joe-neo-studio .eyebrow { margin:0 0 8px; color:var(--studio-muted); font-size:10px; font-weight:700; letter-spacing:.14em; }
   .joe-neo-studio h1 { margin:0; font-size:28px; font-weight:700; letter-spacing:-.04em; }
   .joe-neo-studio .intro { margin:8px 0 0; color:var(--studio-muted); font-size:13px; }
-  .joe-neo-studio .native-link,.joe-neo-studio .all-settings { color:var(--halo-c-primary,#2563eb); font-size:13px; text-decoration:none; }
+  .joe-neo-studio .native-link,.joe-neo-studio .all-settings { color:var(--ui-color-primary,#2563eb); font-size:13px; text-decoration:none; }
   .joe-neo-studio .studio-overview { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; padding:13px 16px; border:1px solid var(--studio-border); border-radius:12px; background:var(--studio-surface); }
   .joe-neo-studio .overview-copy { display:flex; align-items:center; gap:9px; font-size:12px; font-weight:600; }
   .joe-neo-studio .status-dot { width:7px; height:7px; border-radius:50%; background:#16a36a; box-shadow:0 0 0 3px rgb(22 163 106 / 12%); }
@@ -275,7 +275,7 @@ onMounted(loadConfig);
   .joe-neo-studio .preview-body p { margin:6px 0 14px; color:#77808c; font-size:11px; }
   .joe-neo-studio .preview-body button { padding:7px 12px; border:0; border-radius:6px; color:white; background:var(--studio-light); font-size:11px; }
   .joe-neo-studio .card-actions { display:flex; align-items:center; gap:14px; margin-top:18px; }
-  .joe-neo-studio .primary-button,.joe-neo-studio .state-panel button { min-height:38px; padding:0 16px; border:0; border-radius:7px; color:#fff; background:var(--halo-c-primary,#2563eb); font-size:12px; font-weight:600; cursor:pointer; }
+  .joe-neo-studio .primary-button,.joe-neo-studio .state-panel button { min-height:38px; padding:0 16px; border:0; border-radius:7px; color:#fff; background:var(--ui-color-primary,#2563eb); font-size:12px; font-weight:600; cursor:pointer; }
   .joe-neo-studio button:disabled { opacity:.55; cursor:wait; }
   .joe-neo-studio .text-button { border:0; color:var(--studio-muted); background:transparent; font-size:12px; cursor:pointer; }
   .joe-neo-studio .setting-links { display:grid; gap:0; }
