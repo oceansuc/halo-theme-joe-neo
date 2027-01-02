@@ -1,0 +1,74 @@
+name: Phase 5 - Halo admin theme settings end-to-end
+
+on:
+  push:
+    branches:
+      - phase-5/feature-development
+    paths:
+      - ".github/workflows/phase-5-halo-settings-admin.yml"
+      - "scripts/halo-2.28.1-smoke.mjs"
+      - "settings.yaml"
+      - "src/config/**"
+      - "src/components/head/ConfigScript.astro"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "astro.config.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  halo-admin-settings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: phase-5/feature-development
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22.23.4"
+      - name: Set up pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.26.0 --activate
+      - name: Install and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Install Playwright and Chromium
+        run: pnpm exec node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Start isolated Halo 2.28.1
+        run: |
+          docker pull halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36
+          docker run -d --name halo-joe-neo-settings -p 8090:8090 -e SPRING_THYMELEAF_CACHE=true -e JVM_OPTS="-Xmx1g -Xms256m" halohub/halo@sha256:394132be9231b0a12c44c91a3394b97016e8a449a50cb8af810f18ec1f0a7f36 --halo.security.basic-auth.disabled=false
+      - name: Run authenticated Halo admin settings regression
+        env:
+          HALO_URL: http://127.0.0.1:8090
+          HALO_ADMIN_USER: joe-neo-ci
+          HALO_ADMIN_PASSWORD: ${{ secrets.JOE_NEO_CI_ADMIN_PASSWORD }}
+          THEME_NAME: theme-joe-neo
+          THEME_ZIP: dist/theme-joe-neo.zip
+          HALO_REPORT: artifacts/halo-settings-admin/report.json
+          HALO_SCREENSHOTS: artifacts/halo-settings-admin/screenshots
+          SETTINGS_ONLY: "true"
+        run: |
+          if [ -z "$HALO_ADMIN_PASSWORD" ]; then
+            echo "JOE_NEO_CI_ADMIN_PASSWORD repository secret is required" >&2
+            exit 1
+          fi
+          node scripts/halo-2.28.1-smoke.mjs
+      - name: Capture Halo logs
+        if: always()
+        run: |
+          mkdir -p artifacts/halo-settings-admin
+          docker logs halo-joe-neo-settings > artifacts/halo-settings-admin/halo-container.log 2>&1 || true
+          docker rm -f halo-joe-neo-settings || true
+      - name: Upload settings regression evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: joe-neo-halo-admin-settings
+          path: artifacts/halo-settings-admin/**
+          if-no-files-found: ignore
+          retention-days: 30
