@@ -792,3 +792,16 @@
     font-size: 12px;
   }
 }
+
+
+/* Tablet: three featured cards retain readable labels without leaving a narrow
+   fourth column; the phone layout and compact horizontal mode remain unchanged. */
+@media (min-width: 769px) and (max-width: 992px) {
+  .page-index .joe_index__hot-list.hotlist {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .page-index .joe_index__hot-list.hotlist .item .link .inner {
+    height: 108px;
+  }
+}
