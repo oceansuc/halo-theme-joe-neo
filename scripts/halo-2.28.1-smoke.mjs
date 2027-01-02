@@ -730,18 +730,45 @@ const desktopCodeLayout = await page.locator("shiki-code").first().evaluate((hos
   const scrollers = elements.filter((element) => element.scrollWidth > element.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(element).overflowX));
   const scroller = scrollers.sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))[0] ?? pre;
   const language = elements.filter((element) => element.children.length === 0 && element.textContent.trim().toLowerCase() === "plaintext").sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
-  const range = document.createRange();
-  if (code) range.selectNodeContents(code);
-  const textRect = range.getBoundingClientRect();
   const languageRect = language?.getBoundingClientRect() ?? null;
-  const overlap = !!languageRect && textRect.width > 0 && languageRect.left < textRect.right && languageRect.right > textRect.left && languageRect.top < textRect.bottom && languageRect.bottom > textRect.top;
+  // Measure individual character boxes on the first rendered code line. A single
+  // Range over the entire CODE node returns one union rectangle, which can span
+  // thousands of pixels and falsely report collisions with the language badge.
+  const characterRects = [];
+  if (code) {
+    const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      for (let offset = 0; offset < node.textContent.length; offset += 1) {
+        const range = document.createRange();
+        range.setStart(node, offset);
+        range.setEnd(node, offset + 1);
+        const rect = range.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) characterRects.push(rect);
+      }
+    }
+  }
+  const firstLineTop = characterRects.length ? Math.min(...characterRects.map((rect) => rect.top)) : null;
+  const firstLineRects = characterRects.filter((rect) => firstLineTop !== null && Math.abs(rect.top - firstLineTop) < 1);
+  const overlapRects = languageRect ? firstLineRects.filter((rect) =>
+    languageRect.left < rect.right && languageRect.right > rect.left
+    && languageRect.top < rect.bottom && languageRect.bottom > rect.top
+  ) : [];
+  const textBounds = firstLineRects.length ? {
+    left: Math.min(...firstLineRects.map((rect) => rect.left)),
+    right: Math.max(...firstLineRects.map((rect) => rect.right)),
+    top: firstLineTop,
+    bottom: Math.max(...firstLineRects.map((rect) => rect.bottom)),
+  } : null;
   return {
     hostWidth: host.getBoundingClientRect().width,
     pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX } : null,
     scroller: scroller ? { tag: scroller.tagName, clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth, overflowX: getComputedStyle(scroller).overflowX } : null,
     language: languageRect ? { text: language.textContent.trim(), left: languageRect.left, right: languageRect.right, top: languageRect.top, bottom: languageRect.bottom } : null,
-    codeTextRect: { left: textRect.left, right: textRect.right, top: textRect.top, bottom: textRect.bottom },
-    languageOverlapsCode: overlap,
+    firstLineTextBounds: textBounds,
+    firstLineCharacterCount: firstLineRects.length,
+    overlappingCharacterRects: overlapRects.map((rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom })),
+    languageOverlapsCode: overlapRects.length > 0,
   };
 });
 assert.ok(desktopCodeLayout.scroller && desktopCodeLayout.scroller.scrollWidth > desktopCodeLayout.scroller.clientWidth + 1, "Desktop Shiki code line should overflow its code scroller: " + JSON.stringify(desktopCodeLayout));
@@ -840,18 +867,44 @@ const mobileCodeLayout = await page.locator("shiki-code").first().evaluate((host
   const scrollers = elements.filter((element) => element.scrollWidth > element.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(element).overflowX));
   const scroller = scrollers.sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))[0] ?? pre;
   const language = elements.filter((element) => element.children.length === 0 && element.textContent.trim().toLowerCase() === "plaintext").sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
-  const range = document.createRange();
-  if (code) range.selectNodeContents(code);
-  const textRect = range.getBoundingClientRect();
   const languageRect = language?.getBoundingClientRect() ?? null;
-  const languageOverlapsCode = !!languageRect && textRect.width > 0 && languageRect.left < textRect.right && languageRect.right > textRect.left && languageRect.top < textRect.bottom && languageRect.bottom > textRect.top;
-  if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+  // Measure individual character boxes on the first rendered code line. A single
+  // Range over the entire CODE node returns one union rectangle, which can span
+  // thousands of pixels and falsely report collisions with the language badge.
+  const characterRects = [];
+  if (code) {
+    const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      for (let offset = 0; offset < node.textContent.length; offset += 1) {
+        const range = document.createRange();
+        range.setStart(node, offset);
+        range.setEnd(node, offset + 1);
+        const rect = range.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) characterRects.push(rect);
+      }
+    }
+  }
+  const firstLineTop = characterRects.length ? Math.min(...characterRects.map((rect) => rect.top)) : null;
+  const firstLineRects = characterRects.filter((rect) => firstLineTop !== null && Math.abs(rect.top - firstLineTop) < 1);
+  const overlapRects = languageRect ? firstLineRects.filter((rect) =>
+    languageRect.left < rect.right && languageRect.right > rect.left
+    && languageRect.top < rect.bottom && languageRect.bottom > rect.top
+  ) : [];
+  const textBounds = firstLineRects.length ? {
+    left: Math.min(...firstLineRects.map((rect) => rect.left)),
+    right: Math.max(...firstLineRects.map((rect) => rect.right)),
+    top: firstLineTop,
+    bottom: Math.max(...firstLineRects.map((rect) => rect.bottom)),
+  } : null;
   return {
     hostWidth: host.getBoundingClientRect().width,
     pre: pre ? { clientWidth: pre.clientWidth, scrollWidth: pre.scrollWidth, overflowX: getComputedStyle(pre).overflowX } : null,
     scroller: scroller ? { tag: scroller.tagName, clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth, overflowX: getComputedStyle(scroller).overflowX, scrollLeft: scroller.scrollLeft, maxScrollLeft: scroller.scrollWidth - scroller.clientWidth } : null,
     language: languageRect ? { text: language.textContent.trim(), left: languageRect.left, right: languageRect.right, top: languageRect.top, bottom: languageRect.bottom } : null,
-    codeTextRect: { left: textRect.left, right: textRect.right, top: textRect.top, bottom: textRect.bottom },
+    firstLineTextBounds: textBounds,
+    firstLineCharacterCount: firstLineRects.length,
+    overlappingCharacterRects: overlapRects.map((rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom })),
     languageOverlapsCode,
   };
 });
