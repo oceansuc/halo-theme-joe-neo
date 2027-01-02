@@ -24,6 +24,11 @@ on:
       - "*.yml"
   workflow_dispatch:
 
+# A newer push supersedes an older runtime attempt; avoid overlapping Halo containers.
+concurrency:
+  group: joe-neo-halo-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -95,7 +100,11 @@ jobs:
       - name: Capture logs and stop Halo
         if: always()
         run: |
-          docker logs halo-joe-neo > artifacts/halo-2.28.1/halo-container.log 2>&1 || true
+          mkdir -p artifacts/halo-2.28.1
+          docker ps -a --filter name=halo-joe-neo > artifacts/halo-2.28.1/halo-container-status.txt 2>&1 || true
+          docker inspect halo-joe-neo > artifacts/halo-2.28.1/halo-container-inspect.json 2>&1 || true
+          docker logs --timestamps halo-joe-neo > artifacts/halo-2.28.1/halo-container.log 2>&1 || true
+          tail -n 250 artifacts/halo-2.28.1/halo-container.log > artifacts/halo-2.28.1/halo-container-tail.log 2>&1 || true
           docker rm -f halo-joe-neo || true
       - name: Upload runtime evidence
         if: always()
