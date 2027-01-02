@@ -380,6 +380,35 @@ try {
   await saveThroughAdmin("dark", "");
   await saveThroughAdmin("auto", "6:30~18:30");
   await saveThroughAdmin("user", "");
+
+  // Verify the theme-owned Studio route and its real Halo config read/write loop.
+  const studioBefore = await adminRequest(themeBase + "/json-config");
+  const studioPage = await settingsContext.newPage();
+  await studioPage.goto(baseUrl + "/console/theme/joe-neo-studio", {
+    waitUntil: "domcontentloaded",
+    timeout: 45_000,
+  });
+  await studioPage.getByRole("heading", { name: "主题工作台" }).waitFor({ state: "visible", timeout: 20_000 });
+  await studioPage.getByText("已连接 Halo 主题配置").waitFor({ state: "visible", timeout: 10_000 });
+  assert.equal(
+    Number(await studioPage.locator("#studio-width").inputValue()),
+    Number(studioBefore.data?.appearance?.content_width ?? 1320),
+    "Joe Neo Studio did not load the persisted content width",
+  );
+  await studioPage.screenshot({ path: path.join(screenshotDir, "joe-neo-studio.png"), fullPage: true });
+  await studioPage.getByRole("button", { name: "保存外观设置" }).click();
+  await studioPage.getByText("设置已保存，并已从 Halo 重新读取确认。").waitFor({ state: "visible", timeout: 15_000 });
+  const studioAfter = await adminRequest(themeBase + "/json-config");
+  const unrelatedBefore = Object.fromEntries(Object.entries(studioBefore.data).filter(([key]) => key !== "appearance"));
+  const unrelatedAfter = Object.fromEntries(Object.entries(studioAfter.data).filter(([key]) => key !== "appearance"));
+  assert.deepEqual(unrelatedAfter, unrelatedBefore, "Joe Neo Studio save overwrote unrelated theme setting groups");
+  assert.equal(
+    Number(studioAfter.data?.appearance?.content_width),
+    Number(studioBefore.data?.appearance?.content_width ?? 1320),
+    "Joe Neo Studio changed content width without user input",
+  );
+  console.log("Joe Neo Studio route and config save/readback passed");
+  await studioPage.close();
   await settingsContext.close();
 } finally {
   await settingsBrowser.close();
