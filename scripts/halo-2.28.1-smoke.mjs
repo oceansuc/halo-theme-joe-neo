@@ -833,15 +833,21 @@ assert.ok(firstTocHref?.startsWith("#"), "Mobile TOC entries should link to arti
 await page.locator("#js-toc-mobile .toc-link").first().click();
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await page.locator("html").evaluate((element) => element.ownerDocument.defaultView.location.hash), firstTocHref, "Selecting a TOC entry should navigate to its heading");
-// Scroll the dock over real article text and verify the production collision guard hides it.
+// Position the dock over the copyright text at the end of the reading wrapper.
+// This catches the prior gap: the dock check used to stop at .joe_detail__article.
 await page.evaluate(() => {
-  const article = document.querySelector(".joe_detail__article");
-  if (article) window.scrollTo(0, window.scrollY + article.getBoundingClientRect().top + 180 - window.innerHeight + 70);
+  const copyright = document.querySelector(".joe_detail__copyright");
+  const dock = document.querySelector(".joe_action");
+  if (copyright && dock) {
+    const dockHeight = dock.getBoundingClientRect().height || 180;
+    const targetViewportY = window.innerHeight - dockHeight / 2 - 35;
+    window.scrollTo(0, window.scrollY + copyright.getBoundingClientRect().top - targetViewportY);
+  }
 });
 await page.waitForTimeout(250);
 const mobileActionOverlap = await page.locator(".joe_action").evaluate((dock) => {
   const dockRect = dock.getBoundingClientRect();
-  const walker = document.createTreeWalker(document.querySelector(".joe_detail__article"), NodeFilter.SHOW_TEXT, {
+  const walker = document.createTreeWalker(document.querySelector(".joe_detail-wrapper"), NodeFilter.SHOW_TEXT, {
     acceptNode: (node) => node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
   });
   let overlap = false;
@@ -858,7 +864,9 @@ const mobileActionOverlap = await page.locator(".joe_action").evaluate((dock) =>
     if (overlap) break;
   }
   const style = getComputedStyle(dock);
-  return { overlap, hidden: style.visibility === "hidden" || Number.parseFloat(style.opacity) <= 0.02, className: dock.className };
+  const copyright = document.querySelector(".joe_detail__copyright");
+  const copyrightRect = copyright?.getBoundingClientRect();
+  return { overlap, hidden: style.visibility === "hidden" || Number.parseFloat(style.opacity) <= 0.02, className: dock.className, copyrightTop: copyrightRect?.top ?? null, dockTop: dockRect.top, dockBottom: dockRect.bottom };
 });
 assert.ok(!mobileActionOverlap.overlap || mobileActionOverlap.hidden, "Mobile action dock overlaps visible article text: " + JSON.stringify(mobileActionOverlap));
 await page.evaluate(() => window.scrollTo(0, 0));
