@@ -1116,42 +1116,42 @@ spec:
           id: card_commenters
           key: card_commenters
           label: 文章卡片显示评论者头像
-          value: true
+          value: false
           help: 在文章卡片底部叠放最近几位评论者的头像；每篇有评论的文章会多一次评论查询
         - $formkit: switch
           name: compact_mobile
           id: compact_mobile
           key: compact_mobile
           label: 手机端紧凑首页
-          value: true
+          value: false
           help: 屏幕较窄时，精选推荐改为横向滑动的一行，瞬间只显示最新一条，让文章列表更早出现在第一屏
         - $formkit: switch
           name: resume_bar
           id: resume_bar
           key: resume_bar
           label: 继续阅读提示
-          value: true
+          value: false
           help: 访客上次有文章读到一半时，在文章列表上方提示「上次读到《…》45%」，点击回到上次的位置；阅读记录只保存在访客的浏览器里
         - $formkit: switch
           name: on_this_day
           id: on_this_day
           key: on_this_day
           label: 那年今日
-          value: true
+          value: false
           help: 往年的今天写过文章时，在文章列表上方列出来；没有时不显示
         - $formkit: switch
           name: freshness_badge
           id: freshness_badge
           key: freshness_badge
           label: 新文章 / 更新标记
-          value: true
+          value: false
           help: 7 天内发布的文章标「新」；早先发布、7 天内又修改过的标「已更新」。访客读过后自动去掉
         - $formkit: switch
           name: category_tabs
           id: category_tabs
           key: category_tabs
           label: 分类标签页
-          value: true
+          value: false
           help: 文章列表上方显示文章最多的几个分类，点击后在原地切换为该分类的文章，不跳转页面
         - $formkit: number
           name: category_tabs_count
