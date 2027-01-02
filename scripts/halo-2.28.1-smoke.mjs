@@ -254,7 +254,83 @@ await adminRequest(themeBase + "/json-config", {
 });
 const changedThemeConfigReadback = await adminRequest(themeBase + "/json-config");
 assert.deepEqual(changedThemeConfigReadback.data, changedThemeConfig, "Changed theme setting did not persist");
+
 console.log("Theme setting changed and saved: appearance.content_width =", changedContentWidth);
+
+// Exercise the actual Halo 2.28.1 console form (not only its JSON-config API).
+// The page is opened in a fresh authenticated browser context; after each submit,
+// the persisted server config and a newly loaded public page are checked.
+const settingsBrowser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+try {
+  const settingsContext = await settingsBrowser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    extraHTTPHeaders: { Authorization: auth },
+  });
+  const settingsPage = await settingsContext.newPage();
+  settingsPage.setDefaultTimeout(15_000);
+  const settingsUrl = baseUrl + "/console/themes/appearance?theme=" + encodeURIComponent(themeName);
+  await settingsPage.goto(settingsUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  await settingsPage.locator("#color_mode").waitFor({ state: "visible" });
+  assert.equal(await settingsPage.locator("#color_mode").count(), 1, "Halo admin appearance form did not expose color_mode");
+  const saveButton = settingsPage.getByRole("button", { name: /保存|save/i }).last();
+  assert.equal(await saveButton.count(), 1, "Halo admin theme settings save button was not found");
+
+  const saveThroughAdmin = async (mode, hours) => {
+    await settingsPage.locator("#color_mode").selectOption(mode);
+    if (mode === "auto") {
+      await settingsPage.locator("#light_hours").fill(hours);
+    }
+    await saveButton.click();
+    await settingsPage.getByText(/保存成功|保存成功|saved successfully/i).waitFor({ state: "visible", timeout: 10_000 }).catch(async () => {
+      // Halo toast wording varies by locale; the persisted API readback is authoritative.
+      await settingsPage.waitForTimeout(500);
+    });
+    const readback = await adminRequest(themeBase + "/json-config");
+    assert.equal(readback.data?.appearance?.color_mode, mode, "Halo admin form did not persist color_mode=" + mode);
+    if (mode === "auto") {
+      assert.equal(readback.data?.appearance?.light_hours, hours, "Halo admin form did not persist light_hours");
+    }
+    const publicPage = await settingsContext.newPage();
+    await publicPage.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+    const firstPaint = await publicPage.evaluate(() => ({
+      mode: document.documentElement.getAttribute("data-mode"),
+      colorScheme: document.documentElement.getAttribute("data-color-scheme"),
+      configMode: window.__JOE_CONFIG__?.raw?.themeMode,
+      lightTimeScope: window.__JOE_CONFIG__?.raw?.lightTimeScope,
+    }));
+    assert.equal(firstPaint.configMode, mode, "Fresh page did not receive saved theme mode " + mode);
+    assert.ok(["light", "dark"].includes(firstPaint.mode), "Fresh page did not apply a valid color mode");
+    assert.equal(firstPaint.colorScheme, firstPaint.mode, "First-paint color scheme and mode diverged");
+    if (mode === "auto") assert.equal(firstPaint.lightTimeScope, hours, "Fresh page did not receive saved auto-mode hours");
+    if (mode === "dark") assert.equal(firstPaint.mode, "dark", "Fixed dark mode was not applied on first paint");
+    await publicPage.close();
+    console.log("Halo admin settings save/reload passed:", JSON.stringify({ mode, hours: mode === "auto" ? hours : undefined, firstPaint }));
+  };
+
+  await saveThroughAdmin("dark", "");
+  await saveThroughAdmin("auto", "6:30~18:30");
+  await saveThroughAdmin("user", "");
+  await settingsContext.close();
+} finally {
+  await settingsBrowser.close();
+}
+
+// Restore the original config after the real admin-form test so subsequent runtime
+// fixtures start from the same deterministic baseline.
+await adminRequest(themeBase + "/json-config", {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(configBeforeSave),
+});
+const restoredThemeConfig = await adminRequest(themeBase + "/json-config");
+assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Theme config was not restored after admin UI regression");
+console.log("Restored original theme config after admin UI regression");
+
+if (process.env.SETTINGS_ONLY === "true") {
+  console.log("Settings-only runtime completed; skipping frontend/plugin regression by request.");
+  process.exit(0);
+}
+
 
 // Plugin versions are pinned and their JAR checksums are verified by the workflow.
 await installPlugin("PluginLinks", "plugin-links-2.6.0.jar", "2.6.0");
