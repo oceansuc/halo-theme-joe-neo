@@ -280,3 +280,17 @@ Phase 5 不修改 main、不合并、不发布，除非用户另行明确要求�
 
 **边界覆盖说明：** 缺失作者和无相关文章的模板条件已由单元测试验证，当前 Runtime 的稀疏文章 fixture 验证了无分类、无封面和缺失相邻文章；尚未在 Halo 中成功构造 owner 为空、且 relatedPosts/fillerPosts 同时为空的真实模型 fixture。因此这两种数据边界不能标记为真实 Halo Runtime 已覆盖。截图采样也验证布局尺寸与响应式状态，不等同于 Joe6/Neo 同数据、同视口的像素级视觉对照。
 
+#### Batch 4 第三轮：Shiki 标记避让、移动端操作栏与最终回归（2027-01-02）
+
+- Shiki 语言标记与代码文本的顶部避让已通过实际字符矩形检测：桌面代码块顶部 padding 为 32px，移动端为 28px；桌面和移动端均无语言标记/代码字符重叠。
+- 移动端代码块在最右侧滚动位置仍保持内部横向滚动：容器宽 358px、内容宽 2593px、scrollLeft/maxScrollLeft 均为 2235；语言标记与代码字符仍无重叠。
+- 移动端阅读操作栏加入与正文/版权区的几何重叠检查。Runtime 实测 overlap=false；版权区 top=545.06px，操作栏 top=657px、bottom=828px，未覆盖版权内容。
+- 连续媒体 fixture 依次包含段落、iframe、段落、video、段落和 Mermaid；媒体宽度、段落间距与顺序均已采样。移动端 iframe/video 各 358px，文章容器 scrollWidth/clientWidth 均为 358px；宽表格在自身容器内滚动，不撑宽整页。
+- 文章真实数据 fixture 与稀疏数据 fixture 均通过：正常文章具有标题、作者、头像、正文、目录、操作栏、版权、两项导航及两张相关文章卡片；ownerless fixture 的作者/头像/版权作者行均为 0，版权保留，上一篇/下一篇均为无链接空状态，相关文章区域不渲染。
+- 已检查 Runtime 截图 `post-reading-desktop.png`、`post-reading-mobile.png`、`post-reading-dark.png`、`post-reading-long-title.png`、`post-reading-code-mobile-right.png`、`article-reading-desktop.png`、`article-reading-mobile.png` 和 `article-ownerless-no-related.png`。长标题可换行；暗色代码块使用 Shiki dark theme；移动端代码右侧滚动没有覆盖语言标记；稀疏文章不输出空作者/相关文章 UI。
+- 最新提交 `1de37226d832461d45755af08e1684fb18b43d2e`：Validation `#53244566590` success；Halo Runtime `#53244566597` success。Runtime artifact `18443982026`。主题资源失败、同源 HTTP 失败和页面 JavaScript 异常均为 0；缺失路由的 404 是预期测试结果。点赞请求记录一次浏览器生命周期 `net::ERR_ABORTED`，但此前业务断言已确认服务端 HTTP 200，非本轮文章阅读回归失败。
+
+**Batch 4 工程回归结论：** 文章头部、正文、目录、阅读进度、Shiki/Mermaid 明暗主题、代码复制、媒体布局、版权复制、分享、打赏、移动端操作栏避让、上一篇/下一篇和相关文章，以及缺失作者/缺失相邻文章/无相关文章等边界均有自动化或 Halo Runtime 证据；最新 Validation 与 Halo Runtime 双通过。可关闭本批工程回归。
+
+**视觉验收限制：** 已完成 Joe Neo 桌面、移动、暗色、长标题和代码横向滚动截图检查；但本轮没有 Joe6 与 Joe Neo 在相同数据、相同视口和相同主题模式下的成对截图。因此只能确认 Joe Neo 当前截图无明显布局/溢出缺陷，不能宣称与 Joe6 像素级一致。该限制继续列为视觉对照风险，不阻塞本批已完成的工程回归；后续如取得可复现 Joe6 基线环境，再补做成对截图。Batch 5 尚未开始。
+
