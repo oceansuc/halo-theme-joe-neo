@@ -378,13 +378,13 @@ const ownerlessPostPath = await createContent({
   name: "joe-neo-ownerless-post",
   title: "Joe Neo Ownerless Article Fixture",
   slug: "joe-neo-ownerless-post",
-  text: "Runtime boundary fixture with no owner and no related posts.",
-  owner: null,
+  text: "Runtime boundary fixture with an unresolved owner and no related posts.",
+  owner: "joe-neo-missing-author",
 });
 const ownerlessListed = await adminRequest("/posts?page=0&size=30&keyword=" + encodeURIComponent("Joe Neo Ownerless Article Fixture"));
 const ownerlessResource = (ownerlessListed.data?.items ?? []).map((item) => item.post).find((item) => item?.metadata?.name === "joe-neo-ownerless-post");
 assert.ok(ownerlessResource, "Halo did not return the ownerless boundary post");
-assert.equal(ownerlessResource.spec?.owner ?? null, null, "Halo did not persist a null owner for the ownerless boundary post");
+assert.equal(ownerlessResource.spec?.owner, "joe-neo-missing-author", "Halo did not preserve the unresolved owner reference for the missing-author boundary post");
 const boundaryBrowser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 const boundaryPage = await boundaryBrowser.newPage({ viewport: { width: 1440, height: 1000 } });
 await boundaryPage.goto(baseUrl + ownerlessPostPath, { waitUntil: "domcontentloaded", timeout: 45_000 });
