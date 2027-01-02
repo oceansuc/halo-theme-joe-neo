@@ -284,13 +284,22 @@ try {
     const option = settingsPage.locator('[role="option"]').filter({ hasText: optionLabels[mode] }).first();
     await option.waitFor({ state: "visible", timeout: 10_000 });
     await option.click();
-    const expectedLabel = mode === "dark" ? /深色|暗黑/ : mode === "auto" ? /自动/ : /访客切换|用户模式/;
+    const selectedLabel = (await option.innerText()).trim();
+    const selectedState = await modeField.evaluate((field) => ({
+      tagName: field.tagName,
+      value: "value" in field ? field.value : "",
+      text: field.textContent?.trim() ?? "",
+      ariaLabel: field.getAttribute("aria-label"),
+    }));
+    console.log("Halo color mode option selected:", JSON.stringify({ mode, selectedLabel, selectedState }));
     await settingsPage.waitForFunction(
-      ({ expected }) => {
-        const field = document.querySelector('input[role="combobox"][aria-label="颜色模式"]');
-        return Boolean(field && expected.test(field.value));
+      ({ selectedLabel }) => {
+        const field = document.querySelector('[role="combobox"][aria-label="颜色模式"]');
+        if (!field) return false;
+        const current = "value" in field ? field.value : field.textContent;
+        return String(current ?? "").trim().includes(selectedLabel);
       },
-      { expected: expectedLabel },
+      { selectedLabel },
       { timeout: 5_000 },
     );
     if (mode === "auto") {
