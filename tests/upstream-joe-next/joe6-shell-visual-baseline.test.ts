@@ -119,7 +119,9 @@ describe("Joe6 global shell visual baseline", () => {
     const styles = read("src/styles/components/action.css");
     assert.match(actions, /function initFooterAvoidance/);
     assert.match(actions, /function initFooterAvoidance/);
+    assert.match(actions, /\$\(".joe_detail-wrapper"\) \|\| \$\(".joe_detail__article"\)/);
     assert.match(actions, /document\.createTreeWalker\(article, NodeFilter\.SHOW_TEXT/);
+    assert.ok(actions.includes('article.querySelectorAll("img, iframe, video, pre, table, .mermaid, svg")'));
     assert.ok(actions.includes("actions.classList.toggle(\"joe_action--content-overlap\", textOverlap)"));
     assert.ok(actions.includes("rect.left < dock.right && rect.right > dock.left"));
     assert.ok(actions.includes("rect.top < dock.bottom && rect.bottom > dock.top"));
