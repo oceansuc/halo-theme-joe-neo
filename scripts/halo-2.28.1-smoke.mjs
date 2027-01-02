@@ -279,17 +279,47 @@ try {
   assert.equal(await saveButton.count(), 1, "Halo admin theme settings save button was not found");
 
   const saveThroughAdmin = async (mode, hours) => {
-    const optionLabels = { dark: /深色|暗黑/, auto: /自动/, user: /访客切换|用户模式/ };
+    const optionLabels = { dark: ["深色", "暗黑"], auto: ["自动"], user: ["访客切换", "用户模式"] };
     await modeField.click();
-    const option = settingsPage.locator('[role="option"]').filter({ hasText: optionLabels[mode] }).first();
-    await option.waitFor({ state: "visible", timeout: 10_000 });
+    const optionList = settingsPage.locator('[role="option"]');
+    await optionList.first().waitFor({ state: "visible", timeout: 10_000 });
+    const expandedOptions = await optionList.evaluateAll((options) => options.map((option, index) => ({
+      index,
+      text: (option.innerText || option.textContent || "").trim(),
+      role: option.getAttribute("role"),
+      ariaSelected: option.getAttribute("aria-selected"),
+      dataValue: option.getAttribute("data-value"),
+      className: typeof option.className === "string" ? option.className : "",
+    })));
+    const expandedState = await modeField.evaluate((field) => ({
+      tagName: field.tagName,
+      value: "value" in field ? field.value : "",
+      text: field.textContent?.trim() ?? "",
+      ariaLabel: field.getAttribute("aria-label"),
+      ariaExpanded: field.getAttribute("aria-expanded"),
+      ariaControls: field.getAttribute("aria-controls"),
+      outerHTML: field.outerHTML,
+    }));
+    await settingsPage.screenshot({ path: path.join(screenshotDir, `admin-color-mode-${mode}-options.png`), fullPage: true });
+    console.log("Halo color mode dropdown expanded:", JSON.stringify({ mode, expandedState, expandedOptions }));
+    const expectedLabels = optionLabels[mode];
+    const matchingOptions = expandedOptions.filter((item) =>
+      expectedLabels.some((label) => item.text.toLowerCase().includes(label.toLowerCase()))
+    );
+    assert.equal(
+      matchingOptions.length,
+      1,
+      `Expected one actual Halo option for ${mode}; found ${matchingOptions.length}. Options: ${JSON.stringify(expandedOptions)}`,
+    );
+    const option = optionList.nth(matchingOptions[0].index);
     await option.click();
-    const selectedLabel = (await option.innerText()).trim();
+    const selectedLabel = matchingOptions[0].text;
     const selectedState = await modeField.evaluate((field) => ({
       tagName: field.tagName,
       value: "value" in field ? field.value : "",
       text: field.textContent?.trim() ?? "",
       ariaLabel: field.getAttribute("aria-label"),
+      ariaExpanded: field.getAttribute("aria-expanded"),
     }));
     console.log("Halo color mode option selected:", JSON.stringify({ mode, selectedLabel, selectedState }));
     await settingsPage.waitForFunction(
@@ -308,7 +338,7 @@ try {
       await hoursField.fill(hours);
     }
     await saveButton.click();
-    await settingsPage.getByText(/保存成功|保存成功|saved successfully/i).waitFor({ state: "visible", timeout: 10_000 }).catch(async () => {
+    await settingsPage.getByText(/保存成功|saved successfully/i).waitFor({ state: "visible", timeout: 10_000 }).catch(async () => {
       // Halo toast wording varies by locale; the persisted API readback is authoritative.
       await settingsPage.waitForTimeout(500);
     });
