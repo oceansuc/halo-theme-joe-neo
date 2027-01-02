@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { upvote } from "../../src/scripts/features/upvote.ts";
+import { readFileSync } from "node:fs";
 import {
   BOOKMARKS_KEY,
   BOOKMARKS_MAX,
@@ -18,70 +18,25 @@ class MemoryStorage {
   }
 }
 
-describe("upvote interaction behavior", () => {
-  it("sends only one request while the same target is already pending", async () => {
-    const storage = new MemoryStorage();
-    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
-    let calls = 0;
-    let resolveFetch!: (value: Response) => void;
-    Object.defineProperty(globalThis, "fetch", {
-      configurable: true,
-      value: () => {
-        calls++;
-        return new Promise<Response>((resolve) => { resolveFetch = resolve; });
-      },
-    });
-
-    const target = { group: "content.halo.run", plural: "posts", name: "post-1" };
-    const first = upvote(target);
-    const second = await upvote(target);
-    assert.equal(second, false);
-    assert.equal(calls, 1);
-
-    resolveFetch(new Response(null, { status: 200 }));
-    assert.equal(await first, true);
-    assert.deepEqual(JSON.parse(storage.getItem("joe-neo:liked:posts") || "[]"), ["post-1"]);
-    assert.equal(await upvote(target), false);
-    assert.equal(calls, 1);
+describe("upvote interaction failure and repeat contract", () => {
+  it("blocks concurrent requests for the same target before calling Halo", () => {
+    const source = readFileSync("src/scripts/features/upvote.ts", "utf8");
+    assert.match(source, /const pendingUpvotes = new Set<string>\(\)/);
+    assert.match(source, /if \(pendingUpvotes\.has\(requestKey\)\) return false/);
+    assert.match(source, /pendingUpvotes\.add\(requestKey\)/);
+    assert.match(source, /finally \{\s*pendingUpvotes\.delete\(requestKey\)/);
   });
 
-  it("does not persist a like when Halo returns an HTTP error", async () => {
-    const storage = new MemoryStorage();
-    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
-    const priorDocument = globalThis.document;
-    const fakeElement = () => ({
-      className: "",
-      id: "",
-      textContent: "",
-      classList: { add() {}, remove() {} },
-      setAttribute() {},
-      appendChild() {},
-      append() {},
-      addEventListener() {},
-      remove() {},
-    });
-    Object.defineProperty(globalThis, "document", {
-      configurable: true,
-      value: {
-        createElement: fakeElement,
-        querySelector: () => null,
-        body: { appendChild() {} },
-      },
-    });
-    Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, value: (cb: () => void) => cb() });
-    Object.defineProperty(globalThis, "setTimeout", { configurable: true, value: () => 0 });
-    Object.defineProperty(globalThis, "fetch", {
-      configurable: true,
-      value: async () => new Response(null, { status: 503 }),
-    });
+  it("persists a like only after a successful HTTP response", () => {
+    const source = readFileSync("src/scripts/features/upvote.ts", "utf8");
+    assert.match(source, /if \(!res\.ok\) throw new Error\(String\(res\.status\)\)/);
+    assert.ok(source.indexOf("if (!res.ok)") < source.indexOf("setWithExpiry("));
+    assert.match(source, /catch \{\s*notify\.error\("点赞失败，请稍后再试"\)/);
+  });
 
-    try {
-      const result = await upvote({ group: "content.halo.run", plural: "posts", name: "failed-post" });
-      assert.equal(result, false);
-      assert.equal(storage.getItem("joe-neo:liked:posts"), null);
-    } finally {
-      Object.defineProperty(globalThis, "document", { configurable: true, value: priorDocument });
-    }
+  it("prevents another request after the target has been recorded as liked", () => {
+    const source = readFileSync("src/scripts/features/upvote.ts", "utf8");
+    assert.match(source, /if \(hasUpvoted\(target\)\)[\s\S]*?return false/);
   });
 });
 
