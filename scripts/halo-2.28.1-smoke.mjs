@@ -371,8 +371,18 @@ await createExtension("categories", category);
 await createExtension("tags", tag);
 console.log("Created taxonomy fixtures:", category.metadata.name, tag.metadata.name);
 
-// Run the true empty-content boundary before creating any other posts: this leaves the
-// published post finder with exactly one post, so both relatedList and fillerPosts are empty.
+// Run the true empty-content boundary before creating any other posts. Halo's fresh
+// installation may contain a starter article, so remove pre-existing posts first; otherwise
+// RelatedPosts correctly uses that starter article as a filler card and the fixture is not empty.
+const preExistingPosts = await adminRequest("/posts?page=0&size=100");
+for (const item of preExistingPosts.data?.items ?? []) {
+  const existingPost = item.post;
+  if (existingPost?.metadata?.name) {
+    await adminRequest("/posts/" + encodeURIComponent(existingPost.metadata.name), { method: "DELETE" });
+  }
+}
+const remainingPosts = await adminRequest("/posts?page=0&size=100");
+assert.equal((remainingPosts.data?.items ?? []).length, 0, "Runtime empty-content fixture requires a clean post collection");
 const ownerlessPostPath = await createContent({
   kind: "Post",
   name: "joe-neo-ownerless-post",
