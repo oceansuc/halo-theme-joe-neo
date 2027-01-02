@@ -990,6 +990,11 @@ assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "true");
 await page.keyboard.press("Escape");
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
+// Drawer and backdrop have independent visibility transitions. Wait for the
+// backdrop to stop intercepting pointer events before exercising a second open.
+const mobileTocBackdrop = page.locator(".joe_header__mask");
+await mobileTocBackdrop.waitFor({ state: "hidden", timeout: 5_000 });
+assert.equal(await mobileTocBackdrop.evaluate((mask) => mask.classList.contains("active")), false, "Mobile TOC backdrop should be inactive after Escape");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
 await mobileTocButton.click();
 await mobileTocDrawer.waitFor({ state: "visible", timeout: 5_000 });
