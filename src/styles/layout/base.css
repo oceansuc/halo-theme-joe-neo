@@ -272,11 +272,9 @@ html[data-mode="dark"] {
   }
 }
 
-/* Tablet homepage: keep the content surface close to the navigation. Some header
-   variants reserve extra vertical space at this breakpoint; the index page uses
-   the same compact top rhythm as desktop and phone layouts. */
+/* Tablet homepage: constrain the index container's top spacing at tablet widths. */
 @media (min-width: 769px) and (max-width: 992px) {
-  #Joe > .joe_container.page-index {
+  #Joe #swup > .joe_container.joe_main_container.page-index {
     margin-top: 20px;
   }
 }
