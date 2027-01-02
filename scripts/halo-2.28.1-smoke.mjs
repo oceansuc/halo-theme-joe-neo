@@ -209,6 +209,18 @@ const changedContentWidth = 1427;
 const changedThemeConfig = structuredClone(configBeforeSave);
 changedThemeConfig.appearance ??= {};
 changedThemeConfig.appearance.content_width = changedContentWidth;
+// Keep the homepage fixture focused on the content layout (no hero spacer),
+// and provide real featured cards so their grid and transition into the list are rendered.
+changedThemeConfig.home ??= {};
+changedThemeConfig.home.hero = false;
+changedThemeConfig.home.featured = true;
+changedThemeConfig.home.featured_title = "精选推荐";
+changedThemeConfig.home.featured_items = [
+  { source: "custom", custom: { title: "设计与灵感", subtitle: "精选内容测试卡片", url: "/categories/joe-neo-ci-category", image: "" } },
+  { source: "custom", custom: { title: "开发与技术", subtitle: "精选内容测试卡片", url: "/categories/joe-neo-ci-category", image: "" } },
+  { source: "custom", custom: { title: "生活记录", subtitle: "精选内容测试卡片", url: "/categories/joe-neo-ci-category", image: "" } },
+  { source: "custom", custom: { title: "项目归档", subtitle: "精选内容测试卡片", url: "/categories/joe-neo-ci-category", image: "" } },
+];
 changedThemeConfig.post ??= {};
 changedThemeConfig.post.comments = true;
 changedThemeConfig.post.meta = true;
@@ -847,6 +859,20 @@ for (const viewport of [
     document: document.documentElement.scrollWidth,
     body: document.body.scrollWidth,
   }));
+  const verticalSpacing = await page.evaluate(() => {
+    const header = document.querySelector(".joe_header");
+    const content = document.querySelector("#Joe > .joe_container.page-index");
+    if (!header || !content) return null;
+    return {
+      headerBottom: Math.round(header.getBoundingClientRect().bottom),
+      contentTop: Math.round(content.getBoundingClientRect().top),
+      gap: Math.round(content.getBoundingClientRect().top - header.getBoundingClientRect().bottom),
+    };
+  });
+  assert.ok(verticalSpacing && verticalSpacing.gap >= 0 && verticalSpacing.gap <= 48,
+    "Homepage has excessive vertical whitespace below the header: " + JSON.stringify(verticalSpacing));
+  assert.equal(await page.locator(".joe_index__hot-list.hotlist .item").count(), 4,
+    "Homepage should render all four featured fixture cards");
   assert.ok(
     dimensions.document <= viewport.width + 1 && dimensions.body <= viewport.width + 1,
     `Homepage overflows horizontally at ${viewport.width}px: ${JSON.stringify(dimensions)}`,
