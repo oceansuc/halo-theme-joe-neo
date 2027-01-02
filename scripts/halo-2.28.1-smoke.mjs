@@ -905,7 +905,7 @@ const mobileCodeLayout = await page.locator("shiki-code").first().evaluate((host
     firstLineTextBounds: textBounds,
     firstLineCharacterCount: firstLineRects.length,
     overlappingCharacterRects: overlapRects.map((rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom })),
-    languageOverlapsCode,
+    languageOverlapsCode: overlapRects.length > 0,
   };
 });
 assert.ok(mobileCodeLayout.scroller && mobileCodeLayout.scroller.scrollWidth > mobileCodeLayout.scroller.clientWidth + 1, "Mobile Shiki code line should be horizontally scrollable: " + JSON.stringify(mobileCodeLayout));
