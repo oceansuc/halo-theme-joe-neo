@@ -36,6 +36,11 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+      - name: Resolve built theme package
+        run: |
+          package="$(find dist -maxdepth 1 -name '*.zip' -print -quit)"
+          test -n "$package"
+          echo "THEME_ZIP=$package" >> "$GITHUB_ENV"
       - name: Install Playwright and Chromium
         run: pnpm exec node node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Start isolated Halo 2.28.1
@@ -47,7 +52,6 @@ jobs:
           HALO_URL: http://127.0.0.1:8090
           HALO_ADMIN_USER: joe-neo-ci
           THEME_NAME: theme-joe-neo
-          THEME_ZIP: dist/theme-joe-neo.zip
           HALO_REPORT: artifacts/halo-settings-admin/report.json
           HALO_SCREENSHOTS: artifacts/halo-settings-admin/screenshots
           SETTINGS_ONLY: "true"
