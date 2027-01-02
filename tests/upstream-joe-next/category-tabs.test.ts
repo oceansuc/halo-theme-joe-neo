@@ -15,8 +15,12 @@ describe("homepage category tab requests", () => {
     assert.match(source, /catch \(error\)[\s\S]*?分类文章加载失败[\s\S]*?location\.href = href/);
   });
 
-  it("prevents stale category responses from replacing the selected tab", () => {
+  it("prevents stale category responses and stale failures from overriding the latest tab", () => {
     const source = readFileSync("src/scripts/features/category-tabs.ts", "utf8");
     assert.match(source, /if \(request !== pending\) return/);
+    assert.match(
+      source,
+      /catch \(error\)[\s\S]*?if \(request !== pending\) return;[\s\S]*?location\.href = href/,
+    );
   });
 });
