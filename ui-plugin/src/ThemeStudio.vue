@@ -3,7 +3,6 @@ import { axiosInstance } from "@halo-dev/api-client";
 import { computed, onMounted, reactive, ref } from "vue";
 
 type ThemeConfig = Record<string, Record<string, unknown>>;
-type ConfigResponse = { data: ThemeConfig };
 
 const endpoint = "/apis/api.console.halo.run/v1alpha1/themes/theme-joe-neo/json-config";
 const loading = ref(true);
@@ -37,8 +36,8 @@ async function loadConfig() {
   error.value = "";
   notice.value = "";
   try {
-    const response = await axiosInstance.get<ConfigResponse>(endpoint);
-    readAppearance(response.data.data);
+    const response = await axiosInstance.get<ThemeConfig>(endpoint);
+    readAppearance(response.data);
     configLoaded.value = true;
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : "读取主题配置失败";
@@ -70,8 +69,8 @@ async function saveConfig() {
   saving.value = true;
   try {
     // Re-read before writing so unrelated settings changed in another tab are preserved.
-    const latestResponse = await axiosInstance.get<ConfigResponse>(endpoint);
-    const latest = structuredClone(latestResponse.data.data);
+    const latestResponse = await axiosInstance.get<ThemeConfig>(endpoint);
+    const latest = structuredClone(latestResponse.data);
     latest.appearance ??= {};
     Object.assign(latest.appearance, {
       color_mode: draft.color_mode,
@@ -81,8 +80,8 @@ async function saveConfig() {
       accent_dark: draft.accent_dark,
     });
     await axiosInstance.put(endpoint, latest);
-    const verifyResponse = await axiosInstance.get<ConfigResponse>(endpoint);
-    const saved = verifyResponse.data.data.appearance ?? {};
+    const verifyResponse = await axiosInstance.get<ThemeConfig>(endpoint);
+    const saved = verifyResponse.data.appearance ?? {};
     const matches =
       saved.color_mode === draft.color_mode &&
       saved.light_hours === draft.light_hours &&
