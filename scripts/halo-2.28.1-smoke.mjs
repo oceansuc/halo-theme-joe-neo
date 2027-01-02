@@ -820,6 +820,27 @@ await page.keyboard.press("Escape");
 await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
 assert.equal(await mobileTocButton.getAttribute("aria-expanded"), "false");
 const mobileTocLinks = await page.locator("#js-toc-mobile .toc-link").count();
+await mobileTocButton.click();
+await mobileTocDrawer.waitFor({ state: "visible", timeout: 5_000 });
+const firstTocHref = await page.locator("#js-toc-mobile .toc-link").first().getAttribute("href");
+assert.ok(firstTocHref?.startsWith("#"), "Mobile TOC entries should link to article headings");
+await page.locator("#js-toc-mobile .toc-link").first().click();
+await mobileTocDrawer.waitFor({ state: "hidden", timeout: 5_000 });
+assert.equal(await page.locator("html").evaluate((element) => element.ownerDocument.defaultView.location.hash), firstTocHref, "Selecting a TOC entry should navigate to its heading");
+const mobileActionDockLayout = await page.locator(".joe_action").evaluate((element) => {
+  const rect = element.getBoundingClientRect();
+  const style = getComputedStyle(element);
+  return { left: rect.left, right: rect.right, bottom: window.innerHeight - rect.bottom, background: style.backgroundColor, viewportWidth: window.innerWidth };
+});
+assert.ok(mobileActionDockLayout.left >= 0 && mobileActionDockLayout.right <= mobileActionDockLayout.viewportWidth, "Mobile action dock should stay inside the viewport: " + JSON.stringify(mobileActionDockLayout));
+assert.notEqual(mobileActionDockLayout.background, "rgba(0, 0, 0, 0)", "Mobile action dock should have an opaque surface so it does not visually blend into article text");
+const longCopyrightLayout = await page.locator(".joe_detail__copyright .item .link").first().evaluate((link) => {
+  link.textContent = "https://example.test/" + "very-long-copyright-permalink-segment-".repeat(8);
+  const parent = link.parentElement;
+  return { documentWidth: document.documentElement.scrollWidth, viewportWidth: window.innerWidth, linkWidth: link.getBoundingClientRect().width, parentWidth: parent.getBoundingClientRect().width };
+});
+assert.ok(longCopyrightLayout.documentWidth <= longCopyrightLayout.viewportWidth + 1, "Long copyright URL expands the mobile document: " + JSON.stringify(longCopyrightLayout));
+assert.ok(longCopyrightLayout.linkWidth <= longCopyrightLayout.parentWidth + 1, "Long copyright URL exceeds its text container: " + JSON.stringify(longCopyrightLayout));
 const mobileDonate = page.locator(".joe_detail__operate .joe_donate .joe-font");
 await mobileDonate.focus();
 await page.keyboard.press("Enter");
