@@ -51,7 +51,7 @@ const AUTHOR_LINK =
       <PostContext variant="hero" />
     </div>
     <div class="joe_post_hero__footer" th:if="${theme.config.post.meta}">
-      <div class="joe_post_hero__byline">
+      <div class="joe_post_hero__byline" th:if="${author != null}">
         <img
           width="36"
           height="36"
