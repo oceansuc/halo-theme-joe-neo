@@ -8,7 +8,7 @@ import { coverOf } from "../../config/expressions";
 import RelatedCard from "./RelatedCard.astro";
 
 /** 补位用的最新文章：排除当前这篇和已经在相关文章里的 */
-const FILLER = "postFinder.list({page: 1, size: 8}).items.?[metadata.name != #vars.post.metadata.name and !#vars.relatedNames.contains(metadata.name)]";
+const FILLER = "postFinder.list({page: 1, size: 8}).items.?[metadata.name != post.metadata.name and !#vars.relatedNames.contains(metadata.name)]";
 const MAX = 4;
 const COVER = coverOf("item");
 ---
