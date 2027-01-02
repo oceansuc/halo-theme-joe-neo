@@ -322,8 +322,8 @@ await adminRequest(themeBase + "/json-config", {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(configBeforeSave),
 });
-const restoredThemeConfig = await adminRequest(themeBase + "/json-config");
-assert.deepEqual(restoredThemeConfig.data, configBeforeSave, "Theme config was not restored after admin UI regression");
+const adminRestoredThemeConfig = await adminRequest(themeBase + "/json-config");
+assert.deepEqual(adminRestoredThemeConfig.data, configBeforeSave, "Theme config was not restored after admin UI regression");
 console.log("Restored original theme config after admin UI regression");
 
 if (process.env.SETTINGS_ONLY === "true") {
