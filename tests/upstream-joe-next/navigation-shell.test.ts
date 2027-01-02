@@ -51,8 +51,7 @@ describe("global navigation shell", () => {
   it("keeps the Halo runtime smoke aligned with the real admin settings flow", () => {
     const smoke = read("scripts/halo-2.28.1-smoke.mjs");
     assert.match(smoke, /getByRole\("combobox", \{ name: "颜色模式" \}\)/);
-    assert.match(smoke, /expected\.test\(field\.value\)/);
-    assert.match(smoke, /saveThroughAdmin\("dark"/);
+    assert.match(smoke, /selectedOptions = await optionList\.evaluateAll/);\n    assert.match(smoke, /ariaSelected === "true"/);\n    assert.match(smoke, /saveThroughAdmin\("dark"/);
     assert.match(smoke, /saveThroughAdmin\("auto"/);
     assert.match(smoke, /saveThroughAdmin\("user"/);
     assert.match(smoke, /SETTINGS_ONLY/);
