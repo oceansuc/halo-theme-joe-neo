@@ -88,7 +88,7 @@ describe("article reading layout", () => {
     const styles = readFileSync("src/styles/pages/post.css", "utf8");
     assert.match(body, /class="joe_detail__title"/);
     assert.match(body, /class="joe_detail__count"/);
-    assert.match(body, /class="joe_detail__article/);
+    assert.match(body, /class=\{`joe_detail__article animated fadeIn`\}/);
     assert.match(operate, /class="joe_detail__operate"/);
     assert.match(copyright, /class="joe_detail__copyright"/);
     assert.match(navigation, /aria-label="上一篇与下一篇"/);
@@ -108,6 +108,13 @@ describe("article reading layout", () => {
     assert.match(page, /\.toc-container[\s\S]*?max-height: calc\(100vh - 150px\)/);
     assert.match(styles, /\.joe_detail__operate[\s\S]*?max-width: var\(--reading-width, none\)/);
     assert.match(styles, /\.joe_detail__copyright[\s\S]*?word-break: break-word;/);
+  });
+
+  it("keeps the mobile floating action dock compact and clear of screen edges", () => {
+    const actions = readFileSync("src/styles/components/action.css", "utf8");
+    assert.match(actions, /@media \(max-width: 500px\)[\s\S]*?bottom: calc\(16px \+ env\(safe-area-inset-bottom\)\)/);
+    assert.match(actions, /@media \(max-width: 500px\)[\s\S]*?right: 12px/);
+    assert.match(actions, /@media \(max-width: 500px\)[\s\S]*?\.joe_action_item[\s\S]*?width: 38px;[\s\S]*?height: 38px;/);
   });
 
   it("checks article mobile typography, metadata density, media sizing, and footer cards", () => {
